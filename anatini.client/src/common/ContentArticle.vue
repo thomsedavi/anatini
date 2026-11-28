@@ -22,6 +22,8 @@
   const startsAtNzTime = isEventOccurrence(props.content, props.contentType) ? formatTime(props.content.startsAtNz) : undefined;
   const endsAtNzTime = isEventOccurrence(props.content, props.contentType) ? formatTime(props.content.endsAtNz) : undefined;
   const daysDifference = isEventOccurrence(props.content, props.contentType) ? getDaysDifference(props.content.startsAtNz, props.content.endsAtNz) : undefined;
+  const canFollow = !props.isMain && props.content.ownerHeader !== null && props.content.ownerHeader.id !== store.account.userId;
+  const canEdit = props.content.isOwned && props.content.ownerHeader !== null;
 
   function ownerButtonAction(action: string, isPressed: boolean | null): void {
     const ownerHeader = props.content.ownerHeader;
@@ -133,16 +135,18 @@
       <p v-if="content.status === 'Draft'">Draft</p>
       <p v-else-if="content.status === 'Archived'">Archived</p>
       <p v-else-if="content.isScheduled">Scheduled</p>
-      <button type="button" :popovertarget="`${contentIdPrefix}-additional-actions`" :aria-label="`Additional actions for ${isEventOccurrence(content, contentType) || isWork(content, contentType) ? content.title : contentType.toLowerCase()}`">…</button>
-      <menu :id="`${contentIdPrefix}-additional-actions`" popover="auto" aria-label="Additional actions">
-        <li v-if="!isMain && content.ownerHeader !== null && content.ownerHeader.id !== store.account.userId">
-          <button :data-entity-type="content.ownerHeader.type" :data-entity-id="content.ownerHeader.id" aria-label="Follow" :aria-pressed="content.ownerHeader.isFollowed ?? false" @click="() => ownerButtonAction('follow', content.ownerHeader!.isFollowed)">{{ content.ownerHeader!.isFollowed ? 'Unfollow' : 'Follow' }}</button>
-        </li>
-        <li v-if="content.isOwned && content.ownerHeader !== null">
-          <RouterLink v-if="!isEventOccurrence(content, contentType)" :to="{ name: `${content.ownerHeader.type}${contentType}Edit`, params: { [`${content.ownerHeader.type.toLowerCase()}Id`]: content.ownerHeader.handle, [`${contentTypeCamel}Id`]: content.handle } }">Edit</RouterLink>
-          <RouterLink v-if="isEventOccurrence(content, contentType) && !content.eventHeader.hasRecurrenceRule" :to="{ name: `${content.ownerHeader.type}EventEdit`, params: { [`${content.ownerHeader.type.toLowerCase()}Id`]: content.ownerHeader.handle, eventId: content.handle } }">Edit</RouterLink>
-        </li>
-      </menu>
+      <template v-if="canFollow || canEdit">
+        <button type="button" :popovertarget="`${contentIdPrefix}-additional-actions`" :aria-label="`Additional actions for ${isEventOccurrence(content, contentType) || isWork(content, contentType) ? content.title : contentType.toLowerCase()}`">…</button>
+        <menu :id="`${contentIdPrefix}-additional-actions`" popover="auto" aria-label="Additional actions">
+          <li v-if="canFollow && content.ownerHeader !== null">
+            <button :data-entity-type="content.ownerHeader.type" :data-entity-id="content.ownerHeader.id" aria-label="Follow" :aria-pressed="content.ownerHeader.isFollowed ?? false" @click="() => ownerButtonAction('follow', content.ownerHeader!.isFollowed)">{{ content.ownerHeader!.isFollowed ? 'Unfollow' : 'Follow' }}</button>
+          </li>
+          <li v-if="canEdit && content.ownerHeader !== null">
+            <RouterLink v-if="!isEventOccurrence(content, contentType)" :to="{ name: `${content.ownerHeader.type}${contentType}Edit`, params: { [`${content.ownerHeader.type.toLowerCase()}Id`]: content.ownerHeader.handle, [`${contentTypeCamel}Id`]: content.handle } }">Edit</RouterLink>
+            <RouterLink v-if="isEventOccurrence(content, contentType) && !content.eventHeader.hasRecurrenceRule" :to="{ name: `${content.ownerHeader.type}EventEdit`, params: { [`${content.ownerHeader.type.toLowerCase()}Id`]: content.ownerHeader.handle, eventId: content.handle } }">Edit</RouterLink>
+          </li>
+        </menu>
+      </template>
     </header>
     <ContentBody :html="content.body" />
     <footer v-if="store.account.isAuthenticated">
