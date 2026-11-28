@@ -110,9 +110,9 @@
         </h3>
         <h3 v-else>{{ content.title }}</h3>
       </template>
-      <address v-if="!isMain && content.ownerHeader !== null" role="presentation">
+      <p v-if="!isMain && content.ownerHeader !== null">
         <RouterLink :to="{ name: content.ownerHeader.type, params: { [`${content.ownerHeader.type.toLowerCase()}Id`]: content.ownerHeader.handle } }">{{ content.ownerHeader.name }}</RouterLink>
-      </address>
+      </p>
       <p v-if="isNote(content, contentType)">
         <time :datetime="content.publishedAtNz">{{ formatDateTime(content.publishedAtNz) }}</time>
       </p>
@@ -120,7 +120,7 @@
         Published: <time :datetime="getWorkDateTime(content.publishedAtNz)">{{ formatShortestDateTime(content.publishedAtNz) }}</time>
       </p>
       <p v-if="isEventOccurrence(content, contentType)">
-        <template v-if="startsAtNzTime !== '12:00 am' && endsAtNzTime !== '12:00 am'">
+        <template v-if="startsAtNzTime !== '12:00 am' || endsAtNzTime !== '12:00 am'">
           <time :datetime="content.startsAtNz">{{ startsAtNzTime }}</time> - <time :datetime="content.endsAtNz">{{ endsAtNzTime }}</time>
         </template>
         <template v-else-if="daysDifference === 1">

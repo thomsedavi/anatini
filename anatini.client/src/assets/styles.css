@@ -568,22 +568,6 @@ section[role="tabpanel"] {
     }
   }
 
-  > article {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-
-    &[data-status="Draft"],
-    &[data-status="Archived"],
-    &[data-status="Scheduled"] {
-      background-image: repeating-linear-gradient(
-        -45deg,
-        transparent 0 20px,
-        var(--bg-color) 20px 40px
-      );
-    }
-  }
-
   > ul,
   > section > ul {
     list-style: none;
@@ -605,10 +589,71 @@ section[role="tabpanel"] {
   }
 
   article {
+    &[data-status="Draft"],
+    &[data-status="Archived"],
+    &[data-status="Scheduled"] {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #f9fafb 0 20px,
+        var(--bg-color) 20px 40px
+      );
+    }
+
     > header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem 0.75rem;
+
+      > h3 {
+        grid-column: 1;
+        font-weight: 600;
+        line-height: 1.35;
+
+        > a {
+          &:hover,
+          &:focus-visible {
+            text-underline-offset: 0.2em;
+          }
+        }
+      }
+
       > p {
+        grid-column: 1;
         font-size: 0.875rem;
         color: var(--text-muted, #64748b);
+
+        > a {
+          color: inherit;
+          font-weight: 500;
+
+          &:hover,
+          &:focus-visible {
+            color: #0f172a;
+          }
+        }
+      }
+
+      > button[popovertarget] {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        width: 2rem;
+        height: 2rem;
+        border: none;
+        border-radius: 0.5rem;
+        background: transparent;
+        color: #475569;
+        font-size: 1rem;
+
+        &:hover,
+        &:focus-visible {
+          background-color: #f1f5f9;
+          color: #0f172a;
+        }
+
+        &:focus-visible {
+          outline: 2px solid #2563eb;
+          outline-offset: 2px;
+        }
       }
     }
 
@@ -618,9 +663,7 @@ section[role="tabpanel"] {
     }
 
     > footer {
-      margin-top: 0.5srem;
-      border-top: 1px solid #f3f4f6;
-      padding-top: 1rem;
+      padding-top: 0.5rem;
 
       > menu {
         list-style: none;
