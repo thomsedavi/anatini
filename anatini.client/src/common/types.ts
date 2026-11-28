@@ -137,6 +137,9 @@ export type Content = {
 
 export type Event = Content & {
   title: string;
+  startsAtNz: string;
+  endsAtNz: string;
+  hasRecurrenceRule: boolean;
 }
 
 export type EventOccurrence = Content & {

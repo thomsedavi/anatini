@@ -7,7 +7,7 @@ namespace Anatini.Server.Events
 {
     public static class EventExtensions
     {
-        public static async Task<EventDto> ToEventDto(this Event @event, Guid? userId, ApplicationUser? eventUser = null, Space? eventSpace = null)
+        public static async Task<EventDto> ToEventDtoAsync(this Event @event, Guid? userId, ApplicationUser? eventUser = null, Space? eventSpace = null)
         {
             eventUser ??= @event.User;
             eventSpace ??= @event.Space;
@@ -28,7 +28,8 @@ namespace Anatini.Server.Events
                 IsHidden = isHidden,
                 IsLiked = isLiked,
                 IsCollected = isCollected,
-                IsOwned = isOwned
+                IsOwned = isOwned,
+                HasRecurrenceRule = @event.RecurrenceRule != null
             };
         }
 

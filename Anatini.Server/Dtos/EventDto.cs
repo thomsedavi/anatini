@@ -5,6 +5,7 @@
         public required DateTime StartsAtNz { get; set; }
         public DateTime? EndsAtNz { get; set; }
         public required string Title { get; set; }
+        public required bool HasRecurrenceRule { get; set; }
     }
 
     public class EventHeaderDto

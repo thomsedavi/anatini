@@ -37,7 +37,7 @@ namespace Anatini.Server.Events
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetEvent), new {spaceHandle = space.Handle, eventHandle = @event.Handle }, @event.ToEventDto(UserIdOrNull, eventSpace: space));
+            return CreatedAtAction(nameof(GetEvent), new {spaceHandle = space.Handle, eventHandle = @event.Handle }, await @event.ToEventDtoAsync(UserIdOrNull, eventSpace: space));
         }, new ContextSettings { AccessRequired = true });
 
         [HttpGet("{eventHandle}")]
@@ -46,7 +46,7 @@ namespace Anatini.Server.Events
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetEvent(string spaceHandle, string eventHandle) => await UsingSpaceContentAsync<Event>(spaceHandle, eventHandle, async (@event, eventSpace) =>
         {
-            return Ok(@event.ToEventDto(UserIdOrNull, eventSpace: eventSpace));
+            return Ok(await @event.ToEventDtoAsync(UserIdOrNull, eventSpace: eventSpace));
         });
 
         [Authorize]

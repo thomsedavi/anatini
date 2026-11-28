@@ -38,7 +38,7 @@ namespace Anatini.Server.Events
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetEvent), new {userHandle = user.Handle, eventHandle = @event.Handle }, @event.ToEventDto(UserIdOrNull, eventUser: user));
+            return CreatedAtAction(nameof(GetEvent), new {userHandle = user.Handle, eventHandle = @event.Handle }, await @event.ToEventDtoAsync(UserIdOrNull, eventUser: user));
         }, new ContextSettings { AccessRequired = true });
 
         [HttpGet("{eventHandle}")]
@@ -47,7 +47,7 @@ namespace Anatini.Server.Events
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetEvent(string userHandle, string eventHandle) => await UsingUserContentAsync<Event>(userHandle, eventHandle, async (@event, eventUser) =>
         {
-            return Ok(@event.ToEventDto(UserIdOrNull, eventUser: eventUser));
+            return Ok(await @event.ToEventDtoAsync(UserIdOrNull, eventUser: eventUser));
         });
 
         [HttpGet("{eventHandle}/occurrences")]
@@ -56,9 +56,12 @@ namespace Anatini.Server.Events
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetEventOccurrences(string userHandle, string eventHandle, DateTime? lastStartsAtUtc, int pageSize = 20) => await UsingUserContentAsync<Event>(userHandle, eventHandle, async (@event, eventOccurrenceUser) =>
         {
-            var eventOccurrencesQueryable = Context.EventOccurrences.Where(eventOccurrence => eventOccurrence.ParentId == @event.Id);
+            var eventOccurrencesQueryable = Context.EventOccurrences.AsQueryable();
 
-            eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.Parent);
+            eventOccurrencesQueryable = eventOccurrencesQueryable
+                .AsNoTracking()
+                .Where(eventOccurrence => eventOccurrence.ParentId == @event.Id)
+                .Include(eventOccurrence => eventOccurrence.Parent);
 
             if (IsAuthenticated)
             {
