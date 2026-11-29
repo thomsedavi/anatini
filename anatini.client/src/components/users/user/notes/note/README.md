@@ -1,5 +1,5 @@
 # User Note
-- Displays user note with correct HTML
+- Displays note body with correct HTML
 - Displays date
 - Does not display owner in article header
 - Links back to user note list
@@ -36,5 +36,7 @@
 - Displays 500 page if internal server error
 - Draft/Archived/Scheduled is visually distinct
 - Protected notes should show protected status
+- Looks okay on desktop
+- Looks okay on mobile
 # User Note Create
 # User Note Edit

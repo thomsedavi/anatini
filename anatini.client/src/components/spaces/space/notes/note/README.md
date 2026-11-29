@@ -1,5 +1,5 @@
 # Space Note
-- Displays space note with correct HTML
+- Displays note body with correct HTML
 - Displays date
 - Does not display owner in article header
 - Links back to space note list
@@ -36,5 +36,7 @@
 - Displays 500 page if internal server error
 - Draft/Archived/Scheduled are visually distinct
 - Protected notes should show protected status
+- Looks okay on desktop
+- Looks okay on mobile
 # Space Note Create
 # Space Note Edit

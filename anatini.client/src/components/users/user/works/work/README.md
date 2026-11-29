@@ -1,6 +1,6 @@
 # User Work
-- Displays user work name with H2 heading
-- Displays user work with correct HTML
+- Displays work name with H2 heading
+- Displays work body with correct HTML
 - Does not display date if undated
 - DateTime attribute of Time includes time if date has time component
 - DateTime attribute of Time excludes time if date has no time component
@@ -44,5 +44,7 @@
 - Displays 500 page if internal server error
 - Draft/Archived/Scheduled is visually distinct
 - Protected notes should show protected status
+- Looks okay on desktop
+- Looks okay on mobile
 # User Work Create
 # User Work Edit

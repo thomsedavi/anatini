@@ -1,6 +1,6 @@
 # Space Work
-- Displays space work name with H2 heading
-- Displays space work with correct HTML
+- Displays work name with H2 heading
+- Displays work body with correct HTML
 - Does not display date if undated
 - DateTime attribute of Time includes time if date has time component
 - DateTime attribute of Time excludes time if date has no time component
@@ -12,8 +12,8 @@
 - Does not display owner in article header
 - Links back to space work list
 - Can like, bookmark, and hide when logged in
-- Likes, bookmarks and hides persist when page is refreshed
 - Cannot like, bookmark, or hide when not logged in
+- Likes, bookmarks and hides persist when page is refreshed
 - Has link to open edit page when owner
 - Does not have link to open edit page when:
   - not logged in
@@ -44,6 +44,8 @@
 - Displays 500 page if internal server error
 - Draft/Archived/Scheduled is visually distinct
 - Protected notes should show protected status
+- Looks okay on desktop
+- Looks okay on mobile
 # Space Work Create
 # Space Work Edit
 

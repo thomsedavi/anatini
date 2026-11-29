@@ -1,0 +1,43 @@
+# User Event
+- Displays name with H2 heading
+- Displays body with correct HTML
+- Does not display owner in article header
+- TODO various combinations of event date presentation
+- Links back to user event list
+- Can like, bookmark, and hide when logged in
+- Cannot like, bookmark, or hide when not logged in
+- Likes, bookmarks and hides persist when page is refreshed
+- Has link to open edit page when owner
+- Does not have link to open edit page when:
+  - not logged in
+  - logged in as other user
+- Can view protected event when:
+  - logged in as owner
+  - logged in as trusted other user
+- Cannot view protected event when:
+  - not logged in
+  - logged in as untrusted other user
+- Can view public event when:
+  - not logged in
+  - logged in as owner
+  - logged in as other user
+- Can view draft event when logged in as owner
+- Cannot view draft event when:
+  - not logged in
+  - logged in as other user
+- Can view archived event when logged in as owner
+- Cannot view archived event when:
+  - not logged in
+  - logged in as other user
+  - Can view scheduled event when logged in as owner
+- Cannot view scheduled event when:
+  - not logged in
+  - logged in as other user
+- Displays 404 page if not found
+- Displays 500 page if internal server error
+- Draft/Archived/Scheduled are visually distinct
+- Protected events should show protected status
+- Looks okay on desktop
+- Looks okay on mobile
+# User Event Create
+# User Event Edit
