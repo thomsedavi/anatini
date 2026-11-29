@@ -1,40 +1,40 @@
 # User Note
-- Displays user note with correct HTML ✓
-- Displays date ✓
-- Does not display owner in article header ✓
-- Links back to user note list ✓
-- Can like, bookmark, and hide when logged in ✓
-- Cannot like, bookmark, or hide when not logged in ✓
+- Displays user note with correct HTML
+- Displays date
+- Does not display owner in article header
+- Links back to user note list
+- Can like, bookmark, and hide when logged in
+- Cannot like, bookmark, or hide when not logged in
 - Likes, bookmarks and hides persist when page is refreshed
-- Has link to open edit page when owner ✓
+- Has link to open edit page when owner
 - Does not have link to open edit page when:
-  - not logged in ✓
-  - logged in as other user ✓
+  - not logged in
+  - logged in as other user
 - Can view protected note when:
-  - logged in as owner ✓
-  - logged in as trusted other user ✓
+  - logged in as owner
+  - logged in as trusted other user
 - Cannot view protected note when:
-  - not logged in ✓
-  - logged in as untrusted other user ✓
+  - not logged in
+  - logged in as untrusted other user
 - Can view public note when:
-  - not logged in ✓
-  - logged in as owner ✓
-  - logged in as other user ✓
-- Can view draft note when logged in as owner ✓
+  - not logged in
+  - logged in as owner
+  - logged in as other user
+- Can view draft note when logged in as owner
 - Cannot view draft note when:
-  - not logged in ✓
-  - logged in as other user ✓
-- Can view archived note when logged in as owner ✓
+  - not logged in
+  - logged in as other user
+- Can view archived note when logged in as owner
 - Cannot view archived note when:
-  - not logged in ✓
-  - logged in as other user ✓
-- Can view scheduled note when logged in as owner ✓
+  - not logged in
+  - logged in as other user
+- Can view scheduled note when logged in as owner
 - Cannot view scheduled note when:
-  - not logged in ✓
-  - logged in as other user ✓
-- Displays 404 page if not found ✓
-- Displays 500 page if internal server error ✓
-- Draft/Archived/Scheduled is visually distinct ✓
+  - not logged in
+  - logged in as other user
+- Displays 404 page if not found
+- Displays 500 page if internal server error
+- Draft/Archived/Scheduled is visually distinct
 - Protected notes should show protected status
 # User Note Create
 # User Note Edit
