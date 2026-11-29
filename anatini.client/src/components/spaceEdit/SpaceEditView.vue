@@ -9,7 +9,7 @@
   const route = useRoute();
   const router = useRouter();
 
-  const spaceResponse = ref<APIResponse<SpaceEdit>>({ fetching: true });
+  const spaceResponse = ref<APIResponse<SpaceEdit>>({});
   const notes = ref<Note[] | null>(null);
   const tabIndex = ref<number>(-1);
   const inputName = ref<string>('');
@@ -62,7 +62,7 @@
   };
 
   function getHeading(): string {
-    if (spaceResponse.value.fetching === true) {
+    if (spaceResponse.value.data === undefined && spaceResponse.value.error === undefined) {
       return 'Fetching...';
     } else if (spaceResponse.value.error !== undefined) {
       return spaceResponse.value.error.heading;

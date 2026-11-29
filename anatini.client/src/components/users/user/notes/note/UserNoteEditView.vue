@@ -24,7 +24,7 @@
     'update-errors': [newInputErrors: InputError[]],
   }>();
 
-  const noteResponse = ref<APIResponse<Note>>({ fetching: true });
+  const noteResponse = ref<APIResponse<Note>>({});
   const inputBody = ref<string>('');
   const inputVisibility = ref<Visibility>('Public');
   const inputNotePublishedAtNz = ref<string>('');

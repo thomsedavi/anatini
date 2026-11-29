@@ -11,7 +11,7 @@
   const route = useRoute();
   const router = useRouter();
 
-  const noteResponse = ref<APIResponse<NoteEdit>>({ fetching: true });
+  const noteResponse = ref<APIResponse<NoteEdit>>({});
   const article = ref<Node | null>(null);
   const eTag = ref<string | null>(null);
   const tabIndex = ref<number>(0);
@@ -63,7 +63,7 @@
   }
 
   function getHeading(): string {
-    if (noteResponse.value.fetching === true) {
+    if (noteResponse.value.data === undefined && noteResponse.value.error === undefined) {
       return 'Fetching...';
     } else if (noteResponse.value.error !== undefined) {
       return noteResponse.value.error.heading;
@@ -135,7 +135,7 @@
       <h1 ref="headingMainRef" tabindex="-1">{{ getHeading() }}</h1>
     </header>
 
-    <section v-if="noteResponse.fetching === true">                
+    <section v-if="noteResponse.data === undefined && noteResponse.error === undefined">                
       <progress max="100">Fetching note...</progress>
     </section>
 

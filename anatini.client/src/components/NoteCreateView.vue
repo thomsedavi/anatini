@@ -10,7 +10,7 @@
   const route = useRoute();
   const router = useRouter();
 
-  const spaceResponse = ref<APIResponse<SpaceEdit>>({ fetching: true });
+  const spaceResponse = ref<APIResponse<SpaceEdit>>({});
   const inputErrors = ref<InputError[]>([]);
   const inputNoteName = ref<string>('');
   const inputNoteHandle = ref<string>('');

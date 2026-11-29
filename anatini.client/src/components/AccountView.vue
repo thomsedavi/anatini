@@ -9,7 +9,7 @@
   const route = useRoute();
   const router = useRouter();
 
-  const userResponse = ref<APIResponse<UserEdit>>({ fetching: true });
+  const userResponse = ref<APIResponse<UserEdit>>({});
   const errorSectionRef = ref<HTMLElement | null>(null);
   const inputErrors = ref<InputError[]>([]);
   const inputName = ref<string>('');
@@ -60,7 +60,7 @@
   });
 
   function getHeading(): string {
-    if (userResponse.value.fetching === true) {
+    if (userResponse.value.data === undefined && userResponse.value.error === undefined) {
       return 'Fetching...';
     } else if (userResponse.value.error !== undefined) {
       return userResponse.value.error.heading;

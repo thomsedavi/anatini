@@ -10,7 +10,7 @@
   const route = useRoute();
   const router = useRouter();
 
-  const userResponse = ref<APIResponse<User>>({ fetching: true });
+  const userResponse = ref<APIResponse<User>>({});
   const errorSectionRef = ref<HTMLElement | null>(null);
   const inputErrors = ref<InputError[]>([]);
   const status = ref<Status>('idle');
@@ -198,7 +198,7 @@
       <small v-if="!store.account.isTrusted" id="trust-requirement-hint">Trust is disabled until your account has been trusted by at least 2 other users.</small>
     </header>
 
-    <section v-if="userResponse.fetching === true">
+    <section v-if="userResponse.data === undefined && userResponse.error === undefined">
       <p role="status" class="visually-hidden" aria-live="polite">Please wait while the user information is fetched.</p>
               
       <progress max="100">Fetching user...</progress>

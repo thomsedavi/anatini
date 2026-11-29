@@ -21,7 +21,7 @@
     'update-errors': [newInputErrors: InputError[]],
   }>();
 
-  const workResponse = ref<APIResponse<Work>>({ fetching: true });
+  const workResponse = ref<APIResponse<Work>>({});
   const inputBody = ref<string>('');
 
   watch([() => route.params.spaceId, () => route.params.workId], (params: Params) => fetchWork(parseParams(params)), { immediate: true });

@@ -14,7 +14,7 @@
     dataUserName: string,
   }>();
 
-  const noteResponse = ref<APIResponse<Note>>({ fetching: true });
+  const noteResponse = ref<APIResponse<Note>>({});
 
   watch([() => route.params.userId, () => route.params.noteId], (params: Params) => fetchNote(parseParams(params)), { immediate: true });
 

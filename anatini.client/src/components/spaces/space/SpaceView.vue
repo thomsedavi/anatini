@@ -9,7 +9,7 @@
   const route = useRoute();
   const router = useRouter();
 
-  const spaceResponse = ref<APIResponse<Space>>({ fetching: true });
+  const spaceResponse = ref<APIResponse<Space>>({});
   const errorSectionRef = ref<HTMLElement | null>(null);
   const inputErrors = ref<InputError[]>([]);
   const status = ref<Status>('idle');
@@ -30,8 +30,6 @@
 
   async function fetchSpace(params: string[]) {
     tabIndex.value = tabs.findIndex(tab => tab.name === route.name || tab.childNames?.includes(route.name));
-
-    spaceResponse.value = { fetching: true };
 
     const input = `spaces/${params[0]}`;
 

@@ -14,7 +14,7 @@
     dataUserName: string,
   }>();
 
-  const workResponse = ref<APIResponse<Work>>({ fetching: true });
+  const workResponse = ref<APIResponse<Work>>({});
 
   watch([() => route.params.userId, () => route.params.workId], (params: Params) => fetchWork(parseParams(params)), { immediate: true });
 

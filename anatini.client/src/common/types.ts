@@ -1,6 +1,6 @@
 import type { RouteRecordNameGeneric } from "vue-router";
 
-export type APIResponse<T> = { fetching?: boolean, data?: T, error?: ErrorMessage };
+export type APIResponse<T> = { data?: T, error?: ErrorMessage };
 export type SearchParameter = { key: string, value: string };
 export type ErrorMessage = { status: string, heading: string, body: string };
 export type StatusActions = { [id: number]: (response?: Response) => void };

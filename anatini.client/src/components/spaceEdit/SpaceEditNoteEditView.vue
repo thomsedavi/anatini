@@ -20,7 +20,7 @@
     'update-errors': [newInputErrors: InputError[]],
   }>();
 
-  const noteResponse = ref<APIResponse<NoteEdit>>({ fetching: true });
+  const noteResponse = ref<APIResponse<NoteEdit>>({});
   const inputArticle = ref<string>('');
   const inputVisibility = ref<Visibility>('Public');
 
