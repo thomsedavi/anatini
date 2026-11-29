@@ -43,6 +43,8 @@ namespace Anatini.Server.Events
 
         [HttpGet("{eventHandle}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetEvent(string spaceHandle, string eventHandle) => await UsingSpaceContentAsync<Event>(spaceHandle, eventHandle, async (@event, eventSpace) =>
@@ -52,6 +54,8 @@ namespace Anatini.Server.Events
 
         [HttpGet("{eventHandle}/occurrences")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetEventOccurrences(string spaceHandle, string eventHandle, DateTime? lastStartsAtUtc, int pageSize = 20) => await UsingSpaceContentAsync<Event>(spaceHandle, eventHandle, async (@event, eventOccurrenceSpace) =>

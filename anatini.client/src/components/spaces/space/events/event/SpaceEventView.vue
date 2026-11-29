@@ -15,7 +15,8 @@
   }>();
 
   const eventResponse = ref<APIResponse<Event>>({});
-  const eventOccurrencesResponse = ref<APIResponse<EventOccurrence[]>>({});
+  // currently only support single-occurrence events
+  const eventOccurrenceResponse = ref<APIResponse<EventOccurrence>>({});
 
   watch([() => route.params.spaceId, () => route.params.eventId], (params: Params) => fetchEvent(parseParams(params)), { immediate: true });
 
@@ -58,23 +59,27 @@
       200: (response?: Response) => {
         response?.json()
           .then((value: EventOccurrence[]) => {
-            eventOccurrencesResponse.value = { data: value };
+            if (value.length === 1) {
+              eventOccurrenceResponse.value = { data: value[0] };
+            } else {
+              eventOccurrenceResponse.value = { error: { status: 'unknown', heading: 'Unknown Error', body: 'There was a problem fetching this event' }};
+            }
           })
           .catch(() => {
-            eventOccurrencesResponse.value = { error: { status: 'unknown', heading: 'Unknown Error', body: 'There was a problem fetching this event' }};
+            eventOccurrenceResponse.value = { error: { status: 'unknown', heading: 'Unknown Error', body: 'There was a problem fetching this event' }};
           });
       },
       401: () => {
-        eventOccurrencesResponse.value = { error: { status: '401', heading: '401 Unauthorised', body: 'You do not have access to this event' }};
+        eventOccurrenceResponse.value = { error: { status: '401', heading: '401 Unauthorised', body: 'You do not have access to this event' }};
       },
       403: () => {
-        eventOccurrencesResponse.value = { error: { status: '403', heading: '403 Forbidden', body: 'You do not have access to this event' }};
+        eventOccurrenceResponse.value = { error: { status: '403', heading: '403 Forbidden', body: 'You do not have access to this event' }};
       },
       404: () => {
-        eventOccurrencesResponse.value = { error: { status: '404', heading: '404 Not Found', body: 'Event not found' }};
+        eventOccurrenceResponse.value = { error: { status: '404', heading: '404 Not Found', body: 'Event not found' }};
       },
       500: () => {
-        eventOccurrencesResponse.value = { error: { status: '500', heading: '500 Internal Server Error', body: 'There was a problem fetching this event' }};
+        eventOccurrenceResponse.value = { error: { status: '500', heading: '500 Internal Server Error', body: 'There was a problem fetching this event' }};
       }
     }
 
@@ -92,16 +97,16 @@
       </ol>
     </nav>
 
-    <ContentArticle v-if="eventOccurrencesResponse.data?.length === 1" :content="eventOccurrencesResponse.data[0]!" content-type="EventOccurrence" :is-main="true" @update-content="(newEventOccurrence) => updateContent(eventOccurrencesResponse.data![0]!, newEventOccurrence)" />
+    <ContentArticle v-if="eventOccurrenceResponse.data !== undefined" :content="eventOccurrenceResponse.data" content-type="EventOccurrence" :is-main="true" @update-content="(newEventOccurrence) => updateContent(eventOccurrenceResponse.data!, newEventOccurrence)" />
 
     <article v-if="eventResponse.error !== undefined" :data-status="eventResponse.error.status">
       <h2>{{ eventResponse.error.heading }}</h2>
       <p>{{ eventResponse.error.body }}</p>
     </article>
 
-    <article v-if="eventOccurrencesResponse.error !== undefined" :data-status="eventOccurrencesResponse.error.status">
-      <h2>{{ eventOccurrencesResponse.error.heading }}</h2>
-      <p>{{ eventOccurrencesResponse.error.body }}</p>
+    <article v-if="eventOccurrenceResponse.error !== undefined" :data-status="eventOccurrenceResponse.error.status">
+      <h2>{{ eventOccurrenceResponse.error.heading }}</h2>
+      <p>{{ eventOccurrenceResponse.error.body }}</p>
     </article>
   </section>
 </template>
