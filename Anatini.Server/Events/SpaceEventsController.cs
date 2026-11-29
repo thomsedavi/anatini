@@ -7,6 +7,7 @@ using Anatini.Server.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Anatini.Server.Events
 {
@@ -47,6 +48,45 @@ namespace Anatini.Server.Events
         public async Task<IActionResult> GetEvent(string spaceHandle, string eventHandle) => await UsingSpaceContentAsync<Event>(spaceHandle, eventHandle, async (@event, eventSpace) =>
         {
             return Ok(await @event.ToEventDtoAsync(UserIdOrNull, eventSpace: eventSpace));
+        });
+
+        [HttpGet("{eventHandle}/occurrences")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> GetEventOccurrences(string spaceHandle, string eventHandle, DateTime? lastStartsAtUtc, int pageSize = 20) => await UsingSpaceContentAsync<Event>(spaceHandle, eventHandle, async (@event, eventOccurrenceSpace) =>
+        {
+            var eventOccurrencesQueryable = Context.EventOccurrences.AsQueryable();
+
+            eventOccurrencesQueryable = eventOccurrencesQueryable
+                .AsNoTracking()
+                .Where(eventOccurrence => eventOccurrence.ParentId == @event.Id)
+                .Include(eventOccurrence => eventOccurrence.Parent);
+
+            if (TryGetUserId(out Guid sourceUserId))
+            {
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
+
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => (eventOccurrence.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
+            }
+            else
+            {
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.Visibility == Visibility.Public);
+            }
+
+            if (lastStartsAtUtc.HasValue)
+            {
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.StartsAtUtc < lastStartsAtUtc.Value);
+            }
+
+            var eventOccurrences = await eventOccurrencesQueryable.OrderBy(eventOccurrence => eventOccurrence.StartsAtUtc).Take(pageSize).ToListAsync();
+
+            if (eventOccurrences == null)
+            {
+                return Problem();
+            }
+
+            return Ok(await Task.WhenAll(eventOccurrences.Select(eventOccurrence => eventOccurrence.ToEventOccurrenceDtoAsync(UserIdOrNull, eventOccurrenceSpace: eventOccurrenceSpace))));
         });
 
         [Authorize]

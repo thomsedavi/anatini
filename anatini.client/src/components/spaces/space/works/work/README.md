@@ -12,6 +12,7 @@
 - Does not display owner in article header ✓
 - Links back to space work list ✓
 - Can like, bookmark, and hide when logged in ✓
+- Likes, bookmarks and hides persist when page is refreshed
 - Cannot like, bookmark, or hide when not logged in ✓
 - Has link to open edit page when owner ✓
 - Does not have link to open edit page when:

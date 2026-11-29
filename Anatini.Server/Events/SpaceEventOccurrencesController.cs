@@ -57,42 +57,42 @@ namespace Anatini.Server.Events
 
         [Authorize]
         [HttpPost("{eventOccurrenceHandle}/bookmark")]
-        public async Task<IActionResult> PostEventOccurrenceBookmark(string userHandle, string eventOccurrenceHandle) => await UsingUserContentAsync<EventOccurrence>(userHandle, eventOccurrenceHandle, async (eventOccurrence, _) =>
+        public async Task<IActionResult> PostEventOccurrenceBookmark(string spaceHandle, string eventOccurrenceHandle) => await UsingSpaceContentAsync<EventOccurrence>(spaceHandle, eventOccurrenceHandle, async (eventOccurrence, _) =>
         {
             return await AddContentRelationship(eventOccurrence.Id, UserContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpDelete("{eventOccurrenceHandle}/bookmark")]
-        public async Task<IActionResult> DeleteEventOccurrenceBookmark(string userHandle, string eventOccurrenceHandle) => await UsingUserContentAsync<EventOccurrence>(userHandle, eventOccurrenceHandle, async (eventOccurrence, _) =>
+        public async Task<IActionResult> DeleteEventOccurrenceBookmark(string spaceHandle, string eventOccurrenceHandle) => await UsingSpaceContentAsync<EventOccurrence>(spaceHandle, eventOccurrenceHandle, async (eventOccurrence, _) =>
         {
             return await DeleteContentRelationship(eventOccurrence.Id, UserContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpPost("{eventOccurrenceHandle}/like")]
-        public async Task<IActionResult> PostEventOccurrenceLike(string userHandle, string eventOccurrenceHandle) => await UsingUserContentAsync<EventOccurrence>(userHandle, eventOccurrenceHandle, async (eventOccurrence, _) =>
+        public async Task<IActionResult> PostEventOccurrenceLike(string spaceHandle, string eventOccurrenceHandle) => await UsingSpaceContentAsync<EventOccurrence>(spaceHandle, eventOccurrenceHandle, async (eventOccurrence, _) =>
         {
             return await AddContentRelationship(eventOccurrence.Id, UserContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpDelete("{eventOccurrenceHandle}/like")]
-        public async Task<IActionResult> DeleteEventOccurrenceLike(string userHandle, string eventOccurrenceHandle) => await UsingUserContentAsync<EventOccurrence>(userHandle, eventOccurrenceHandle, async (eventOccurrence, _) =>
+        public async Task<IActionResult> DeleteEventOccurrenceLike(string spaceHandle, string eventOccurrenceHandle) => await UsingSpaceContentAsync<EventOccurrence>(spaceHandle, eventOccurrenceHandle, async (eventOccurrence, _) =>
         {
             return await DeleteContentRelationship(eventOccurrence.Id, UserContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpPost("{eventOccurrenceHandle}/hide")]
-        public async Task<IActionResult> PostEventOccurrenceHide(string userHandle, string eventOccurrenceHandle) => await UsingUserContentAsync<EventOccurrence>(userHandle, eventOccurrenceHandle, async (eventOccurrence, _) =>
+        public async Task<IActionResult> PostEventOccurrenceHide(string spaceHandle, string eventOccurrenceHandle) => await UsingSpaceContentAsync<EventOccurrence>(spaceHandle, eventOccurrenceHandle, async (eventOccurrence, _) =>
         {
             return await AddContentRelationship(eventOccurrence.Id, UserContentRelationshipLabel.IsHidden);
         });
 
         [Authorize]
         [HttpDelete("{eventOccurrenceHandle}/hide")]
-        public async Task<IActionResult> DeleteEventOccurrenceHide(string userHandle, string eventOccurrenceHandle) => await UsingUserContentAsync<EventOccurrence>(userHandle, eventOccurrenceHandle, async (eventOccurrence, _) =>
+        public async Task<IActionResult> DeleteEventOccurrenceHide(string spaceHandle, string eventOccurrenceHandle) => await UsingSpaceContentAsync<EventOccurrence>(spaceHandle, eventOccurrenceHandle, async (eventOccurrence, _) =>
         {
             return await DeleteContentRelationship(eventOccurrence.Id, UserContentRelationshipLabel.IsHidden);
         });

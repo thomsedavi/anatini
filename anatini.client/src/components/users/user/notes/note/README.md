@@ -5,6 +5,7 @@
 - Links back to user note list ✓
 - Can like, bookmark, and hide when logged in ✓
 - Cannot like, bookmark, or hide when not logged in ✓
+- Likes, bookmarks and hides persist when page is refreshed
 - Has link to open edit page when owner ✓
 - Does not have link to open edit page when:
   - not logged in ✓
