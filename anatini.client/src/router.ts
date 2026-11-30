@@ -16,6 +16,7 @@ import HomeWorksView from './components/home/works/HomeWorksView.vue';
 
 import UsersView from './components/users/UsersView.vue';
 import UserView from './components/users/user/UserView.vue';
+import UserAboutView from './components/users/user/about/UserAboutView.vue';
 import UserNotesView from './components/users/user/notes/UserNotesView.vue';
 import UserEventsView from './components/users/user/events/UserEventsView.vue';
 import UserWorksView from './components/users/user/works/UserWorksView.vue';
@@ -117,6 +118,11 @@ const routes: RouteRecordRaw[] = [
     name: 'User',
     redirect: { name: 'UserNotes' },
     children: [
+      {
+        path: 'about',
+        component: UserAboutView,
+        name: 'UserAbout'
+      },
       {
         path: 'notes/create',
         component: UserNoteCreateView,

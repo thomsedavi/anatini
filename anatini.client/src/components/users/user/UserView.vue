@@ -25,6 +25,7 @@
     { id: 'works', text: 'Works', name: 'UserWorks', childNames: ['UserWork', 'UserWorkCreate'] },
     { id: 'events', text: 'Events', name: 'UserEvents', childNames: ['UserEventCreate'] },
     { id: 'spaces', text: 'Spaces', name: 'UserSpaces', childNames: ['UserSpace', 'UserSpaceCreate'] },
+    { id: 'about', text: 'About', name: 'UserAbout' },
   ];
 
   const tabRefs = ref<HTMLButtonElement[]>([]);
@@ -225,6 +226,7 @@
       <RouterView v-slot="{ Component }">
         <component
           :is="Component"
+          :data-about="userResponse.data.about"
           :data-status="status"
           :data-input-errors="inputErrors"
           :data-notes="Notes"
