@@ -34,6 +34,7 @@ import UserSpacesView from './components/users/user/spaces/UserSpacesView.vue';
 import UserSpaceCreateView from './components/users/user/spaces/space/UserSpaceCreateView.vue';
 
 import SpaceView from './components/spaces/space/SpaceView.vue';
+import SpaceAboutView from './components/spaces/space/about/SpaceAboutView.vue';
 import SpaceCreateView from './components/spaces/space/SpaceCreateView.vue';
 import SpaceEditView from './components/spaceEdit/SpaceEditView.vue';
 import SpaceEditNoteCreateView from './components/spaceEdit/SpaceEditNoteCreateView.vue';
@@ -211,6 +212,11 @@ const routes: RouteRecordRaw[] = [
     name: 'Space',
     redirect: { name: 'SpaceNotes' },
     children: [
+      {
+        path: 'about',
+        component: SpaceAboutView,
+        name: 'SpaceAbout'
+      },
       {
         path: 'notes/create',
         component: SpaceNoteCreateView,

@@ -22,6 +22,7 @@
     { id: 'notes', text: 'Notes', name: 'SpaceNotes', childNames: ['SpaceNote', 'SpaceNoteCreate', 'SpaceNoteEdit'] },
     { id: 'works', text: 'Works', name: 'SpaceWorks', childNames: ['SpaceWork', 'SpaceWorkCreate'] },
     { id: 'events', text: 'Events', name: 'SpaceEvents', childNames: ['SpaceEvent', 'SpaceEventCreate'] },
+    { id: 'about', text: 'About', name: 'SpaceAbout' },
   ];
 
   const tabRefs = ref<HTMLButtonElement[]>([]);
@@ -130,6 +131,7 @@
       <RouterView v-slot="{ Component }">
         <component
           :is="Component"
+          :data-about="spaceResponse.data.about"
           :data-status="status"
           :data-input-errors="inputErrors"
           :data-notes="notes"
