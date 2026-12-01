@@ -1,6 +1,5 @@
 ﻿using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
-using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Utils;
 using Microsoft.AspNetCore.Identity;
@@ -18,13 +17,10 @@ namespace Anatini.Server.Notes
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetNotes([FromQuery] NotesQuery notesQuery)
         {
-            var utcNow = DateTime.UtcNow;
-
             var notesQueryable = Context.Notes.AsQueryable();
 
             notesQueryable = notesQueryable
                 .AsNoTracking()
-                .Where(note => note.PublishedAtUtc < utcNow)
                 .Include(note => note.User).ThenInclude(user => user!.Images)
                 .Include(note => note.Space).ThenInclude(space => space!.Images);
 
@@ -34,13 +30,11 @@ namespace Anatini.Server.Notes
                     .Include(note => note.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
                     .Include(note => note.Space).ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId));
 
-                notesQueryable = notesQueryable.Where(note => (note.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
-
-                ApplyQueryFilters(notesQueryable, notesQuery, sourceUserId);
+                notesQueryable = ApplyNotesFilters(notesQueryable, sourceUserId, notesQuery: notesQuery);
             }
             else
             {
-                notesQueryable = notesQueryable.Where(note => note.Visibility == Visibility.Public);
+                notesQueryable = ApplyNotesFilters(notesQueryable);
             }
 
             if (notesQuery.LastPublishedAtNz.HasValue && notesQuery.LastNoteId.HasValue)

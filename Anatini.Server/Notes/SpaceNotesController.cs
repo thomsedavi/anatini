@@ -20,28 +20,23 @@ namespace Anatini.Server.Notes
         [Produces(MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetNotes(string spaceHandle, [FromQuery] NotesQuery notesQuery) => await UsingSpaceAsync(spaceHandle, async (noteSpace) =>
+        public async Task<IActionResult> GetNotes(string spaceHandle, [FromQuery] NotesQuery notesQuery) => await UsingSpaceAsync(spaceHandle, async (notesSpace) =>
         {
-            var utcNow = DateTime.UtcNow;
-
             var notesQueryable = Context.Notes.AsQueryable();
 
-            notesQueryable = notesQueryable
-                .AsNoTracking()
-                .Where(note => note.SpaceId == noteSpace.Id)
-                .Where(note => note.PublishedAtUtc < utcNow);
+            notesQueryable = notesQueryable.AsNoTracking();
 
             if (TryGetUserId(out Guid sourceUserId))
             {
-                notesQueryable = notesQueryable.Include(note => note.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
+                notesQueryable = notesQueryable
+                    .Include(note => note.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
+                    .Include(note => note.Space).ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId));
 
-                notesQueryable = notesQueryable.Where(note => (note.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
-
-                ApplyQueryFilters(notesQueryable, notesQuery, sourceUserId);
+                notesQueryable = ApplyNotesFilters(notesQueryable, sourceUserId, notesQuery: notesQuery, notesSpaceId: notesSpace.Id);
             }
             else
             {
-                notesQueryable = notesQueryable.Where(note => note.Visibility == Visibility.Public);
+                notesQueryable = ApplyNotesFilters(notesQueryable, notesSpaceId: notesSpace.Id);
             }
 
             if (notesQuery.LastPublishedAtNz.HasValue && notesQuery.LastNoteId.HasValue)
@@ -56,7 +51,7 @@ namespace Anatini.Server.Notes
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteDtoAsync(UserIdOrNull, BlobService, noteSpace: noteSpace))));
+            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteDtoAsync(UserIdOrNull, BlobService, noteSpace: notesSpace))));
         });
 
         [Authorize]

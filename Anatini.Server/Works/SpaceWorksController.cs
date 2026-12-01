@@ -101,15 +101,14 @@ namespace Anatini.Server.Works
 
             if (TryGetUserId(out Guid sourceUserId))
             {
-                worksQueryable = worksQueryable.Include(work => work.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
+                worksQueryable = worksQueryable
+                    .Include(work => work.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
 
-                worksQueryable = worksQueryable.Where(work => (work.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
-
-                ApplyQueryFilters(worksQueryable, worksQuery, sourceUserId);
+                worksQueryable = ApplyWorksFilters(worksQueryable, sourceUserId, worksQuery: worksQuery, worksSpaceId: workSpace.Id);
             }
             else
             {
-                worksQueryable = worksQueryable.Where(work => work.Visibility == Visibility.Public);
+                worksQueryable = ApplyWorksFilters(worksQueryable, worksSpaceId: workSpace.Id);
             }
 
             if (worksQuery.LastTitle != null && worksQuery.LastWorkId.HasValue)

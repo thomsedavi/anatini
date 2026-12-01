@@ -18,7 +18,7 @@ namespace Anatini.Server.Events
         [Produces(MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetEventOccurrences(string userHandle, [FromQuery] EventOccurrencesQuery eventOccurrenceQuery) => await UsingUserAsync(userHandle, async (eventOccurrenceUser) =>
+        public async Task<IActionResult> GetEventOccurrences(string userHandle, [FromQuery] EventOccurrencesQuery eventOccurrencesQuery) => await UsingUserAsync(userHandle, async (eventOccurrenceUser) =>
         {
             var utcNow = DateTime.UtcNow;
 
@@ -26,21 +26,18 @@ namespace Anatini.Server.Events
 
             eventOccurrencesQueryable = eventOccurrencesQueryable
                 .AsNoTracking()
-                .Where(eventOccurrence => eventOccurrence.UserId == eventOccurrenceUser.Id)
-                .Where(eventOccurrence => !eventOccurrence.PublishedAtUtc.HasValue || eventOccurrence.PublishedAtUtc.Value < utcNow)
                 .Include(eventOccurrence => eventOccurrence.Parent);
 
             if (TryGetUserId(out Guid sourceUserId))
             {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
+                eventOccurrencesQueryable = eventOccurrencesQueryable
+                    .Include(eventOccurrence => eventOccurrence.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
 
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => (eventOccurrence.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
-
-                ApplyQueryFilters(eventOccurrencesQueryable, eventOccurrenceQuery, sourceUserId);
+                eventOccurrencesQueryable = ApplyEventOccurrencesFilters(eventOccurrencesQueryable, sourceUserId, eventOccurrencesQuery: eventOccurrencesQuery, eventOccurrencesUserId: eventOccurrenceUser.Id);
             }
             else
             {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.Visibility == Visibility.Public);
+                eventOccurrencesQueryable = ApplyEventOccurrencesFilters(eventOccurrencesQueryable, eventOccurrencesQuery: eventOccurrencesQuery, eventOccurrencesUserId: eventOccurrenceUser.Id);
             }
 
             eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.StartsAtUtc >= utcNow);
