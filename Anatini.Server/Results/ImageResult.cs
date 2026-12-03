@@ -1,6 +1,6 @@
-﻿namespace Anatini.Server.Dtos
+﻿namespace Anatini.Server.Results
 {
-    public class ImageDto
+    public class ImageResult
     {
         public string? Uri { get; set; }
         public string? AltText { get; set; }

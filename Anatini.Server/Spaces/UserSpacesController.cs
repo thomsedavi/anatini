@@ -31,7 +31,7 @@ namespace Anatini.Server.Spaces
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(SpacesController.GetSpace), new { spaceHandle = space.Handle }, await space.ToSpaceDtoAsync(IsAuthenticated, BlobService));
+            return CreatedAtAction(nameof(SpacesController.GetSpace), new { spaceHandle = space.Handle }, await space.ToSpaceResultAsync(IsAuthenticated, BlobService));
         }, new ContextSettings { AccessRequired = true });
 
         [HttpGet]
@@ -53,7 +53,7 @@ namespace Anatini.Server.Spaces
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(spaces.Select(post => post.ToSpaceDtoAsync(IsAuthenticated, BlobService))));
+            return Ok(await Task.WhenAll(spaces.Select(post => post.ToSpaceResultAsync(IsAuthenticated, BlobService))));
         });
     }
 }

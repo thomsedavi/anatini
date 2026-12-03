@@ -38,7 +38,7 @@ namespace Anatini.Server.Events
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetEvent), new {spaceHandle = space.Handle, eventHandle = @event.Handle }, await @event.ToEventDtoAsync(UserIdOrNull, eventSpace: space));
+            return CreatedAtAction(nameof(GetEvent), new {spaceHandle = space.Handle, eventHandle = @event.Handle }, await @event.ToEventResultAsync(UserIdOrNull, eventSpace: space));
         }, new ContextSettings { AccessRequired = true });
 
         [HttpGet("{eventHandle}")]
@@ -49,7 +49,7 @@ namespace Anatini.Server.Events
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetEvent(string spaceHandle, string eventHandle) => await UsingSpaceContentAsync<Event>(spaceHandle, eventHandle, async (@event, eventSpace) =>
         {
-            return Ok(await @event.ToEventDtoAsync(UserIdOrNull, eventSpace: eventSpace));
+            return Ok(await @event.ToEventResultAsync(UserIdOrNull, eventSpace: eventSpace));
         });
 
         [HttpGet("{eventHandle}/occurrences")]
@@ -90,7 +90,7 @@ namespace Anatini.Server.Events
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(eventOccurrences.Select(eventOccurrence => eventOccurrence.ToEventOccurrenceDtoAsync(UserIdOrNull, eventOccurrenceSpace: eventOccurrenceSpace))));
+            return Ok(await Task.WhenAll(eventOccurrences.Select(eventOccurrence => eventOccurrence.ToEventOccurrenceResultAsync(UserIdOrNull, eventOccurrenceSpace: eventOccurrenceSpace))));
         });
 
         [Authorize]

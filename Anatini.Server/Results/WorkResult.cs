@@ -1,6 +1,6 @@
-﻿namespace Anatini.Server.Dtos
+﻿namespace Anatini.Server.Results
 {
-    public class WorkDto : ContentDto
+    public class WorkResult : ContentResult
     {
         public required string Title { get; set; }
         public DateTime? PublishedAtNz { get; set; }

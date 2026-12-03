@@ -23,7 +23,7 @@ namespace Anatini.Server.Spaces
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetSpace(string spaceHandle) => await UsingSpaceAsync(spaceHandle, async (space) =>
         {
-            return Ok(await space.ToSpaceDtoAsync(IsAuthenticated, BlobService));
+            return Ok(await space.ToSpaceResultAsync(IsAuthenticated, BlobService));
         });
 
         [Authorize]
@@ -36,7 +36,7 @@ namespace Anatini.Server.Spaces
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetSpaceEdit(string spaceHandle) => await UsingSpaceAsync(spaceHandle, async (space) =>
         {
-            return Ok(await space.ToSpaceEditDtoAsync(BlobService));
+            return Ok(await space.ToSpaceResultAsync(IsAuthenticated, BlobService));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]

@@ -1,13 +1,13 @@
 ﻿using Anatini.Server.Context.Entities;
-using Anatini.Server.Dtos;
 using Anatini.Server.Images.Services;
+using Anatini.Server.Results;
 using Anatini.Server.Utils;
 
 namespace Anatini.Server.Notes
 {
     public static class NoteExtensions
     {
-        public static async Task<NoteDto> ToNoteDtoAsync(this Note note, Guid? userId, IBlobService? blobService = null, ApplicationUser? noteUser = null, Space? noteSpace = null)
+        public static async Task<NoteResult> ToNoteResultAsync(this Note note, Guid? userId, IBlobService? blobService = null, ApplicationUser? noteUser = null, Space? noteSpace = null)
         {
             var publishedAtUtc = note.PublishedAtUtc ?? throw new InvalidOperationException();
 
@@ -16,7 +16,7 @@ namespace Anatini.Server.Notes
 
             var (isBookmarked, isHidden, isLiked, isCollected, isOwned, ownerHeader) = await ContentHelper.GetUserContentDetails(note, userId, noteUser, noteSpace, blobService);
 
-            return new NoteDto
+            return new NoteResult
             {
                 Id = note.Id,
                 OwnerHeader = ownerHeader,

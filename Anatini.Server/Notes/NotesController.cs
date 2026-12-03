@@ -49,7 +49,7 @@ namespace Anatini.Server.Notes
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteDtoAsync(UserIdOrNull, BlobService))));
+            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteResultAsync(UserIdOrNull, BlobService))));
         }
     }
 }

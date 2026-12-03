@@ -41,7 +41,7 @@ namespace Anatini.Server.Works
 
             work.User = workUser;
 
-            return CreatedAtAction(nameof(GetWork), new { userHandle = workUser.Handle, workHandle = work.Handle }, await work.ToWorkDtoAsync(UserIdOrNull, BlobService, workUser: workUser));
+            return CreatedAtAction(nameof(GetWork), new { userHandle = workUser.Handle, workHandle = work.Handle }, await work.ToWorkResultAsync(UserIdOrNull, BlobService, workUser: workUser));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]
@@ -75,7 +75,7 @@ namespace Anatini.Server.Works
 
             await Context.SaveChangesAsync();
 
-            return Ok(await work.ToWorkDtoAsync(UserIdOrNull, BlobService, workUser: workUser));
+            return Ok(await work.ToWorkResultAsync(UserIdOrNull, BlobService, workUser: workUser));
         }, new ContextSettings { AccessRequired = true, AsNoTracking = false });
 
         [HttpGet("{workHandle}")]
@@ -87,7 +87,7 @@ namespace Anatini.Server.Works
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetWork(string userHandle, string workHandle) => await UsingUserContentAsync<Work>(userHandle, workHandle, async (work, workUser) =>
         {
-            return Ok(await work.ToWorkDtoAsync(UserIdOrNull, BlobService, workUser: workUser));
+            return Ok(await work.ToWorkResultAsync(UserIdOrNull, BlobService, workUser: workUser));
         });
 
         [HttpGet]
@@ -123,7 +123,7 @@ namespace Anatini.Server.Works
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(works.Select(work => work.ToWorkDtoAsync(UserIdOrNull, BlobService, workUser: workUser))));
+            return Ok(await Task.WhenAll(works.Select(work => work.ToWorkResultAsync(UserIdOrNull, BlobService, workUser: workUser))));
         });
 
         [Authorize]

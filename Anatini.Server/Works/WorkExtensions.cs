@@ -1,20 +1,20 @@
 ﻿using Anatini.Server.Context.Entities;
-using Anatini.Server.Dtos;
 using Anatini.Server.Images.Services;
+using Anatini.Server.Results;
 using Anatini.Server.Utils;
 
 namespace Anatini.Server.Works
 {
     public static class WorkExtensions
     {
-        public static async Task<WorkDto> ToWorkDtoAsync(this Work work, Guid? userId, IBlobService? blobService = null, ApplicationUser? workUser = null, Space? workSpace = null)
+        public static async Task<WorkResult> ToWorkResultAsync(this Work work, Guid? userId, IBlobService? blobService = null, ApplicationUser? workUser = null, Space? workSpace = null)
         {
             workUser ??= work.User;
             workSpace ??= work.Space;
 
             var (isBookmarked, isHidden, isLiked, isCollected, isOwned, ownerHeader) = await ContentHelper.GetUserContentDetails(work, userId, workUser, workSpace, blobService);
 
-            return new WorkDto
+            return new WorkResult
             {
                 Id = work.Id,
                 OwnerHeader = ownerHeader,

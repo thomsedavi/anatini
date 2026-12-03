@@ -1,6 +1,6 @@
-﻿namespace Anatini.Server.Dtos
+﻿namespace Anatini.Server.Results
 {
-    public class EventDto : ContentDto
+    public class EventResult : ContentResult
     {
         public required DateTime StartsAtNz { get; set; }
         public DateTime? EndsAtNz { get; set; }
@@ -8,7 +8,7 @@
         public required bool HasRecurrenceRule { get; set; }
     }
 
-    public class EventHeaderDto
+    public class EventHeaderResult
     {
         public required Guid Id { get; set; }
         public required string Handle { get; set; }

@@ -24,7 +24,7 @@ namespace Anatini.Server.Account
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetUserEdit() => await UsingAccountAsync(async (user) =>
         {
-            return await Task.FromResult(Ok(await user.ToUserEditDtoAsync(BlobService)));
+            return await Task.FromResult(Ok(await user.ToUserResultAsync(IsAuthenticated, BlobService)));
         });
 
         [Authorize]

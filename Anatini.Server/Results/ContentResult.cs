@@ -1,13 +1,13 @@
-﻿namespace Anatini.Server.Dtos
+﻿namespace Anatini.Server.Results
 {
-    public class ContentDto
+    public class ContentResult
     {
         public required Guid Id { get; set; }
         public required string Handle { get; set; }
         public required string Body { get; set; }
-        public required string Visibility { get; set; }
         public required string Status { get; set; }
-        public OwnerHeaderDto? OwnerHeader { get; set; }
+        public required string Visibility { get; set; }
+        public OwnerHeaderResult? OwnerHeader { get; set; }
         public bool? IsScheduled { get; set; }
         public bool? IsBookmarked { get; set; }
         public bool? IsLiked { get; set; }

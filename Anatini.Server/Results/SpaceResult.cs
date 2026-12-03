@@ -1,12 +1,13 @@
-﻿namespace Anatini.Server.Dtos
+﻿namespace Anatini.Server.Results
 {
-    public class SpaceDto
+    public class SpaceResult
     {
         public required Guid Id { get; set; }
-        public required string Name { get; set; }
-        public string? About { get; set; }
         public required string Handle { get; set; }
-        public ImageDto? IconImage { get; set; }
+        public required string Name { get; set; }
+        public required string Visibility { get; set; }
+        public string? About { get; set; }
+        public ImageResult? IconImage { get; set; }
         public bool? IsOwned { get; set; }
         public required Dictionary<string, string> Settings { get; set; }
     }

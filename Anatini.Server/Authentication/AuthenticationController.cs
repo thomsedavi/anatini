@@ -1,11 +1,11 @@
 ﻿using System.Net.Mime;
-using Anatini.Server.Authentication.Responses;
 using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
 using Anatini.Server.Context.Entities.Extensions;
 using Anatini.Server.Context.Extensions;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
+using Anatini.Server.Results;
 using Anatini.Server.Spaces.Extensions;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
@@ -154,9 +154,9 @@ namespace Anatini.Server.Authentication
         }
 
         [NonAction]
-        private async Task<AccountResponse> GetAccountResponse()
+        private async Task<AuthenticationResult> GetAccountResponse()
         {
-            var response = new AccountResponse
+            var response = new AuthenticationResult
             {
                 IsAuthenticated = false
             };
@@ -176,7 +176,7 @@ namespace Anatini.Server.Authentication
 
                     if (spaces.Count != 0)
                     {
-                        response.Spaces = await Task.WhenAll(spaces.Select(space => space.ToSpaceEditDtoAsync()));
+                        response.Spaces = await Task.WhenAll(spaces.Select(space => space.ToSpaceResultAsync(IsAuthenticated)));
                     }
                 }
             }

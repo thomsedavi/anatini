@@ -38,7 +38,7 @@ namespace Anatini.Server.Events
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetEvent), new {userHandle = user.Handle, eventHandle = @event.Handle }, await @event.ToEventDtoAsync(UserIdOrNull, eventUser: user));
+            return CreatedAtAction(nameof(GetEvent), new {userHandle = user.Handle, eventHandle = @event.Handle }, await @event.ToEventResultAsync(UserIdOrNull, eventUser: user));
         }, new ContextSettings { AccessRequired = true });
 
         [HttpGet("{eventHandle}")]
@@ -49,7 +49,7 @@ namespace Anatini.Server.Events
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetEvent(string userHandle, string eventHandle) => await UsingUserContentAsync<Event>(userHandle, eventHandle, async (@event, eventUser) =>
         {
-            return Ok(await @event.ToEventDtoAsync(UserIdOrNull, eventUser: eventUser));
+            return Ok(await @event.ToEventResultAsync(UserIdOrNull, eventUser: eventUser));
         });
 
         [HttpGet("{eventHandle}/occurrences")]
@@ -90,13 +90,13 @@ namespace Anatini.Server.Events
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(eventOccurrences.Select(eventOccurrence => eventOccurrence.ToEventOccurrenceDtoAsync(UserIdOrNull, eventOccurrenceUser: eventOccurrenceUser))));
+            return Ok(await Task.WhenAll(eventOccurrences.Select(eventOccurrence => eventOccurrence.ToEventOccurrenceResultAsync(UserIdOrNull, eventOccurrenceUser: eventOccurrenceUser))));
         });
 
         [HttpGet("{eventHandle}/occurrences/{eventOccurrenceHandle}")]
         public async Task<IActionResult> GetEventOccurrence(string userHandle, string eventHandle, string eventOccurrenceHandle) => await UsingUserEventOccurrenceAsync(userHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence, eventOccurrenceUser) =>
         {
-            return Ok(await eventOccurrence.ToEventOccurrenceDtoAsync(UserIdOrNull, eventOccurrenceUser: eventOccurrenceUser));
+            return Ok(await eventOccurrence.ToEventOccurrenceResultAsync(UserIdOrNull, eventOccurrenceUser: eventOccurrenceUser));
         });
 
         [Authorize]

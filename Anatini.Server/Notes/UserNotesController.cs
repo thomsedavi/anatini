@@ -41,7 +41,7 @@ namespace Anatini.Server.Notes
 
             note.User = noteUser;
 
-            return CreatedAtAction(nameof(GetNote), new { userHandle = noteUser.Handle, noteHandle = note.Handle }, await note.ToNoteDtoAsync(UserIdOrNull, BlobService, noteUser: noteUser));
+            return CreatedAtAction(nameof(GetNote), new { userHandle = noteUser.Handle, noteHandle = note.Handle }, await note.ToNoteResultAsync(UserIdOrNull, BlobService, noteUser: noteUser));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]
@@ -79,7 +79,7 @@ namespace Anatini.Server.Notes
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteDtoAsync(UserIdOrNull, BlobService, noteUser: notesUser))));
+            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteResultAsync(UserIdOrNull, BlobService, noteUser: notesUser))));
         });
 
         [Authorize]
@@ -127,7 +127,7 @@ namespace Anatini.Server.Notes
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetNote(string userHandle, string noteHandle) => await UsingUserContentAsync<Note>(userHandle, noteHandle, async (note, noteUser) =>
         {
-            return Ok(await note.ToNoteDtoAsync(UserIdOrNull, BlobService, noteUser: noteUser));
+            return Ok(await note.ToNoteResultAsync(UserIdOrNull, BlobService, noteUser: noteUser));
         });
 
         [Authorize]

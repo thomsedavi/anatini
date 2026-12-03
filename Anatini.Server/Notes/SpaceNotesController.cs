@@ -51,7 +51,7 @@ namespace Anatini.Server.Notes
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteDtoAsync(UserIdOrNull, BlobService, noteSpace: notesSpace))));
+            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteResultAsync(UserIdOrNull, BlobService, noteSpace: notesSpace))));
         });
 
         [Authorize]
@@ -77,7 +77,7 @@ namespace Anatini.Server.Notes
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetNote), new { spaceId = noteSpace.Id, noteId = note.Id }, await note.ToNoteDtoAsync(UserIdOrNull, BlobService, noteSpace: noteSpace));
+            return CreatedAtAction(nameof(GetNote), new { spaceId = noteSpace.Id, noteId = note.Id }, await note.ToNoteResultAsync(UserIdOrNull, BlobService, noteSpace: noteSpace));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]
@@ -116,7 +116,7 @@ namespace Anatini.Server.Notes
 
             await Context.SaveChangesAsync();
 
-            return Ok(await note.ToNoteDtoAsync(UserIdOrNull, BlobService, noteSpace: noteSpace));
+            return Ok(await note.ToNoteResultAsync(UserIdOrNull, BlobService, noteSpace: noteSpace));
         }, new ContextSettings { AccessRequired = true, AsNoTracking = false });
 
         [HttpGet("{noteHandle}")]
@@ -128,7 +128,7 @@ namespace Anatini.Server.Notes
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetNote(string spaceHandle, string noteHandle) => await UsingSpaceContentAsync<Note>(spaceHandle, noteHandle, async (note, noteSpace) =>
         {
-            return Ok(await note.ToNoteDtoAsync(UserIdOrNull, BlobService, noteSpace: noteSpace));
+            return Ok(await note.ToNoteResultAsync(UserIdOrNull, BlobService, noteSpace: noteSpace));
         }, new ContextSettings { IncludeRelationships = true });
 
 

@@ -68,8 +68,9 @@ export type Space = {
   id: string;
   name: string;
   handle: string;
-  about: string | null;
   visiblity: Visibility;
+  about: string | null;
+  iconImage: Image | null;
   settings: { [key: string]: string }
 };
 
@@ -95,15 +96,6 @@ export type DraftNote = {
   title: string;
   updatedDateTimeUTC: string;
 }
-
-export type SpaceEdit = {
-  id: string;
-  name: string;
-  about: string | null;
-  handle: string;
-  visiblity: Visibility;
-  iconImage: Image | null;
-};
 
 export type NoteVersion = {
   title: string;
@@ -162,7 +154,7 @@ export type Note = Content & {
 export type Account = {
   isAuthenticated: boolean | null;
   isTrusted: boolean | null;
-  spaces: SpaceEdit[] | null;
+  spaces: Space[] | null;
   userId: string | null;
   userHandle: string | null;
 }
