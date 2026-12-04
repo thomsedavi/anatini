@@ -39,18 +39,18 @@ namespace Anatini.Server.Events
             eventOccurrenceUser ??= eventOccurrence.User;
             eventOccurrenceSpace ??= eventOccurrence.Space;
 
-            var (isBookmarked, isHidden, isLiked, isCollected, isOwned, ownerHeader) = await ContentHelper.GetUserContentDetails(eventOccurrence, userId, eventOccurrenceUser, eventOccurrenceSpace, blobService);
+            var (isBookmarked, isHidden, isLiked, isCollected, isOwned, owner) = await ContentHelper.GetUserContentDetails(eventOccurrence, userId, eventOccurrenceUser, eventOccurrenceSpace, blobService);
 
             return new EventOccurrenceResult
             {
                 Id = eventOccurrence.Id,
-                EventHeader = new EventHeaderResult
+                Event = new EventSummaryResult
                 {
                     Id = @event.Id,
                     Handle = @event.Handle,
                     HasRecurrenceRule = @event.RecurrenceRule != null
                 },
-                OwnerHeader = ownerHeader,
+                Owner = owner,
                 Handle = eventOccurrence.Handle,
                 StartsAtNz = eventOccurrence.StartsAtUtc.ConvertUtcToNz(),
                 EndsAtNz = eventOccurrence.EndsAtUtc.ConvertUtcToNz(),

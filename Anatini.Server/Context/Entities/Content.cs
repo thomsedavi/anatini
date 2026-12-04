@@ -74,7 +74,7 @@ namespace Anatini.Server.Context.Entities
         public required Guid EventId { get; set; }
         public required DateTime TargetStartsAtUtc { get; set; }
         public required bool IsCancelled { get; set; }
-        public string? OverrideHeader { get; set; }
+        public string? OverrideTitle { get; set; }
         public string? OverrideBody { get; set; }
         public DateTime? OverrideStartsAtUtc { get; set; }
         public TimeSpan? OverrideDuration { get; set; }

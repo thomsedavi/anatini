@@ -1,5 +1,6 @@
 ﻿using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
+using Anatini.Server.Dtos.Notes;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Utils;
 using Microsoft.AspNetCore.Identity;
@@ -42,7 +43,12 @@ namespace Anatini.Server.Notes
                 notesQueryable = notesQueryable.Where(note => note.PublishedAtUtc < notesQuery.LastPublishedAtNz.Value.ConvertNzToUtc() || (note.PublishedAtUtc == notesQuery.LastPublishedAtNz.Value.ConvertNzToUtc() && note.Id < notesQuery.LastNoteId.Value));
             }
 
-            var notes = await notesQueryable.OrderByDescending(note => note.PublishedAtUtc).ThenByDescending(note => note.Id).Take(notesQuery.PageSize ?? 10).ToListAsync();
+            var notes = await notesQueryable
+                .OrderByDescending(note => note.PublishedAtUtc)
+                .ThenByDescending(note => note.Id)
+                .Take(notesQuery.PageSize ?? 10)
+                .Select(IsAuthenticated ? NoteWithOwnersDto.ProjectionWithRelationships : NoteWithOwnersDto.Projection)
+                .ToListAsync();
 
             if (notes == null)
             {

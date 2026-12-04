@@ -8,7 +8,7 @@
         public required bool HasRecurrenceRule { get; set; }
     }
 
-    public class EventHeaderResult
+    public class EventSummaryResult
     {
         public required Guid Id { get; set; }
         public required string Handle { get; set; }

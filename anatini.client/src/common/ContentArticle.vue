@@ -22,20 +22,20 @@
   const startsAtNzTime = isEventOccurrence(props.content, props.contentType) ? formatTime(props.content.startsAtNz) : undefined;
   const endsAtNzTime = isEventOccurrence(props.content, props.contentType) ? formatTime(props.content.endsAtNz) : undefined;
   const daysDifference = isEventOccurrence(props.content, props.contentType) ? getDaysDifference(props.content.startsAtNz, props.content.endsAtNz) : undefined;
-  const canFollow = !props.isMain && props.content.ownerHeader !== null && props.content.ownerHeader.id !== store.account.userId;
-  const canEdit = props.content.isOwned && props.content.ownerHeader !== null;
+  const canFollow = !props.isMain && props.content.owner !== null && props.content.owner.id !== store.account.userId;
+  const canEdit = props.content.isOwned && props.content.owner !== null;
 
   function ownerButtonAction(action: string, isPressed: boolean | null): void {
-    const ownerHeader = props.content.ownerHeader;
+    const owner = props.content.owner;
 
-    if (ownerHeader !== null) {
-      const ownerAddress = `${pascalToKebab(ownerHeader.type)}s/${ownerHeader.id}`;
+    if (owner !== null) {
+      const ownerAddress = `${pascalToKebab(owner.type)}s/${owner.id}`;
 
       if (isPressed) {
         const statusActions: StatusActions = {
           204: () => {
             if (action === "follow") {
-              emit('update-content', { ...props.content, ownerHeader: { ...ownerHeader, isFollowed: false }});
+              emit('update-content', { ...props.content, owner: { ...owner, isFollowed: false }});
             }
           }
         }
@@ -47,7 +47,7 @@
         const statusActions: StatusActions = {
           201: () => {
             if (action === "follow") {
-              emit('update-content', { ...props.content, ownerHeader: { ...ownerHeader, isFollowed: true }});
+              emit('update-content', { ...props.content, owner: { ...owner, isFollowed: true }});
             }
           }
         }
@@ -103,17 +103,17 @@
     <header>
       <template v-if="isWork(content, contentType) || isEventOccurrence(content, contentType)">
         <h2 v-if="isMain">{{ content.title }}</h2>
-        <h3 v-else-if="content.ownerHeader !== null">
-          <RouterLink v-if="isWork(content, contentType)" :to="{ name: `${content.ownerHeader.type}${contentType}`, params: { [`${content.ownerHeader.type.toLowerCase()}Id`]: content.ownerHeader.handle, [`${contentTypeCamel}Id`]: content.handle } }">{{ content.title }}</RouterLink>
+        <h3 v-else-if="content.owner !== null">
+          <RouterLink v-if="isWork(content, contentType)" :to="{ name: `${content.owner.type}${contentType}`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, [`${contentTypeCamel}Id`]: content.handle } }">{{ content.title }}</RouterLink>
           <template v-else-if="isEventOccurrence(content, contentType)">
-            <RouterLink v-if="!content.eventHeader.hasRecurrenceRule" :to="{ name: `${content.ownerHeader.type}Event`, params: { [`${content.ownerHeader.type.toLowerCase()}Id`]: content.ownerHeader.handle, 'eventId': content.eventHeader.id } }">{{ content.title }}</RouterLink>
+            <RouterLink v-if="!content.event.hasRecurrenceRule" :to="{ name: `${content.owner.type}Event`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, 'eventId': content.event.id } }">{{ content.title }}</RouterLink>
             <template v-else>{{ content.title }}</template>
           </template>
         </h3>
         <h3 v-else>{{ content.title }}</h3>
       </template>
-      <p v-if="!isMain && content.ownerHeader !== null">
-        <RouterLink :to="{ name: content.ownerHeader.type, params: { [`${content.ownerHeader.type.toLowerCase()}Id`]: content.ownerHeader.handle } }">{{ content.ownerHeader.name }}</RouterLink>
+      <p v-if="!isMain && content.owner !== null">
+        <RouterLink :to="{ name: content.owner.type, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle } }">{{ content.owner.name }}</RouterLink>
       </p>
       <p v-if="isNote(content, contentType)">
         <time :datetime="content.publishedAtNz">{{ formatDateTime(content.publishedAtNz) }}</time>
@@ -138,12 +138,12 @@
       <template v-if="canFollow || canEdit">
         <button type="button" :popovertarget="`${contentIdPrefix}-additional-actions`" :aria-label="`Additional actions for ${isEventOccurrence(content, contentType) || isWork(content, contentType) ? content.title : contentType.toLowerCase()}`">…</button>
         <menu :id="`${contentIdPrefix}-additional-actions`" popover="auto" aria-label="Additional actions">
-          <li v-if="canFollow && content.ownerHeader !== null">
-            <button :data-entity-type="content.ownerHeader.type" :data-entity-id="content.ownerHeader.id" aria-label="Follow" :aria-pressed="content.ownerHeader.isFollowed ?? false" @click="() => ownerButtonAction('follow', content.ownerHeader!.isFollowed)">{{ content.ownerHeader!.isFollowed ? 'Unfollow' : 'Follow' }}</button>
+          <li v-if="canFollow && content.owner !== null">
+            <button :data-entity-type="content.owner.type" :data-entity-id="content.owner.id" aria-label="Follow" :aria-pressed="content.owner.isFollowed ?? false" @click="() => ownerButtonAction('follow', content.owner!.isFollowed)">{{ content.owner!.isFollowed ? 'Unfollow' : 'Follow' }}</button>
           </li>
-          <li v-if="canEdit && content.ownerHeader !== null">
-            <RouterLink v-if="!isEventOccurrence(content, contentType)" :to="{ name: `${content.ownerHeader.type}${contentType}Edit`, params: { [`${content.ownerHeader.type.toLowerCase()}Id`]: content.ownerHeader.handle, [`${contentTypeCamel}Id`]: content.handle } }">Edit</RouterLink>
-            <RouterLink v-if="isEventOccurrence(content, contentType) && !content.eventHeader.hasRecurrenceRule" :to="{ name: `${content.ownerHeader.type}EventEdit`, params: { [`${content.ownerHeader.type.toLowerCase()}Id`]: content.ownerHeader.handle, eventId: content.handle } }">Edit</RouterLink>
+          <li v-if="canEdit && content.owner !== null">
+            <RouterLink v-if="!isEventOccurrence(content, contentType)" :to="{ name: `${content.owner.type}${contentType}Edit`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, [`${contentTypeCamel}Id`]: content.handle } }">Edit</RouterLink>
+            <RouterLink v-if="isEventOccurrence(content, contentType) && !content.event.hasRecurrenceRule" :to="{ name: `${content.owner.type}EventEdit`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, eventId: content.handle } }">Edit</RouterLink>
           </li>
         </menu>
       </template>

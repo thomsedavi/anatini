@@ -41,7 +41,7 @@ export type User = {
   isFollowed: boolean | null;
 };
 
-export type EventHeader = {
+export type EventSummary = {
   id: string;
   handle: string;
   hasRecurrenceRule: boolean;
@@ -74,13 +74,14 @@ export type Space = {
   settings: { [key: string]: string }
 };
 
-export type OwnerHeader = {
+export type OwnerSummary = {
   id: string;
-  name: string;
+  type: OwnerType;
   handle: string;
+  name: string;
+  visiblity: Visibility;
   iconImage: Image | null;
   isFollowed: boolean | null;
-  type: OwnerType;
 };
 
 export type Tab = {
@@ -124,7 +125,7 @@ export type Content = {
   isHidden: boolean | null;
   isCollected: boolean | null;
   isOwned: boolean | null;
-  ownerHeader: OwnerHeader | null;
+  owner: OwnerSummary | null;
 }
 
 export type Event = Content & {
@@ -138,7 +139,7 @@ export type EventOccurrence = Content & {
   title: string;
   startsAtNz: string;
   endsAtNz: string;
-  eventHeader: EventHeader;
+  event: EventSummary;
 }
 
 export type Work = Content & {
@@ -147,7 +148,6 @@ export type Work = Content & {
 }
 
 export type Note = Content & {
-  title: string | null;
   publishedAtNz: string;
 }
 

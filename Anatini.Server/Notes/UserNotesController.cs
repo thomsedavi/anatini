@@ -2,6 +2,7 @@
 using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
 using Anatini.Server.Context.Entities.Extensions;
+using Anatini.Server.Dtos.Notes;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Utils;
@@ -125,7 +126,7 @@ namespace Anatini.Server.Notes
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetNote(string userHandle, string noteHandle) => await UsingUserContentAsync<Note>(userHandle, noteHandle, async (note, noteUser) =>
+        public async Task<IActionResult> GetNote(string userHandle, string noteHandle) => await UsingUserContentDtoAsync<Note, NoteDto>(userHandle, noteHandle, async (note, noteUser) =>
         {
             return Ok(await note.ToNoteResultAsync(UserIdOrNull, BlobService, noteUser: noteUser));
         });

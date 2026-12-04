@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import type { APIResponse, SpaceEdit, InputError, Note, Status, StatusActions, Tab } from '@/common/types';
+  import type { APIResponse, Space, InputError, Note, Status, StatusActions, Tab } from '@/common/types';
   import { nextTick, onMounted, ref, watch } from 'vue';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
   import { useRoute, useRouter } from 'vue-router';
@@ -9,7 +9,7 @@
   const route = useRoute();
   const router = useRouter();
 
-  const spaceResponse = ref<APIResponse<SpaceEdit>>({});
+  const spaceResponse = ref<APIResponse<Space>>({});
   const notes = ref<Note[] | null>(null);
   const tabIndex = ref<number>(-1);
   const inputName = ref<string>('');
@@ -36,7 +36,7 @@
     const statusActions: StatusActions = {
       200: (response?: Response) => {
         response?.json()
-          .then((value: SpaceEdit) => {
+          .then((value: Space) => {
             spaceResponse.value = { data: value };
             inputName.value = value.name;
           })

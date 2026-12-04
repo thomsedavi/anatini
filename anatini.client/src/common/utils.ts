@@ -305,9 +305,9 @@ export function getContentAddress(content: Content, contentType: ContentType, ba
   const contentTypeKebab = pascalToKebab(contentType);
   const contentKey = basis === 'id' ? content.id : content.handle;
 
-  if (content.ownerHeader !== null) {
-    const ownerTypeKebab = pascalToKebab(content.ownerHeader.type);
-    const ownerKey = basis === 'id' ? content.ownerHeader.id : content.ownerHeader.handle;
+  if (content.owner !== null) {
+    const ownerTypeKebab = pascalToKebab(content.owner.type);
+    const ownerKey = basis === 'id' ? content.owner.id : content.owner.handle;
 
     return `${ownerTypeKebab}s/${ownerKey}/${contentTypeKebab}s/${contentKey}`;
   } else {
@@ -337,7 +337,7 @@ export function updateContent(content: Content, newContent: Content): void {
   content.isLiked = newContent.isLiked;
   content.isBookmarked = newContent.isBookmarked;
   content.isHidden = newContent.isHidden;
-  content.ownerHeader = newContent.ownerHeader;
+  content.owner = newContent.owner;
 }
 
 export function isNote(content: Content, contentType: ContentType): content is Note {

@@ -5,8 +5,8 @@ namespace Anatini.Server.Context.Entities
 {
     public class ApplicationUser : IdentityUser<Guid>
     {
-        public required string Name { get; set; }
         public required string Handle { get; set; }
+        public required string Name { get; set; }
         public string? About { get; set; }
         public required Visibility Visibility { get; set; }
         public required DateTime CreatedAtUtc { get; set; }

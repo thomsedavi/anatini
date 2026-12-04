@@ -1,4 +1,5 @@
 ﻿using Anatini.Server.Context.Entities;
+using Anatini.Server.Dtos;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Results;
@@ -26,19 +27,52 @@ namespace Anatini.Server.Users.Extensions
             return userResult;
         }
 
-        public static async Task<OwnerHeaderResult> ToOwnerHeaderResultAsync(this ApplicationUser user, bool isAuthenticated, IBlobService? blobService = null)
+        public static async Task<OwnerSummaryResult> ToOwnerSummaryResultAsync(this UserSummaryDto user, IBlobService? blobService = null)
         {
-            return new OwnerHeaderResult
+            return new OwnerSummaryResult
             {
                 Id = user.Id,
                 Type = OwnerType.User.ToString(),
                 Name = user.Name,
                 Handle = user.Handle,
+                Visibility = user.Visibility.ToString(),
+                IconImage = await user.GetIconImageResultAsync(blobService),
+                IsFollowed = user.ReceivedUserRelationships?.Any(userUserRelationship => userUserRelationship.Label == UserUserRelationshipLabel.IsFollowed)
+            };
+        }
+
+        [Obsolete("Retrieve entity as DTO before converting to result")]
+        public static async Task<OwnerSummaryResult> ToOwnerSummaryResultAsync(this ApplicationUser user, bool isAuthenticated, IBlobService? blobService = null)
+        {
+            return new OwnerSummaryResult
+            {
+                Id = user.Id,
+                Type = OwnerType.User.ToString(),
+                Name = user.Name,
+                Handle = user.Handle,
+                Visibility = user.Visibility.ToString(),
                 IconImage = await user.GetIconImageResultAsync(blobService),
                 IsFollowed = isAuthenticated ? user.ReceivedUserRelationships.Any(userUserRelationship => userUserRelationship.Label == UserUserRelationshipLabel.IsFollowed) : null
             };
         }
 
+        private static async Task<ImageResult?> GetIconImageResultAsync(this UserSummaryDto user, IBlobService? blobService = null)
+        {
+            ImageResult? iconImage = null;
+
+            if (user.IconImage != null && blobService != null)
+            {
+                iconImage = new ImageResult
+                {
+                    Uri = await blobService.GenerateUserImageLink(user.IconImage.BlobContainerName, user.IconImage.BlobName),
+                    AltText = user.IconImage.AltText,
+                };
+            }
+
+            return iconImage;
+        }
+
+        [Obsolete("Retrieve entity as DTO before converting to result")]
         private static async Task<ImageResult?> GetIconImageResultAsync(this ApplicationUser user, IBlobService? blobService = null)
         {
             ImageResult? iconImage = null;

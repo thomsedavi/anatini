@@ -1,0 +1,16 @@
+﻿using Anatini.Server.Enums;
+
+namespace Anatini.Server.Dtos
+{
+    public abstract class ContentDto
+    {
+        public required Guid Id { get; set; }
+        public required string Handle { get; set; }
+        public string? Title { get; set; }
+        public required string Body { get; set; }
+        public required Status Status { get; set; }
+        public required Visibility Visibility { get; set; }
+        public DateTime? PublishedAtUtc { get; set; }
+        public ICollection<UserContentRelationshipDto>? UserRelationships { get; set; }
+    }
+}

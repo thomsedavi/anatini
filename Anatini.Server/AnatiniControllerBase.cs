@@ -2,8 +2,10 @@
 using Anatini.Server.Common;
 using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
+using Anatini.Server.Dtos;
 using Anatini.Server.Enums;
 using Anatini.Server.Events;
+using Anatini.Server.Expressions;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Notes;
 using Anatini.Server.Utils;
@@ -65,6 +67,58 @@ namespace Anatini.Server
             }
 
             return Unauthorized();
+        }
+
+        [NonAction]
+        public async Task<IActionResult> UsingUserDtoAsync(string userHandle, Func<UserSummaryDto, Task<IActionResult>> userFunction, ContextSettings? settings = null)
+        {
+            UserSummaryDto? userResult;
+
+            var usersQueryable = context.Users.AsQueryable();
+
+            usersQueryable = usersQueryable.AsNoTracking();
+
+            if (settings != null)
+            {
+                if (settings.IncludeImages)
+                {
+                    usersQueryable = usersQueryable.Include(user => user.Images);
+                }
+
+                if (settings.IncludeRelationships && TryGetUserId(out Guid sourceUserId))
+                {
+                    usersQueryable = usersQueryable.Include(user => user.ReceivedUserRelationships.Where(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId));
+                }
+            }
+
+            if (Guid.TryParse(userHandle, out Guid userId))
+            {
+                userResult = await usersQueryable
+                    .Where(user => user.Id == userId)
+                    .Select(IsAuthenticated ? UserSummaryDto.ProjectionWithRelationships : UserSummaryDto.Projection)
+                    .FirstOrDefaultAsync();
+            }
+            else
+            {
+                var normalizedUserHandle = NormalizeHandle(userHandle);
+
+                userResult = await usersQueryable
+                    .Where(user => user.Handle == normalizedUserHandle || user.Handles.Any(handle => handle.Handle == normalizedUserHandle))
+                    .Select(IsAuthenticated ? UserSummaryDto.ProjectionWithRelationships : UserSummaryDto.Projection)
+                    .FirstOrDefaultAsync();
+            }
+
+            if (userResult == null)
+            {
+                return NotFound();
+            }
+
+            if (await CanReadAsync(userResult.Visibility))
+            {
+                return await userFunction(userResult);
+            }
+
+            return CannotReadResponse();
         }
 
         [NonAction]
@@ -274,6 +328,57 @@ namespace Anatini.Server
             if (await CanReadAsync(contentResult.Visibility))
             {
                 return await contentFunction(contentResult, space);
+            }
+
+            return CannotReadResponse();
+        }, settings);
+
+        [NonAction]
+        public async Task<IActionResult> UsingUserContentDtoAsync<TEntity, TDto>(string userHandle, string contentHandle, Func<TDto, UserSummaryDto, Task<IActionResult>> contentFunction, ContextSettings? settings = null) where TEntity : Content where TDto : ContentDto, IProjectable<TEntity, TDto> => await UsingUserDtoAsync(userHandle, async (user) =>
+        {
+            TDto? contentResult;
+            var utcNow = DateTime.UtcNow;
+
+            var contentsQueryable = context.Contents.OfType<TEntity>().AsQueryable();
+
+            contentsQueryable = contentsQueryable.AsNoTracking();
+
+            if (TryGetUserId(out Guid sourceUserId))
+            {
+                contentsQueryable = contentsQueryable.Include(content => content.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
+
+                contentsQueryable = contentsQueryable.Where(content => content.UserId == sourceUserId || (content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow)));
+            }
+            else
+            {
+                contentsQueryable = contentsQueryable.Where(content => content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow));
+            }
+
+            if (Guid.TryParse(contentHandle, out Guid contentId))
+            {
+                contentResult = await contentsQueryable
+                    .Where(content => content.UserId == user.Id && content.Id == contentId)
+                    .Select(IsAuthenticated ? TDto.ProjectionWithRelationships : TDto.Projection)
+                    .FirstOrDefaultAsync();
+            }
+            else
+            {
+                var normalizedContentHandle = NormalizeHandle(contentHandle);
+
+                contentResult = await contentsQueryable
+                    .Where(content => content.UserId == user.Id && content.Handle == normalizedContentHandle)
+                    .Select(IsAuthenticated ? TDto.ProjectionWithRelationships : TDto.Projection)
+                    .FirstOrDefaultAsync();
+            }
+
+            if (contentResult == null)
+            {
+                return NotFound();
+            }
+
+            if (await CanReadAsync(contentResult.Visibility))
+            {
+                return await contentFunction(contentResult, user);
             }
 
             return CannotReadResponse();

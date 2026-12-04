@@ -701,7 +701,7 @@ namespace Anatini.Server.Migrations
 
                     b.HasIndex("PublishedAtUtc")
                         .HasDatabaseName("ix_published_contents_date_utc")
-                        .HasFilter("published_at_utc IS NOT NULL AND status = 1");
+                        .HasFilter("published_at_utc IS NOT NULL AND status = 2");
 
                     b.HasIndex("SearchVector")
                         .HasDatabaseName("ix_contents_search_vector");
@@ -710,7 +710,7 @@ namespace Anatini.Server.Migrations
 
                     b.HasIndex("Title")
                         .HasDatabaseName("ix_published_works_title")
-                        .HasFilter("type = 8 AND status = 1");
+                        .HasFilter("type = 8 AND status = 2");
 
                     b.HasIndex(new[] { "SpaceId", "ParentId", "Handle" }, "ix_article_versions_space_id_parent_id_handle")
                         .IsUnique()
@@ -877,16 +877,16 @@ namespace Anatini.Server.Migrations
                         .HasColumnName("override_ends_at_utc")
                         .HasColumnOrder(7);
 
-                    b.Property<string>("OverrideHeader")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("override_header")
-                        .HasColumnOrder(3);
-
                     b.Property<DateTime?>("OverrideStartsAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("override_starts_at_utc")
                         .HasColumnOrder(5);
+
+                    b.Property<string>("OverrideTitle")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("override_title")
+                        .HasColumnOrder(3);
 
                     b.HasKey("EventId", "TargetStartsAtUtc")
                         .HasName("pk_event_exceptions");

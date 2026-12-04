@@ -627,7 +627,7 @@ namespace Anatini.Server.Migrations
                     event_id = table.Column<Guid>(type: "uuid", nullable: false),
                     target_starts_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     is_cancelled = table.Column<bool>(type: "boolean", nullable: false),
-                    override_header = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
+                    override_title = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
                     override_body = table.Column<string>(type: "text", nullable: true),
                     override_starts_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     override_duration = table.Column<TimeSpan>(type: "interval", nullable: true),
@@ -729,13 +729,13 @@ namespace Anatini.Server.Migrations
                 name: "ix_published_contents_date_utc",
                 table: "contents",
                 column: "published_at_utc",
-                filter: "published_at_utc IS NOT NULL AND status = 1");
+                filter: "published_at_utc IS NOT NULL AND status = 2");
 
             migrationBuilder.CreateIndex(
                 name: "ix_published_works_title",
                 table: "contents",
                 column: "title",
-                filter: "type = 8 AND status = 1");
+                filter: "type = 8 AND status = 2");
 
             migrationBuilder.CreateIndex(
                 name: "ix_work_versions_space_id_parent_id_handle",
