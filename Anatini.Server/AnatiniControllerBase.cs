@@ -72,8 +72,6 @@ namespace Anatini.Server
         [NonAction]
         public async Task<IActionResult> UsingUserDtoAsync(string userHandle, Func<UserSummaryDto, Task<IActionResult>> userFunction, ContextSettings? settings = null)
         {
-            UserSummaryDto? userResult;
-
             var usersQueryable = context.Users.AsQueryable();
 
             usersQueryable = usersQueryable.AsNoTracking();
@@ -93,20 +91,18 @@ namespace Anatini.Server
 
             if (Guid.TryParse(userHandle, out Guid userId))
             {
-                userResult = await usersQueryable
-                    .Where(user => user.Id == userId)
-                    .Select(IsAuthenticated ? UserSummaryDto.ProjectionWithRelationships : UserSummaryDto.Projection)
-                    .FirstOrDefaultAsync();
+                usersQueryable = usersQueryable.Where(user => user.Id == userId);
             }
             else
             {
                 var normalizedUserHandle = NormalizeHandle(userHandle);
 
-                userResult = await usersQueryable
-                    .Where(user => user.Handle == normalizedUserHandle || user.Handles.Any(handle => handle.Handle == normalizedUserHandle))
-                    .Select(IsAuthenticated ? UserSummaryDto.ProjectionWithRelationships : UserSummaryDto.Projection)
-                    .FirstOrDefaultAsync();
+                usersQueryable = usersQueryable.Where(user => user.Handle == normalizedUserHandle || user.Handles.Any(handle => handle.Handle == normalizedUserHandle));
             }
+
+            var userResult = await usersQueryable
+                .Select(IsAuthenticated ? UserSummaryDto.ProjectionWithRelationships : UserSummaryDto.Projection)
+                .FirstOrDefaultAsync();
 
             if (userResult == null)
             {
@@ -175,6 +171,56 @@ namespace Anatini.Server
             if (await CanReadAsync(userResult.Visibility))
             {
                 return await userFunction(userResult);
+            }
+
+            return CannotReadResponse();
+        }
+
+        [NonAction]
+        public async Task<IActionResult> UsingSpaceDtoAsync(string spaceHandle, Func<SpaceSummaryDto, Task<IActionResult>> spaceFunction, ContextSettings? settings = null)
+        {
+            var spacesQueryable = context.Spaces.AsQueryable();
+
+            spacesQueryable = spacesQueryable
+                .AsNoTracking()
+                .Include(space => space.Settings);
+
+            if (settings != null)
+            {
+                if (settings.IncludeImages)
+                {
+                    spacesQueryable = spacesQueryable.Include(space => space.Images);
+                }
+
+                if (settings.IncludeRelationships && TryGetUserId(out Guid sourceUserId))
+                {
+                    spacesQueryable = spacesQueryable.Include(space => space.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId));
+                }
+            }
+
+            if (Guid.TryParse(spaceHandle, out Guid spaceId))
+            {
+                spacesQueryable = spacesQueryable.Where(space => space.Id == spaceId);
+            }
+            else
+            {
+                var normalizedSpaceHandle = NormalizeHandle(spaceHandle);
+
+                spacesQueryable = spacesQueryable.Where(space => space.Handle == normalizedSpaceHandle || space.Handles.Any(handle => handle.Handle == normalizedSpaceHandle));
+            }
+
+            var spaceResult = await spacesQueryable
+                .Select(IsAuthenticated ? SpaceSummaryDto.ProjectionWithRelationships : SpaceSummaryDto.Projection)
+                .FirstOrDefaultAsync();
+
+            if (spaceResult == null)
+            {
+                return NotFound();
+            }
+
+            if (await CanReadAsync(spaceResult.Visibility))
+            {
+                return await spaceFunction(spaceResult);
             }
 
             return CannotReadResponse();
