@@ -1,5 +1,4 @@
 import { createWebHistory, createRouter, type RouteRecordRaw } from 'vue-router'
-import { store } from './common/store.ts';
 
 import AboutView from './components/AboutView.vue';
 import SignInView from './components/SignInView.vue';
@@ -339,7 +338,10 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from) => {
-  if (to.meta.requiresAuthentication && !store.account.isAuthenticated) {
+  // TODO figure out if authenticated
+  const isAuthenticated = true;
+
+  if (to.meta.requiresAuthentication && !isAuthenticated) {
     return {
       name: 'SignIn',
       query: { redirect: to.fullPath }
