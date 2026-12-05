@@ -33,10 +33,11 @@ export type Image = {
 
 export type User = {
   id: string;
-  name: string;
-  iconImage: Image | null;
   handle: string;
+  name: string;
   about: string | null;
+  visibility: Visibility;
+  iconImage: Image | null;
   isTrusted: boolean | null;
   isFollowed: boolean | null;
 };

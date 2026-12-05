@@ -2,6 +2,7 @@
 using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
 using Anatini.Server.Context.Entities.Extensions;
+using Anatini.Server.Dtos.Notes;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Utils;
@@ -20,7 +21,7 @@ namespace Anatini.Server.Notes
         [Produces(MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetNotes(string spaceHandle, [FromQuery] NotesQuery notesQuery) => await UsingSpaceAsync(spaceHandle, async (notesSpace) =>
+        public async Task<IActionResult> GetNotes(string spaceHandle, [FromQuery] NotesQuery notesQuery) => await UsingSpaceDtoAsync(spaceHandle, async (notesSpace) =>
         {
             var notesQueryable = Context.Notes.AsQueryable();
 
@@ -44,7 +45,12 @@ namespace Anatini.Server.Notes
                 notesQueryable = notesQueryable.Where(note => note.PublishedAtUtc < notesQuery.LastPublishedAtNz.Value.ConvertNzToUtc() || (note.PublishedAtUtc == notesQuery.LastPublishedAtNz.Value.ConvertNzToUtc() && note.Id < notesQuery.LastNoteId.Value));
             }
 
-            var notes = await notesQueryable.OrderByDescending(note => note.PublishedAtUtc).ThenByDescending(note => note.Id).Take(notesQuery.PageSize ?? 10).ToListAsync();
+            var notes = await notesQueryable
+                .OrderByDescending(note => note.PublishedAtUtc)
+                .ThenByDescending(note => note.Id)
+                .Take(notesQuery.PageSize ?? 10)
+                .Select(IsAuthenticated ? NoteDto.ProjectionWithRelationships : NoteDto.Projection)
+                .ToListAsync();
 
             if (notes == null)
             {
@@ -60,7 +66,7 @@ namespace Anatini.Server.Notes
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostNote(string spaceHandle, [FromForm] CreateNote createNote) => await UsingSpaceAsync(spaceHandle, async (noteSpace) =>
+        public async Task<IActionResult> PostNote(string spaceHandle, [FromForm] CreateNote createNote) => await UsingSpaceDtoAsync(spaceHandle, async (noteSpace) =>
         {
             var validationResult = HtmlContentService.ValidateAndNormalizeHtml(createNote.Body);
 
@@ -77,7 +83,7 @@ namespace Anatini.Server.Notes
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetNote), new { spaceId = noteSpace.Id, noteId = note.Id }, await note.ToNoteResultAsync(UserIdOrNull, BlobService, noteSpace: noteSpace));
+            return CreatedAtAction(nameof(GetNote), new { spaceId = noteSpace.Id, noteId = note.Id }, await NoteDto.FromEntity(note).ToNoteResultAsync(UserIdOrNull, BlobService, noteSpace: noteSpace));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]
@@ -116,7 +122,7 @@ namespace Anatini.Server.Notes
 
             await Context.SaveChangesAsync();
 
-            return Ok(await note.ToNoteResultAsync(UserIdOrNull, BlobService, noteSpace: noteSpace));
+            return Ok(await NoteDto.FromEntity(note).ToNoteResultAsync(UserIdOrNull, BlobService, noteSpace: noteSpace));
         }, new ContextSettings { AccessRequired = true, AsNoTracking = false });
 
         [HttpGet("{noteHandle}")]
@@ -126,7 +132,7 @@ namespace Anatini.Server.Notes
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetNote(string spaceHandle, string noteHandle) => await UsingSpaceContentAsync<Note>(spaceHandle, noteHandle, async (note, noteSpace) =>
+        public async Task<IActionResult> GetNote(string spaceHandle, string noteHandle) => await UsingSpaceContentDtoAsync<Note, NoteDto>(spaceHandle, noteHandle, async (note, noteSpace) =>
         {
             return Ok(await note.ToNoteResultAsync(UserIdOrNull, BlobService, noteSpace: noteSpace));
         }, new ContextSettings { IncludeRelationships = true });

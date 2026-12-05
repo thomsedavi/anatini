@@ -1,6 +1,7 @@
 ﻿using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
 using Anatini.Server.Context.Entities.Extensions;
+using Anatini.Server.Dtos.Events;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Utils;
@@ -19,7 +20,7 @@ namespace Anatini.Server.Events
         [Authorize(Policy = "IsTrusted")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostEvent(string spaceHandle, [FromForm] CreateEvent createEvent) => await UsingSpaceAsync(spaceHandle, async (space) =>
+        public async Task<IActionResult> PostEvent(string spaceHandle, [FromForm] CreateEvent createEvent) => await UsingSpaceDtoAsync(spaceHandle, async (space) =>
         {
             var validationResult = HtmlContentService.ValidateAndNormalizeHtml(createEvent.Body);
 
@@ -38,7 +39,7 @@ namespace Anatini.Server.Events
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetEvent), new {spaceHandle = space.Handle, eventHandle = @event.Handle }, await @event.ToEventResultAsync(UserIdOrNull, eventSpace: space));
+            return CreatedAtAction(nameof(GetEvent), new {spaceHandle = space.Handle, eventHandle = @event.Handle }, await EventDto.FromEntity(@event).ToEventResultAsync(UserIdOrNull, eventSpace: space));
         }, new ContextSettings { AccessRequired = true });
 
         [HttpGet("{eventHandle}")]
@@ -47,7 +48,7 @@ namespace Anatini.Server.Events
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetEvent(string spaceHandle, string eventHandle) => await UsingSpaceContentAsync<Event>(spaceHandle, eventHandle, async (@event, eventSpace) =>
+        public async Task<IActionResult> GetEvent(string spaceHandle, string eventHandle) => await UsingSpaceContentDtoAsync<Event, EventDto>(spaceHandle, eventHandle, async (@event, eventSpace) =>
         {
             return Ok(await @event.ToEventResultAsync(UserIdOrNull, eventSpace: eventSpace));
         });
@@ -83,7 +84,11 @@ namespace Anatini.Server.Events
                 eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.StartsAtUtc < lastStartsAtUtc.Value);
             }
 
-            var eventOccurrences = await eventOccurrencesQueryable.OrderBy(eventOccurrence => eventOccurrence.StartsAtUtc).Take(pageSize).ToListAsync();
+            var eventOccurrences = await eventOccurrencesQueryable
+                .OrderBy(eventOccurrence => eventOccurrence.StartsAtUtc)
+                .Take(pageSize)
+                .Select(IsAuthenticated ? EventOccurrenceDto.ProjectionWithRelationships : EventOccurrenceDto.Projection)
+                .ToListAsync();
 
             if (eventOccurrences == null)
             {

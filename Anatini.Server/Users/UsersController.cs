@@ -16,9 +16,9 @@ namespace Anatini.Server.Users
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetUser(string userHandle) => await UsingUserAsync(userHandle, async (user) =>
+        public async Task<IActionResult> GetUser(string userHandle) => await UsingUserDtoAsync(userHandle, async (user) =>
         {
-            return Ok(await user.ToUserResultAsync(IsAuthenticated, BlobService));
+            return Ok(await user.ToUserResultAsync(BlobService));
         }, new ContextSettings { IncludeImages = true });
 
         [Authorize]

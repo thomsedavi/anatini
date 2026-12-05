@@ -1,5 +1,6 @@
 ﻿using System.Linq.Expressions;
 using Anatini.Server.Context.Entities;
+using Anatini.Server.Dtos.Users;
 using Anatini.Server.Expressions;
 
 namespace Anatini.Server.Dtos.Notes
@@ -65,12 +66,6 @@ namespace Anatini.Server.Dtos.Notes
                 Status = note.Status,
                 Visibility = note.Visibility,
                 PublishedAtUtc = note.PublishedAtUtc,
-                UserRelationships = note.UserRelationships
-                    .Select(u => new UserContentRelationshipDto
-                    {
-                        Label = u.Label
-                    })
-                    .ToList(),
                 User = note.User != null 
                     ? new UserSummaryDto
                     {
@@ -106,7 +101,13 @@ namespace Anatini.Server.Dtos.Notes
                             })
                             .FirstOrDefault()
                     }
-                    : null
+                    : null,
+                UserRelationships = note.UserRelationships
+                    .Select(userContentRelationship => new UserContentRelationshipSummaryDto
+                    {
+                        Label = userContentRelationship.Label
+                    })
+                    .ToList()
             };
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System.Net.Mime;
 using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
+using Anatini.Server.Dtos.Events;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -18,7 +19,7 @@ namespace Anatini.Server.Events
         [Produces(MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetEventOccurrences(string userHandle, [FromQuery] EventOccurrencesQuery eventOccurrencesQuery) => await UsingUserAsync(userHandle, async (eventOccurrenceUser) =>
+        public async Task<IActionResult> GetEventOccurrences(string userHandle, [FromQuery] EventOccurrencesQuery eventOccurrencesQuery) => await UsingUserSummaryDtoAsync(userHandle, async (eventOccurrenceUser) =>
         {
             var utcNow = DateTime.UtcNow;
 
@@ -42,7 +43,12 @@ namespace Anatini.Server.Events
 
             eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.StartsAtUtc >= utcNow);
 
-            var eventOccurrences = await eventOccurrencesQueryable.OrderBy(eventOccurrence => eventOccurrence.StartsAtUtc).ThenBy(eventOccurrence => eventOccurrence.Id).Take(10).ToListAsync();
+            var eventOccurrences = await eventOccurrencesQueryable
+                .OrderBy(eventOccurrence => eventOccurrence.StartsAtUtc)
+                .ThenBy(eventOccurrence => eventOccurrence.Id)
+                .Take(10)
+                .Select(IsAuthenticated ? EventOccurrenceDto.ProjectionWithRelationships : EventOccurrenceDto.Projection)
+                .ToListAsync();
 
             if (eventOccurrences == null)
             {

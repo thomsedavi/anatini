@@ -13,58 +13,14 @@ namespace Anatini.Server.Spaces.Extensions
             return new SpaceResult
             {
                 Id = space.Id,
+                Handle = space.Handle,
                 Name = space.Name,
                 About = space.About,
-                Handle = space.Handle,
                 Visibility = space.Visibility.ToString(),
                 IconImage = await space.GetIconImageResultAsync(blobService),
                 IsOwned = isAuthenticated ? space.UserRelationships.Any(userSpaceRelationship => userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsOwned) : null,
                 Settings = space.Settings.ToDictionary(setting => setting.Key, setting => setting.Value)
             };
-        }
-
-        public static async Task<OwnerSummaryResult> ToOwnerSummaryAsync(this SpaceSummaryDto space, IBlobService? blobService = null)
-        {
-            return new OwnerSummaryResult
-            {
-                Id = space.Id,
-                Type = OwnerType.Space.ToString(),
-                Name = space.Name,
-                Handle = space.Handle,
-                Visibility = space.Visibility.ToString(),
-                IconImage = await space.GetIconImageResultAsync(blobService),
-                IsFollowed = space.UserRelationships?.Any(userSpaceRelationship => userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsFollowed)
-            };
-        }
-
-        public static async Task<OwnerSummaryResult> ToOwnerSummaryResultAsync(this Space space, bool isAuthenticated, IBlobService? blobService = null)
-        {
-            return new OwnerSummaryResult
-            {
-                Id = space.Id,
-                Type = OwnerType.Space.ToString(),
-                Name = space.Name,
-                Handle = space.Handle,
-                Visibility = space.Visibility.ToString(),
-                IconImage = await space.GetIconImageResultAsync(blobService),
-                IsFollowed = isAuthenticated ? space.UserRelationships.Any(userSpaceRelationship => userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsFollowed) : null
-            };
-        }
-
-        private static async Task<ImageResult?> GetIconImageResultAsync(this SpaceSummaryDto space, IBlobService? blobService = null)
-        {
-            ImageResult? iconImage = null;
-
-            if (space.IconImage != null && blobService != null)
-            {
-                iconImage = new ImageResult
-                {
-                    Uri = await blobService.GenerateUserImageLink(space.IconImage.BlobContainerName, space.IconImage.BlobName),
-                    AltText = space.IconImage.AltText,
-                };
-            }
-
-            return iconImage;
         }
 
         private static async Task<ImageResult?> GetIconImageResultAsync(this Space space, IBlobService? blobService = null)
@@ -83,6 +39,47 @@ namespace Anatini.Server.Spaces.Extensions
                         AltText = userIconImage.AltText,
                     };
                 }
+            }
+
+            return iconImage;
+        }
+
+        public static SpaceSummaryResult ToSpaceSummaryResult(this SpaceSummaryDto space)
+        {
+            return new SpaceSummaryResult
+            {
+                Id = space.Id,
+                Handle = space.Handle,
+                Name = space.Name,
+                Visibility = space.Visibility.ToString()
+            };
+        }
+
+        public static async Task<OwnerSummaryResult> ToOwnerSummaryResultAsync(this SpaceSummaryDto space, IBlobService? blobService = null)
+        {
+            return new OwnerSummaryResult
+            {
+                Id = space.Id,
+                Type = OwnerType.Space.ToString(),
+                Handle = space.Handle,
+                Name = space.Name,
+                Visibility = space.Visibility.ToString(),
+                IconImage = await space.GetIconImageResultAsync(blobService),
+                IsFollowed = space.UserRelationships?.Any(userSpaceRelationship => userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsFollowed)
+            };
+        }
+
+        private static async Task<ImageResult?> GetIconImageResultAsync(this SpaceSummaryDto space, IBlobService? blobService = null)
+        {
+            ImageResult? iconImage = null;
+
+            if (space.IconImage != null && blobService != null)
+            {
+                iconImage = new ImageResult
+                {
+                    Uri = await blobService.GenerateUserImageLink(space.IconImage.BlobContainerName, space.IconImage.BlobName),
+                    AltText = space.IconImage.AltText,
+                };
             }
 
             return iconImage;

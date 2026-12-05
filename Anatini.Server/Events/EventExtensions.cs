@@ -1,4 +1,6 @@
-﻿using Anatini.Server.Context.Entities;
+﻿using Anatini.Server.Dtos;
+using Anatini.Server.Dtos.Events;
+using Anatini.Server.Dtos.Users;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Results;
 using Anatini.Server.Utils;
@@ -7,10 +9,13 @@ namespace Anatini.Server.Events
 {
     public static class EventExtensions
     {
-        public static async Task<EventResult> ToEventResultAsync(this Event @event, Guid? userId, ApplicationUser? eventUser = null, Space? eventSpace = null)
+        public static async Task<EventResult> ToEventResultAsync(this EventDto @event, Guid? userId, UserSummaryDto? eventUser = null, SpaceSummaryDto? eventSpace = null)
         {
-            eventUser ??= @event.User;
-            eventSpace ??= @event.Space;
+            if (@event is EventWithOwnersDto eventWithOwners)
+            {
+                eventUser ??= eventWithOwners.User;
+                eventSpace ??= eventWithOwners.Space;
+            }
 
             var (isBookmarked, isHidden, isLiked, isCollected, isOwned, _) = await ContentHelper.GetUserContentDetails(@event, userId, eventUser, eventSpace);
 
@@ -33,11 +38,15 @@ namespace Anatini.Server.Events
             };
         }
 
-        public static async Task<EventOccurrenceResult> ToEventOccurrenceResultAsync(this EventOccurrence eventOccurrence, Guid? userId, IBlobService? blobService = null, ApplicationUser? eventOccurrenceUser = null, Space? eventOccurrenceSpace = null)
+        public static async Task<EventOccurrenceResult> ToEventOccurrenceResultAsync(this EventOccurrenceDto eventOccurrence, Guid? userId, IBlobService? blobService = null, UserSummaryDto? eventOccurrenceUser = null, SpaceSummaryDto? eventOccurrenceSpace = null)
         {
-            var @event = eventOccurrence.GetEvent();
-            eventOccurrenceUser ??= eventOccurrence.User;
-            eventOccurrenceSpace ??= eventOccurrence.Space;
+            var @event = eventOccurrence.Event ?? throw new InvalidOperationException();
+
+            if (eventOccurrence is EventOccurrenceWithOwnersDto eventOccurrenceWithOwners)
+            {
+                eventOccurrenceUser ??= eventOccurrenceWithOwners.User;
+                eventOccurrenceSpace ??= eventOccurrenceWithOwners.Space;
+            }
 
             var (isBookmarked, isHidden, isLiked, isCollected, isOwned, owner) = await ContentHelper.GetUserContentDetails(eventOccurrence, userId, eventOccurrenceUser, eventOccurrenceSpace, blobService);
 
@@ -64,11 +73,6 @@ namespace Anatini.Server.Events
                 IsCollected = isCollected,
                 IsOwned = isOwned
             };
-        }
-
-        public static Event GetEvent(this EventOccurrence eventOccurrence)
-        {
-            return eventOccurrence.Parent as Event ?? throw new InvalidOperationException();
         }
     }
 }

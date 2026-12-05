@@ -3,7 +3,7 @@ using Anatini.Server.Context.Entities;
 using Anatini.Server.Enums;
 using Anatini.Server.Expressions;
 
-namespace Anatini.Server.Dtos
+namespace Anatini.Server.Dtos.Users
 {
     public class UserSummaryDto : IProjectable<ApplicationUser, UserSummaryDto>
     {
@@ -12,7 +12,7 @@ namespace Anatini.Server.Dtos
         public required string Name { get; set; }
         public required Visibility Visibility { get; set; }
         public ImageDto? IconImage { get; set; }
-        public ICollection<UserUserRelationshipDto>? ReceivedUserRelationships { get; set; }
+        public ICollection<UserUserRelationshipSummaryDto>? ReceivedUserRelationships { get; set; }
 
         public static Expression<Func<ApplicationUser, UserSummaryDto>> Projection =>
             user => new UserSummaryDto
@@ -39,12 +39,6 @@ namespace Anatini.Server.Dtos
                 Handle = user.Handle,
                 Name = user.Name,
                 Visibility = user.Visibility,
-                ReceivedUserRelationships = user.ReceivedUserRelationships
-                    .Select(u => new UserUserRelationshipDto
-                    {
-                        Label = u.Label
-                    })
-                    .ToList(),
                 IconImage = user.Images
                     .Where(image => image.Handle == "icon")
                     .Select(image => new ImageDto
@@ -53,21 +47,27 @@ namespace Anatini.Server.Dtos
                         BlobContainerName = image.BlobContainerName,
                         AltText = image.AltText
                     })
-                    .FirstOrDefault()
+                    .FirstOrDefault(),
+                ReceivedUserRelationships = user.ReceivedUserRelationships
+                    .Select(userUserRelationship => new UserUserRelationshipSummaryDto
+                    {
+                        Label = userUserRelationship.Label
+                    })
+                    .ToList()
             };
     }
 
-    public class UserSpaceRelationshipDto
+    public class UserSpaceRelationshipSummaryDto
     {
         public required UserSpaceRelationshipLabel Label { get; set; }
     }
 
-    public class UserUserRelationshipDto
+    public class UserUserRelationshipSummaryDto
     {
         public required UserUserRelationshipLabel Label { get; set; }
     }
 
-    public class UserContentRelationshipDto
+    public class UserContentRelationshipSummaryDto
     {
         public required UserContentRelationshipLabel Label { get; set; }
     }

@@ -1,6 +1,7 @@
 ﻿using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
 using Anatini.Server.Context.Entities.Extensions;
+using Anatini.Server.Dtos.Events;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Utils;
@@ -19,7 +20,7 @@ namespace Anatini.Server.Events
         [Authorize(Policy = "IsTrusted")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostEvent(string userHandle, [FromForm] CreateEvent createEvent) => await UsingUserAsync(userHandle, async (user) =>
+        public async Task<IActionResult> PostEvent(string userHandle, [FromForm] CreateEvent createEvent) => await UsingUserSummaryDtoAsync(userHandle, async (user) =>
         {
             var validationResult = HtmlContentService.ValidateAndNormalizeHtml(createEvent.Body);
             
@@ -38,7 +39,7 @@ namespace Anatini.Server.Events
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetEvent), new {userHandle = user.Handle, eventHandle = @event.Handle }, await @event.ToEventResultAsync(UserIdOrNull, eventUser: user));
+            return CreatedAtAction(nameof(GetEvent), new {userHandle = user.Handle, eventHandle = @event.Handle }, await EventDto.FromEntity(@event).ToEventResultAsync(UserIdOrNull, eventUser: user));
         }, new ContextSettings { AccessRequired = true });
 
         [HttpGet("{eventHandle}")]
@@ -47,7 +48,7 @@ namespace Anatini.Server.Events
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetEvent(string userHandle, string eventHandle) => await UsingUserContentAsync<Event>(userHandle, eventHandle, async (@event, eventUser) =>
+        public async Task<IActionResult> GetEvent(string userHandle, string eventHandle) => await UsingUserContentDtoAsync<Event, EventDto>(userHandle, eventHandle, async (@event, eventUser) =>
         {
             return Ok(await @event.ToEventResultAsync(UserIdOrNull, eventUser: eventUser));
         });
@@ -83,7 +84,11 @@ namespace Anatini.Server.Events
                 eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.StartsAtUtc < lastStartsAtUtc.Value);
             }
 
-            var eventOccurrences = await eventOccurrencesQueryable.OrderBy(eventOccurrence => eventOccurrence.StartsAtUtc).Take(pageSize).ToListAsync();
+            var eventOccurrences = await eventOccurrencesQueryable
+                .OrderBy(eventOccurrence => eventOccurrence.StartsAtUtc)
+                .Take(pageSize)
+                .Select(IsAuthenticated ? EventOccurrenceDto.ProjectionWithRelationships : EventOccurrenceDto.Projection)
+                .ToListAsync();
 
             if (eventOccurrences == null)
             {
@@ -94,7 +99,7 @@ namespace Anatini.Server.Events
         });
 
         [HttpGet("{eventHandle}/occurrences/{eventOccurrenceHandle}")]
-        public async Task<IActionResult> GetEventOccurrence(string userHandle, string eventHandle, string eventOccurrenceHandle) => await UsingUserEventOccurrenceAsync(userHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence, eventOccurrenceUser) =>
+        public async Task<IActionResult> GetEventOccurrence(string userHandle, string eventHandle, string eventOccurrenceHandle) => await UsingUserEventOccurrenceDtoAsync(userHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence, eventOccurrenceUser) =>
         {
             return Ok(await eventOccurrence.ToEventOccurrenceResultAsync(UserIdOrNull, eventOccurrenceUser: eventOccurrenceUser));
         });

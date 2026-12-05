@@ -2,6 +2,7 @@
 using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
 using Anatini.Server.Context.Entities.Extensions;
+using Anatini.Server.Dtos.Works;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Utils;
@@ -22,7 +23,7 @@ namespace Anatini.Server.Works
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostWork(string userHandle, [FromForm] CreateWork createWork) => await UsingUserAsync(userHandle, async (workUser) =>
+        public async Task<IActionResult> PostWork(string userHandle, [FromForm] CreateWork createWork) => await UsingUserSummaryDtoAsync(userHandle, async (workUser) =>
         {
             var validationResult = HtmlContentService.ValidateAndNormalizeHtml(createWork.Body);
 
@@ -39,9 +40,7 @@ namespace Anatini.Server.Works
 
             await Context.SaveChangesAsync();
 
-            work.User = workUser;
-
-            return CreatedAtAction(nameof(GetWork), new { userHandle = workUser.Handle, workHandle = work.Handle }, await work.ToWorkResultAsync(UserIdOrNull, BlobService, workUser: workUser));
+            return CreatedAtAction(nameof(GetWork), new { userHandle = workUser.Handle, workHandle = work.Handle }, await WorkDto.FromEntity(work).ToWorkResultAsync(UserIdOrNull, BlobService, workUser: workUser));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]
@@ -75,7 +74,7 @@ namespace Anatini.Server.Works
 
             await Context.SaveChangesAsync();
 
-            return Ok(await work.ToWorkResultAsync(UserIdOrNull, BlobService, workUser: workUser));
+            return Ok(await WorkDto.FromEntity(work).ToWorkResultAsync(UserIdOrNull, BlobService, workUser: workUser));
         }, new ContextSettings { AccessRequired = true, AsNoTracking = false });
 
         [HttpGet("{workHandle}")]
@@ -85,19 +84,17 @@ namespace Anatini.Server.Works
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetWork(string userHandle, string workHandle) => await UsingUserContentAsync<Work>(userHandle, workHandle, async (work, workUser) =>
+        public async Task<IActionResult> GetWork(string userHandle, string workHandle) => await UsingUserContentDtoAsync<Work, WorkDto>(userHandle, workHandle, async (work, workUser) =>
         {
             return Ok(await work.ToWorkResultAsync(UserIdOrNull, BlobService, workUser: workUser));
         });
 
         [HttpGet]
-        public async Task<IActionResult> GetWorks(string userHandle, [FromQuery] WorksQuery worksQuery) => await UsingUserAsync(userHandle, async (workUser) =>
+        public async Task<IActionResult> GetWorks(string userHandle, [FromQuery] WorksQuery worksQuery) => await UsingUserSummaryDtoAsync(userHandle, async (workUser) =>
         {
-            var utcNow = DateTime.UtcNow;
+            var worksQueryable = Context.Works.AsQueryable();
 
-            var worksQueryable = Context.Works.Where(work => work.UserId == workUser.Id);
-
-            worksQueryable = worksQueryable.AsNoTracking().Where(work => !work.PublishedAtUtc.HasValue || work.PublishedAtUtc.Value < utcNow);
+            worksQueryable = worksQueryable.AsNoTracking();
 
             if (TryGetUserId(out Guid sourceUserId))
             {
@@ -116,7 +113,12 @@ namespace Anatini.Server.Works
                 worksQueryable = worksQueryable.Where(work => string.Compare(work.Title, worksQuery.LastTitle) > 0 || (work.Title == worksQuery.LastTitle && work.Id > worksQuery.LastWorkId.Value));
             }
 
-            var works = await worksQueryable.OrderBy(work => work.Title).ThenBy(work => work.Id).Take(worksQuery.PageSize ?? 10).ToListAsync();
+            var works = await worksQueryable
+                .OrderBy(work => work.Title)
+                .ThenBy(work => work.Id)
+                .Take(worksQuery.PageSize ?? 10)
+                .Select(IsAuthenticated ? WorkDto.ProjectionWithRelationships : WorkDto.Projection)
+                .ToListAsync();
 
             if (works == null)
             {

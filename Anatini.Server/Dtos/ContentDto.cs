@@ -1,4 +1,5 @@
-﻿using Anatini.Server.Enums;
+﻿using Anatini.Server.Dtos.Users;
+using Anatini.Server.Enums;
 
 namespace Anatini.Server.Dtos
 {
@@ -11,6 +12,6 @@ namespace Anatini.Server.Dtos
         public required Status Status { get; set; }
         public required Visibility Visibility { get; set; }
         public DateTime? PublishedAtUtc { get; set; }
-        public ICollection<UserContentRelationshipDto>? UserRelationships { get; set; }
+        public ICollection<UserContentRelationshipSummaryDto>? UserRelationships { get; set; }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
+using Anatini.Server.Dtos.Works;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -20,8 +21,10 @@ namespace Anatini.Server.Works
         {
             var worksQueryable = Context.Works.AsQueryable();
 
-            worksQueryable = worksQueryable.Include(work => work.User).ThenInclude(user => user!.Images);
-            worksQueryable = worksQueryable.Include(work => work.Space).ThenInclude(space => space!.Images);
+            worksQueryable = worksQueryable
+                .AsNoTracking()
+                .Include(work => work.User).ThenInclude(user => user!.Images)
+                .Include(work => work.Space).ThenInclude(space => space!.Images);
 
             if (TryGetUserId(out Guid sourceUserId))
             {
@@ -40,7 +43,12 @@ namespace Anatini.Server.Works
                 worksQueryable = worksQueryable.Where(work => string.Compare(work.Title, worksQuery.LastTitle) > 0 || (work.Title == worksQuery.LastTitle && work.Id < worksQuery.LastWorkId.Value));
             }
 
-            var works = await worksQueryable.OrderBy(work => work.Title).ThenByDescending(work => work.Id).Take(worksQuery.PageSize ?? 10).ToListAsync();
+            var works = await worksQueryable
+                .OrderBy(work => work.Title)
+                .ThenByDescending(work => work.Id)
+                .Take(worksQuery.PageSize ?? 10)
+                .Select(IsAuthenticated ? WorkWithOwnersDto.ProjectionWithRelationships : WorkWithOwnersDto.Projection)
+                .ToListAsync();
 
             if (works == null)
             {

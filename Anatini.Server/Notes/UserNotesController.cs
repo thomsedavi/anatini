@@ -23,7 +23,7 @@ namespace Anatini.Server.Notes
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostNote(string userHandle, [FromForm] CreateNote createNote) => await UsingUserAsync(userHandle, async (noteUser) =>
+        public async Task<IActionResult> PostNote(string userHandle, [FromForm] CreateNote createNote) => await UsingUserSummaryDtoAsync(userHandle, async (noteUser) =>
         {
             var validationResult = HtmlContentService.ValidateAndNormalizeHtml(createNote.Body);
 
@@ -40,9 +40,7 @@ namespace Anatini.Server.Notes
 
             await Context.SaveChangesAsync();
 
-            note.User = noteUser;
-
-            return CreatedAtAction(nameof(GetNote), new { userHandle = noteUser.Handle, noteHandle = note.Handle }, await note.ToNoteResultAsync(UserIdOrNull, BlobService, noteUser: noteUser));
+            return CreatedAtAction(nameof(GetNote), new { userHandle = noteUser.Handle, noteHandle = note.Handle }, await NoteDto.FromEntity(note).ToNoteResultAsync(UserIdOrNull, BlobService, noteUser: noteUser));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]
@@ -50,7 +48,7 @@ namespace Anatini.Server.Notes
         [Produces(MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetNotes(string userHandle, [FromQuery] NotesQuery notesQuery) => await UsingUserAsync(userHandle, async (notesUser) =>
+        public async Task<IActionResult> GetNotes(string userHandle, [FromQuery] NotesQuery notesQuery) => await UsingUserSummaryDtoAsync(userHandle, async (notesUser) =>
         {
             var notesQueryable = Context.Notes.AsQueryable();
 
@@ -73,7 +71,12 @@ namespace Anatini.Server.Notes
                 notesQueryable = notesQueryable.Where(note => note.PublishedAtUtc < notesQuery.LastPublishedAtNz.Value.ConvertNzToUtc() || (note.PublishedAtUtc == notesQuery.LastPublishedAtNz.Value.ConvertNzToUtc() && note.Id < notesQuery.LastNoteId.Value));
             }
 
-            var notes = await notesQueryable.OrderByDescending(note => note.PublishedAtUtc).ThenByDescending(note => note.Id).Take(notesQuery.PageSize ?? 10).ToListAsync();
+            var notes = await notesQueryable
+                .OrderByDescending(note => note.PublishedAtUtc)
+                .ThenByDescending(note => note.Id)
+                .Take(notesQuery.PageSize ?? 10)
+                .Select(IsAuthenticated ? NoteDto.ProjectionWithRelationships : NoteDto.Projection)
+                .ToListAsync();
 
             if (notes == null)
             {
