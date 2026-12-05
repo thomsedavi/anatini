@@ -40,4 +40,6 @@
 - Looks okay on mobile
 # User Note Create
 - Redirects to login page if not logged in
+- Displays an error message if you are not trusted
+- Displays an error message if you are not this user
 # User Note Edit

@@ -5,6 +5,7 @@
   import InputText from '@/common/InputText.vue';
   import InputTextArea from '@/common/InputTextArea.vue';
   import StatusSelect from '@/common/StatusSelect.vue';
+  import { store } from '@/common/store';
   import SubmitButton from '@/common/SubmitButton.vue';
   import type { ContentStatus, InputError, Note, Status, StatusActions, Visibility } from '@/common/types';
   import { formatParagraphs, tidy } from '@/common/utils';
@@ -85,7 +86,17 @@
       <h2>Create Note</h2>
     </header>
 
-    <form @submit.prevent="postNote" :action="`/api/users/${dataUserId}/notes`" method="POST" novalidate>
+    <article v-if="store.account.isTrusted !== true">
+      <h3>Nope</h3>
+      <p>To create notes you must be trusted by at least two other users</p>
+    </article>
+
+    <article v-if="store.account.userId !== dataUserId">
+      <h3>Nope</h3>
+      <p>You cannot create notes for this user</p>
+    </article>
+
+    <form v-else @submit.prevent="postNote" :action="`/api/users/${dataUserId}/notes`" method="POST" novalidate>
       <InputTextArea
         v-model="inputBody"
         label="Content"
