@@ -39,4 +39,5 @@
 - Looks okay on desktop
 - Looks okay on mobile
 # User Note Create
+- Redirects to login page if not logged in
 # User Note Edit

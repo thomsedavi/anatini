@@ -1,4 +1,5 @@
 import { createWebHistory, createRouter, type RouteRecordRaw } from 'vue-router'
+import { store } from './common/store.ts';
 
 import AboutView from './components/AboutView.vue';
 import SignInView from './components/SignInView.vue';
@@ -64,31 +65,34 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'home/notes',
         component: HomeNotesView,
-        name: 'HomeNotes'
+        name: 'HomeNotes',
       },
       {
         path: 'home/events',
         component: HomeEventsView,
-        name: 'HomeEvents'
+        name: 'HomeEvents',
       },
       {
         path: 'home/works',
         component: HomeWorksView,
-        name: 'HomeWorks'
+        name: 'HomeWorks',
       },
     ],
   },
   {
     path: '/about',
     component: AboutView,
+    name: 'About',
   },
   {
     path: '/sign-up',
     component: SignUpView,
+    name: 'SignUp',
   },
   {
     path: '/sign-in',
     component: SignInView,
+    name: 'SignIn',
   },
   {
     path: '/account',
@@ -99,17 +103,17 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'public',
         component: AccountPublicView,
-        name: 'AccountPublic'
+        name: 'AccountPublic',
       },
       {
         path: 'private',
         component: AccountPrivateView,
-        name: 'AccountPrivate'
+        name: 'AccountPrivate',
       },
       {
         path: 'spaces',
         component: AccountSpacesView,
-        name: 'AccountSpaces'
+        name: 'AccountSpaces',
       },
     ],
   },
@@ -122,32 +126,34 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'about',
         component: UserAboutView,
-        name: 'UserAbout'
+        name: 'UserAbout',
       },
       {
         path: 'notes/create',
         component: UserNoteCreateView,
-        name: 'UserNoteCreate'
+        name: 'UserNoteCreate',
+        meta: { requiresAuthentication: true},
       },
       {
         path: 'notes/:noteId/edit',
         component: UserNoteEditView,
-        name: 'UserNoteEdit'
+        name: 'UserNoteEdit',
       },
       {
         path: 'notes/:noteId',
         component: UserNoteView,
-        name: 'UserNote'
+        name: 'UserNote',
       },
       {
         path: 'notes',
         component: UserNotesView,
-        name: 'UserNotes'
+        name: 'UserNotes',
       },
       {
         path: 'events/create',
         component: UserEventCreateView,
-        name: 'UserEventCreate'
+        name: 'UserEventCreate',
+        meta: { requiresAuthentication: true},
       },
       {
         path: 'events/:eventId/edit',
@@ -167,37 +173,39 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'events',
         component: UserEventsView,
-        name: 'UserEvents'
+        name: 'UserEvents',
       },
       {
         path: 'works',
         component: UserWorksView,
-        name: 'UserWorks'
+        name: 'UserWorks',
       },
       {
         path: 'works/create',
         component: UserWorkCreateView,
-        name: 'UserWorkCreate'
+        name: 'UserWorkCreate',
+        meta: { requiresAuthentication: true},
       },
       {
         path: 'works/:workId/edit',
         component: UserWorkEditView,
-        name: 'UserWorkEdit'
+        name: 'UserWorkEdit',
       },
       {
         path: 'works/:workId',
         component: UserWorkView,
-        name: 'UserWork'
+        name: 'UserWork',
       },
       {
         path: 'spaces',
         component: UserSpacesView,
-        name: 'UserSpaces'
+        name: 'UserSpaces',
       },
       {
         path: 'spaces/create',
         component: UserSpaceCreateView,
-        name: 'UserSpaceCreate'
+        name: 'UserSpaceCreate',
+        meta: { requiresAuthentication: true},
       },
     ],
   },
@@ -205,6 +213,7 @@ const routes: RouteRecordRaw[] = [
     path: '/spaces/create',
     component: SpaceCreateView,
     name: 'SpaceCreate',
+    meta: { requiresAuthentication: true},
   },
   {
     path: '/spaces/:spaceId',
@@ -215,32 +224,34 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'about',
         component: SpaceAboutView,
-        name: 'SpaceAbout'
+        name: 'SpaceAbout',
       },
       {
         path: 'notes/create',
         component: SpaceNoteCreateView,
-        name: 'SpaceNoteCreate'
+        name: 'SpaceNoteCreate',
+        meta: { requiresAuthentication: true},
       },
       {
         path: 'notes/:noteId/edit',
         component: SpaceNoteEditView,
-        name: 'SpaceNoteEdit'
+        name: 'SpaceNoteEdit',
       },
       {
         path: 'notes/:noteId',
         component: SpaceNoteView,
-        name: 'SpaceNote'
+        name: 'SpaceNote',
       },
       {
         path: 'notes',
         component: SpaceNotesView,
-        name: 'SpaceNotes'
+        name: 'SpaceNotes',
       },
       {
         path: 'events/create',
         component: SpaceEventCreateView,
-        name: 'SpaceEventCreate'
+        name: 'SpaceEventCreate',
+        meta: { requiresAuthentication: true},
       },
       {
         path: 'events/:eventId/edit',
@@ -250,32 +261,33 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'events/:eventId',
         component: SpaceEventView,
-        name: 'SpaceEvent'
+        name: 'SpaceEvent',
       },
       {
         path: 'events',
         component: SpaceEventsView,
-        name: 'SpaceEvents'
+        name: 'SpaceEvents',
       },
       {
         path: 'works',
         component: SpaceWorksView,
-        name: 'SpaceWorks'
+        name: 'SpaceWorks',
       },
       {
         path: 'works/create',
         component: SpaceWorkCreateView,
-        name: 'SpaceWorkCreate'
+        name: 'SpaceWorkCreate',
+        meta: { requiresAuthentication: true},
       },
       {
         path: 'works/:workId/edit',
         component: SpaceWorkEditView,
-        name: 'SpaceWorkEdit'
+        name: 'SpaceWorkEdit',
       },
       {
         path: 'works/:workId',
         component: SpaceWorkView,
-        name: 'SpaceWork'
+        name: 'SpaceWork',
       },
     ],
   },
@@ -288,22 +300,23 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'notes/create',
         component: SpaceEditNoteCreateView,
-        name: 'SpaceEditNoteCreate'
+        name: 'SpaceEditNoteCreate',
+        meta: { requiresAuthentication: true},
       },
       {
         path: 'notes/:noteId/edit',
         component: SpaceEditNoteEditView,
-        name: 'SpaceEditNoteEdit'
+        name: 'SpaceEditNoteEdit',
       },
       {
         path: 'notes',
         component: SpaceEditNotesView,
-        name: 'SpaceEditNotes'
+        name: 'SpaceEditNotes',
       },
       {
         path: 'display',
         component: SpaceEditDisplayView,
-        name: 'SpaceEditDisplay'
+        name: 'SpaceEditDisplay',
       },
     ],
   },
@@ -323,6 +336,15 @@ const router = createRouter({
   routes,
   linkActiveClass: '',
   linkExactActiveClass: '',
+})
+
+router.beforeEach((to, from) => {
+  if (to.meta.requiresAuthentication && !store.account.isAuthenticated) {
+    return {
+      name: 'SignIn',
+      query: { redirect: to.fullPath }
+    }
+  }
 })
 
 export default router
