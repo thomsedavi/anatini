@@ -10,6 +10,7 @@ import SignUpView from './components/SignUpView.vue';
 import TagsView from './components/TagsView.vue';
 
 import HomeView from './components/home/HomeView.vue';
+import HomeHomeView from './components/home/home/HomeHomeView.vue';
 import HomeNotesView from './components/home/notes/HomeNotesView.vue';
 import HomeEventsView from './components/home/events/HomeEventsView.vue';
 import HomeWorksView from './components/home/works/HomeWorksView.vue';
@@ -59,8 +60,13 @@ const routes: RouteRecordRaw[] = [
     path: '/',
     component: HomeView,
     name: 'Home',
-    redirect: { name: 'HomeNotes' },
+    redirect: { name: 'HomeHome' },
     children: [
+      {
+        path: 'home/home',
+        component: HomeHomeView,
+        name: 'HomeHome',
+      },
       {
         path: 'home/notes',
         component: HomeNotesView,
