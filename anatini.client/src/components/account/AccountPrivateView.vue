@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import type { InputError, Status, StatusActions, Visibility } from '@/common/types';
-  import { apiFetchAuthenticated } from '@/common/apiFetch';
-  import SubmitButton from '@/common/SubmitButton.vue';
   import { ref } from 'vue';
-  import VisibilitySelect from '@/common/VisibilitySelect.vue';
+  import { apiFetchAuthenticated } from '@/common/apiFetch';
+  import type { InputError, Status, StatusActions, Visibility } from '@/common/types';
+  import SubmitButton from '@/components/ui/SubmitButton.vue';
+  import VisibilitySelect from '@/components/ui/VisibilitySelect.vue';
 
   const props = defineProps<{
     dataVisibility: Visibility;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import InputSelect from '@/common/InputSelect.vue';
   import type { ContentStatus } from '@/common/types';
+  import InputSelect from '@/components/ui/InputSelect.vue';
 
   const model = defineModel<ContentStatus>({ required: true });
 

@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import { nextTick, onMounted, ref } from 'vue';
-  import type { EventOccurrence, Note, Tab, Work } from '@/common/types';
-  import TabButton from '@/common/TabButton.vue';
-  import { getTabIndex } from '@/common/utils';
   import { useRoute, useRouter } from 'vue-router';
+  import type { EventOccurrence, Note, Tab, Work } from '@/common/types';
+  import { getTabIndex } from '@/common/utils';
+  import TabButton from '@/components/ui/TabButton.vue';
 
   const route = useRoute();
   const router = useRouter();

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  import type { NoteEdit, StatusActions, Tab, APIResponse } from '@/common/types';
   import { nextTick, onMounted, ref, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
-  import { getTabIndex, parseFromString, parseParams, type Params } from '@/common/utils';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
-  import TabButton from '@/common/TabButton.vue';
+  import type { NoteEdit, StatusActions, Tab, APIResponse } from '@/common/types';
+  import { getTabIndex, parseFromString, parseParams, type Params } from '@/common/utils';
+  import TabButton from '@/components/ui/TabButton.vue';
 
   const headingMainRef = ref<HTMLElement | null>(null);
 

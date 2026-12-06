@@ -1,14 +1,14 @@
 <script setup lang="ts">
   import { nextTick, ref } from 'vue';
-  import type { Account, InputError, Status, StatusActions, Visibility } from '@/common/types';
-  import { tidy } from '@/common/utils';
-  import InputText from '@/common/InputText.vue';
-  import SubmitButton from '@/common/SubmitButton.vue';
+  import { useRouter } from 'vue-router';
   import { apiFetch } from '@/common/apiFetch';
   import { store } from '@/common/store';
-  import { useRouter } from 'vue-router';
-  import VisibilitySelect from '@/common/VisibilitySelect.vue';
-  import InputCheckbox from '@/common/InputCheckbox.vue';
+  import type { Account, InputError, Status, StatusActions, Visibility } from '@/common/types';
+  import { tidy } from '@/common/utils';
+  import InputCheckbox from '@/components/ui/InputCheckbox.vue';
+  import InputText from '@/components/ui/InputText.vue';
+  import SubmitButton from '@/components/ui/SubmitButton.vue';
+  import VisibilitySelect from '@/components/ui/VisibilitySelect.vue';
 
   const router = useRouter();
 

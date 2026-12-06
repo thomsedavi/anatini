@@ -4,9 +4,9 @@
   import { apiFetchAuthenticated } from '@/common/apiFetch';
   import type { InputError, Space, Status, StatusActions, Visibility } from '@/common/types';
   import { tidy } from '@/common/utils';
-  import InputText from '@/common/InputText.vue';
-  import SubmitButton from '@/common/SubmitButton.vue';
-  import VisibilitySelect from '@/common/VisibilitySelect.vue';
+  import InputText from '@/components/ui/InputText.vue';
+  import SubmitButton from '@/components/ui/SubmitButton.vue';
+  import VisibilitySelect from '@/components/ui/VisibilitySelect.vue';
 
   const router = useRouter();
 

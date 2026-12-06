@@ -2,13 +2,13 @@
   import { ref } from 'vue';
   import { useRouter } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
-  import InputText from '@/common/InputText.vue';
-  import InputTextArea from '@/common/InputTextArea.vue';
-  import StatusSelect from '@/common/StatusSelect.vue';
-  import SubmitButton from '@/common/SubmitButton.vue';
   import type { ContentStatus, InputError, Note, Status, StatusActions, Visibility } from '@/common/types';
   import { formatParagraphs, tidy } from '@/common/utils';
-  import VisibilitySelect from '@/common/VisibilitySelect.vue';
+  import InputText from '@/components/ui/InputText.vue';
+  import InputTextArea from '@/components/ui/InputTextArea.vue';
+  import StatusSelect from '@/components/ui/StatusSelect.vue';
+  import SubmitButton from '@/components/ui/SubmitButton.vue';
+  import VisibilitySelect from '@/components/ui/VisibilitySelect.vue';
 
   const router = useRouter();
 

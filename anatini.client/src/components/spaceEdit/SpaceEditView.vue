@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  import type { APIResponse, Space, InputError, Note, Status, StatusActions, Tab } from '@/common/types';
   import { nextTick, onMounted, ref, watch } from 'vue';
-  import { apiFetchAuthenticated } from '@/common/apiFetch';
   import { useRoute, useRouter } from 'vue-router';
+  import { apiFetchAuthenticated } from '@/common/apiFetch';
+  import type { APIResponse, Space, InputError, Note, Status, StatusActions, Tab } from '@/common/types';
   import { getTabIndex, parseParams, type Params } from '@/common/utils';
-  import TabButton from '@/common/TabButton.vue';
+  import TabButton from '@/components/ui/TabButton.vue';
 
   const route = useRoute();
   const router = useRouter();

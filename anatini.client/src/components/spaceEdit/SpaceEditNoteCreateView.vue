@@ -1,12 +1,12 @@
 <script setup lang="ts">
-  import type { InputError, Status, StatusActions, Visibility } from '@/common/types';
   import { ref } from 'vue';
-  import InputTextArea from '@/common/InputTextArea.vue';
-  import VisibilitySelect from '@/common/VisibilitySelect.vue';
-  import InputText from '@/common/InputText.vue';
-  import { formatParagraphs, tidy } from '@/common/utils';
-  import SubmitButton from '@/common/SubmitButton.vue';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
+  import type { InputError, Status, StatusActions, Visibility } from '@/common/types';
+  import { formatParagraphs, tidy } from '@/common/utils';
+  import InputText from '@/components/ui/InputText.vue';
+  import InputTextArea from '@/components/ui/InputTextArea.vue';
+  import SubmitButton from '@/components/ui/SubmitButton.vue';
+  import VisibilitySelect from '@/components/ui/VisibilitySelect.vue';
 
   const props = defineProps<{
     dataStatus: Status,

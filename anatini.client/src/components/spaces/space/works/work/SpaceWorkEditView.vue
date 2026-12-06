@@ -1,11 +1,11 @@
 <script setup lang="ts">
+  import { ref, watch } from 'vue';
+  import { useRoute, useRouter } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
   import type { APIResponse, InputError, Status, StatusActions, Work } from '@/common/types';
   import { formatParagraphs, parseFromBodyString, parseParams, tidy, type Params } from '@/common/utils';
-  import SubmitButton from '@/common/SubmitButton.vue';
-  import InputTextArea from '@/common/InputTextArea.vue';
-  import { ref, watch } from 'vue';
-  import { useRoute, useRouter } from 'vue-router';
+  import InputTextArea from '@/components/ui/InputTextArea.vue';
+  import SubmitButton from '@/components/ui/SubmitButton.vue';
 
   const route = useRoute();
   const router = useRouter();

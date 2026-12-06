@@ -1,12 +1,12 @@
 <script setup lang="ts">
-  import type { APIResponse, InputError, NoteEdit, Status, StatusActions, Visibility } from '@/common/types';
   import { ref, watch } from 'vue';
-  import { formatParagraphs, parseFromBodyString, parseParams, tidy, type Params } from '@/common/utils';
   import { useRoute } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
-  import VisibilitySelect from '@/common/VisibilitySelect.vue';
-  import InputTextArea from '@/common/InputTextArea.vue';
-  import SubmitButton from '@/common/SubmitButton.vue';
+  import type { APIResponse, InputError, NoteEdit, Status, StatusActions, Visibility } from '@/common/types';
+  import { formatParagraphs, parseFromBodyString, parseParams, tidy, type Params } from '@/common/utils';
+  import InputTextArea from '@/components/ui/InputTextArea.vue';
+  import SubmitButton from '@/components/ui/SubmitButton.vue';
+  import VisibilitySelect from '@/components/ui/VisibilitySelect.vue';
 
   const route = useRoute();
 

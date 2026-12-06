@@ -1,11 +1,11 @@
 <script setup lang="ts">
+  import { ref } from 'vue';
+  import { apiFetchAuthenticated } from '@/common/apiFetch';
   import type { Image, InputError, Status, StatusActions } from '@/common/types';
   import { formatParagraphs, parseFromBodyString, tidy } from '@/common/utils';
-  import { ref } from 'vue';
-  import InputText from '@/common/InputText.vue';
-  import SubmitButton from '@/common/SubmitButton.vue';
-  import InputTextArea from '@/common/InputTextArea.vue';
-  import { apiFetchAuthenticated } from '@/common/apiFetch';
+  import InputText from '@/components/ui/InputText.vue';
+  import InputTextArea from '@/components/ui/InputTextArea.vue';
+  import SubmitButton from '@/components/ui/SubmitButton.vue';
 
   const props = defineProps<{
     dataName: string,

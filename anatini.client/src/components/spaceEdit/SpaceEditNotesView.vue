@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import { onMounted } from 'vue';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
-  import ContentArticle from '@/common/ContentArticle.vue';
-  import type { Note, StatusActions } from '@/common/types';
+  import type { Content, Note, StatusActions } from '@/common/types';
   import { updateContent } from '@/common/utils';
+  import ContentArticle from '@/components/ui/ContentArticle.vue';
 
   const props = defineProps<{
     dataSpaceId: string,
@@ -41,7 +41,7 @@
 
     <ul role="list" v-if="dataNotes !== null">
       <li v-for="(note, index) in dataNotes" :key="'note' + note.id">
-        <ContentArticle :content="note" content-type="Note" :index="index" :is-main="false" @update-content="(newNote) => updateContent(note, newNote)" />
+        <ContentArticle :content="note" content-type="Note" :index="index" :is-main="false" @update-content="(newNote: Content) => updateContent(note, newNote)" />
       </li>
     </ul>
 

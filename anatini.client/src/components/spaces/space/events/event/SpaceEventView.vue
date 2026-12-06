@@ -2,9 +2,9 @@
   import { ref, watch } from 'vue';
   import { useRoute } from 'vue-router';
   import { apiFetch } from '@/common/apiFetch';
-  import ContentArticle from '@/common/ContentArticle.vue';
-  import type { APIResponse, Event, EventOccurrence, StatusActions } from '@/common/types';
+  import type { APIResponse, Content, Event, EventOccurrence, StatusActions } from '@/common/types';
   import { parseParams, updateContent, type Params } from '@/common/utils';
+  import ContentArticle from '@/components/ui/ContentArticle.vue';
 
   const route = useRoute();
 
@@ -97,7 +97,7 @@
       </ol>
     </nav>
 
-    <ContentArticle v-if="eventOccurrenceResponse.data !== undefined" :content="eventOccurrenceResponse.data" content-type="EventOccurrence" :is-main="true" @update-content="(newEventOccurrence) => updateContent(eventOccurrenceResponse.data!, newEventOccurrence)" />
+    <ContentArticle v-if="eventOccurrenceResponse.data !== undefined" :content="eventOccurrenceResponse.data" content-type="EventOccurrence" :is-main="true" @update-content="(newEventOccurrence: Content) => updateContent(eventOccurrenceResponse.data!, newEventOccurrence)" />
 
     <article v-if="eventResponse.error !== undefined" :data-status="eventResponse.error.status">
       <h2>{{ eventResponse.error.heading }}</h2>

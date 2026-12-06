@@ -1,13 +1,13 @@
 <script setup lang="ts">
   import { onMounted, ref } from 'vue';
   import { apiFetch } from '@/common/apiFetch';
-  import ContentArticle from '@/common/ContentArticle.vue';
   import { formatDate, getDayOfWeek } from '@/common/dateUtils';
   import { defaultFilters, getSearchParameters, type Filters } from '@/common/filters';
-  import FilterRadios from '@/common/FilterRadios.vue';
   import { store } from '@/common/store';
-  import type { EventOccurrence, SearchParameter, StatusActions } from '@/common/types';
+  import type { Content, EventOccurrence, SearchParameter, StatusActions } from '@/common/types';
   import { updateContent } from '@/common/utils';
+  import ContentArticle from '@/components/ui/ContentArticle.vue';
+  import FilterRadios from '@/components/ui/FilterRadios.vue';
 
   const props = defineProps<{
     dataSpaceId: string,
@@ -107,7 +107,7 @@
 
         <ul :aria-label="`Events starting ${formatDate(eventOccurrenceGroup.date)}`">
           <li v-for="(eventOccurrence, index) in eventOccurrenceGroup.eventOccurrences" :key="'eventOccurrence' + eventOccurrence.id">
-            <ContentArticle :content="eventOccurrence" content-type="EventOccurrence" :index="index" :is-main="false" @update-content="(newEventOccurrence) => updateContent(eventOccurrence, newEventOccurrence)" />
+            <ContentArticle :content="eventOccurrence" content-type="EventOccurrence" :index="index" :is-main="false" @update-content="(newEventOccurrence: Content) => updateContent(eventOccurrence, newEventOccurrence)" />
           </li>
         </ul>
       </section>

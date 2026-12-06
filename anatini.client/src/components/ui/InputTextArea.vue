@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { formatParagraphs, tidy } from './utils';
+  import { formatParagraphs, tidy } from '@/common/utils';
 
   const model = defineModel<string>({ required: true });
 

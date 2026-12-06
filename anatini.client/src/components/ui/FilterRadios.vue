@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import type { Filters } from '@/common/filters';
-  import RadioFieldset from '@/common/RadioFieldset.vue';
+  import RadioFieldset from '@/components/ui/RadioFieldset.vue';
 
   const model = defineModel<Filters>({ required: true });
 

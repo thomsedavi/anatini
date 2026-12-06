@@ -3,9 +3,9 @@
   import { useRoute, useRouter } from 'vue-router';
   import { apiFetch, apiFetchAuthenticated } from '@/common/apiFetch';
   import { store } from '@/common/store';
-  import TabButton from '@/common/TabButton.vue';
   import type { APIResponse, EventOccurrence, InputError, Note, Space, Status, StatusActions, Tab, User, Work } from '@/common/types';
   import { getTabIndex, parseParams, type Params } from '@/common/utils';
+  import TabButton from '@/components/ui/TabButton.vue';
 
   const route = useRoute();
   const router = useRouter();

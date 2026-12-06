@@ -1,13 +1,13 @@
 <script setup lang="ts">
-  import type { Account, InputError, Status, StatusActions } from '@/common/types';
-  import InputText from '@/common/InputText.vue';
   import { nextTick, ref } from 'vue';
-  import { tidy } from '@/common/utils';
+  import { useRoute, useRouter } from 'vue-router';
   import { apiFetch } from '@/common/apiFetch';
   import { store } from '@/common/store';
-  import { useRoute, useRouter } from 'vue-router';
-  import SubmitButton from '@/common/SubmitButton.vue';
-  import InputCheckbox from '@/common/InputCheckbox.vue';
+  import type { Account, InputError, Status, StatusActions } from '@/common/types';
+  import { tidy } from '@/common/utils';
+  import InputCheckbox from '@/components/ui/InputCheckbox.vue';
+  import InputText from '@/components/ui/InputText.vue';
+  import SubmitButton from '@/components/ui/SubmitButton.vue';
 
   const router = useRouter();
   const route = useRoute();

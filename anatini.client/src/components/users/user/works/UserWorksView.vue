@@ -1,12 +1,12 @@
 <script setup lang="ts">
   import { onMounted, ref } from 'vue';
   import { apiFetch } from '@/common/apiFetch';
-  import ContentArticle from '@/common/ContentArticle.vue';
   import { defaultFilters, getSearchParameters, type Filters } from '@/common/filters';
-  import FilterRadios from '@/common/FilterRadios.vue';
   import { store } from '@/common/store';
-  import type { SearchParameter, StatusActions, Work } from '@/common/types';
+  import type { Content, SearchParameter, StatusActions, Work } from '@/common/types';
   import { updateContent } from '@/common/utils';
+  import ContentArticle from '@/components/ui/ContentArticle.vue';
+  import FilterRadios from '@/components/ui/FilterRadios.vue';
 
   const props = defineProps<{
     dataUserId: string,
@@ -82,7 +82,7 @@
 
     <ul role="list" v-if="dataWorks !== null">
       <li v-for="(work, index) in dataWorks" :key="'work' + work.id">
-        <ContentArticle :content="work" content-type="Work" :index="index" :is-main="false" @update-content="(newWork) => updateContent(work, newWork)" />
+        <ContentArticle :content="work" content-type="Work" :index="index" :is-main="false" @update-content="(newWork: Content) => updateContent(work, newWork)" />
       </li>
     </ul>
 

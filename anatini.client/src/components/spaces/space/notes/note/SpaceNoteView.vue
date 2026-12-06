@@ -2,9 +2,9 @@
   import { ref, watch } from 'vue';
   import { useRoute } from 'vue-router';
   import { apiFetch } from '@/common/apiFetch';
-  import ContentArticle from '@/common/ContentArticle.vue';
-  import type { APIResponse, Note, StatusActions } from '@/common/types';
+  import type { APIResponse, Content, Note, StatusActions } from '@/common/types';
   import { parseParams, updateContent, type Params } from '@/common/utils';
+  import ContentArticle from '@/components/ui/ContentArticle.vue';
 
   const route = useRoute();
 
@@ -59,7 +59,7 @@
       </ol>
     </nav>
 
-    <ContentArticle v-if="noteResponse.data !== undefined" :content="noteResponse.data" content-type="Note" :is-main="true" @update-content="(newNote) => updateContent(noteResponse.data!, newNote)" />
+    <ContentArticle v-if="noteResponse.data !== undefined" :content="noteResponse.data" content-type="Note" :is-main="true" @update-content="(newNote: Content) => updateContent(noteResponse.data!, newNote)" />
 
     <article v-if="noteResponse.error !== undefined" :data-status="noteResponse.error.status">
       <h2>{{ noteResponse.error.heading }}</h2>
