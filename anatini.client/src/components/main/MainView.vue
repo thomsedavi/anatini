@@ -14,10 +14,10 @@
   const eventOccurrenceGroups = ref<{ date: string, eventOccurrences: EventOccurrence[] }[] | null>(null);
 
   const tabs: Tab[] = [
-    { id: 'home', text: 'Home', name: 'HomeHome' },
-    { id: 'notes', text: 'Notes', name: 'HomeNotes' },
-    { id: 'works', text: 'Works', name: 'HomeWorks' },
-    { id: 'events', text: 'Events', name: 'HomeEvents' },
+    { id: 'home', text: 'Home', name: 'MainHome' },
+    { id: 'notes', text: 'Notes', name: 'MainNotes' },
+    { id: 'works', text: 'Works', name: 'MainWorks' },
+    { id: 'events', text: 'Events', name: 'MainEvents' },
   ];
 
   const tabRefs = ref<HTMLButtonElement[]>([]);

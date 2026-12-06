@@ -9,11 +9,11 @@ import AccountSpacesView from './components/account/AccountSpacesView.vue';
 import SignUpView from './components/SignUpView.vue';
 import TagsView from './components/TagsView.vue';
 
-import HomeView from './components/home/HomeView.vue';
-import HomeHomeView from './components/home/home/HomeHomeView.vue';
-import HomeNotesView from './components/home/notes/HomeNotesView.vue';
-import HomeEventsView from './components/home/events/HomeEventsView.vue';
-import HomeWorksView from './components/home/works/HomeWorksView.vue';
+import MainView from './components/main/MainView.vue';
+import MainHomeView from './components/main/home/MainHomeView.vue';
+import MainNotesView from './components/main/notes/MainNotesView.vue';
+import MainEventsView from './components/main/events/MainEventsView.vue';
+import MainWorksView from './components/main/works/MainWorksView.vue';
 
 import UsersView from './components/users/UsersView.vue';
 import UserView from './components/users/user/UserView.vue';
@@ -58,29 +58,29 @@ import SpaceEventEditView from './components/spaces/space/events/event/SpaceEven
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    component: HomeView,
-    name: 'Home',
-    redirect: { name: 'HomeHome' },
+    component: MainView,
+    name: 'Main',
+    redirect: { name: 'MainHome' },
     children: [
       {
-        path: 'home/home',
-        component: HomeHomeView,
-        name: 'HomeHome',
+        path: 'main/home',
+        component: MainHomeView,
+        name: 'MainHome',
       },
       {
-        path: 'home/notes',
-        component: HomeNotesView,
-        name: 'HomeNotes',
+        path: 'main/notes',
+        component: MainNotesView,
+        name: 'MainNotes',
       },
       {
-        path: 'home/events',
-        component: HomeEventsView,
-        name: 'HomeEvents',
+        path: 'main/events',
+        component: MainEventsView,
+        name: 'MainEvents',
       },
       {
-        path: 'home/works',
-        component: HomeWorksView,
-        name: 'HomeWorks',
+        path: 'main/works',
+        component: MainWorksView,
+        name: 'MainWorks',
       },
     ],
   },
