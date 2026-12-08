@@ -4,12 +4,13 @@
   import { apiFetchAuthenticated } from '@/common/apiFetch';
   import { store } from '@/common/store';
   import type { ContentStatus, InputError, Note, Status, StatusActions, Visibility } from '@/common/types';
-  import { formatParagraphs, tidy } from '@/common/utils';
+  import { tidy } from '@/common/utils';
   import InputText from '@/components/ui/InputText.vue';
   import InputTextArea from '@/components/ui/InputTextArea.vue';
   import StatusSelect from '@/components/ui/StatusSelect.vue';
   import SubmitButton from '@/components/ui/SubmitButton.vue';
   import VisibilitySelect from '@/components/ui/VisibilitySelect.vue';
+  import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
 
   const router = useRouter();
 
@@ -62,7 +63,7 @@
 
     const body = new FormData();
 
-    body.append('body', formatParagraphs(inputBody.value));
+    body.append('body', markdownArticleToHtmlArticle(inputBody.value));
     body.append('visibility', inputVisibility.value);
     body.append('status', inputStatus.value);
 

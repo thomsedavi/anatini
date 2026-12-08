@@ -1,8 +1,9 @@
 <script setup lang="ts">
   import { ref } from 'vue';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
+  import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
   import type { Image, InputError, Status, StatusActions } from '@/common/types';
-  import { formatParagraphs, parseFromBodyString, tidy } from '@/common/utils';
+  import { parseFromBodyString, tidy } from '@/common/utils';
   import InputText from '@/components/ui/InputText.vue';
   import InputTextArea from '@/components/ui/InputTextArea.vue';
   import SubmitButton from '@/components/ui/SubmitButton.vue';
@@ -75,7 +76,7 @@
     emit('update-errors', []);
 
     const tidiedName = tidy(inputUserName.value);
-    const formattedAbout = tidy(inputUserAbout.value) === '' ? '' : formatParagraphs(inputUserAbout.value);
+    const formattedAbout = tidy(inputUserAbout.value) === '' ? '' : markdownArticleToHtmlArticle(inputUserAbout.value);
 
     if (tidiedName === '') {
       emit('update-errors', [{ id: 'name-user', message: 'Name is required' }]);
@@ -144,7 +145,7 @@
   };
 
   function noChangeDisplay(): boolean {
-    return props.dataName === tidy(inputUserName.value) && (props.dataAbout ?? '') === (tidy(inputUserAbout.value) === '' ? '' : formatParagraphs(inputUserAbout.value)) && fileUserIcon.value === null;
+    return props.dataName === tidy(inputUserName.value) && (props.dataAbout ?? '') === (tidy(inputUserAbout.value) === '' ? '' : markdownArticleToHtmlArticle(inputUserAbout.value)) && fileUserIcon.value === null;
   }
 
   function getError(id: string): string | undefined {

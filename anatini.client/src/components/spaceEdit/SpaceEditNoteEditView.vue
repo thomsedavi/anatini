@@ -2,8 +2,9 @@
   import { ref, watch } from 'vue';
   import { useRoute } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
+  import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
   import type { APIResponse, InputError, NoteEdit, Status, StatusActions, Visibility } from '@/common/types';
-  import { formatParagraphs, parseFromBodyString, parseParams, tidy, type Params } from '@/common/utils';
+  import { parseFromBodyString, parseParams, tidy, type Params } from '@/common/utils';
   import InputTextArea from '@/components/ui/InputTextArea.vue';
   import SubmitButton from '@/components/ui/SubmitButton.vue';
   import VisibilitySelect from '@/components/ui/VisibilitySelect.vue';
@@ -55,7 +56,7 @@
   function noChange(): boolean {
     if (noteResponse.value.data === undefined) {
       return true;
-    } else if (tidy(inputArticle.value) !== '' && formatParagraphs(inputArticle.value) !== noteResponse.value.data.article) {
+    } else if (tidy(inputArticle.value) !== '' && markdownArticleToHtmlArticle(inputArticle.value) !== noteResponse.value.data.article) {
       return false;
     } else if (inputVisibility.value !== noteResponse.value.data.visibility) {
       return false;
@@ -93,8 +94,8 @@
 
     const body = new FormData();
 
-    if (formatParagraphs(inputArticle.value) !== noteResponse.value.data.article) {
-      body.append('article', formatParagraphs(inputArticle.value));
+    if (markdownArticleToHtmlArticle(inputArticle.value) !== noteResponse.value.data.article) {
+      body.append('article', markdownArticleToHtmlArticle(inputArticle.value));
     }
 
     if (inputVisibility.value !== noteResponse.value.data.visibility) {

@@ -1,8 +1,9 @@
 <script setup lang="ts">
   import { ref } from 'vue';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
+  import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
   import type { InputError, Status, StatusActions, Visibility } from '@/common/types';
-  import { formatParagraphs, tidy } from '@/common/utils';
+  import { tidy } from '@/common/utils';
   import InputText from '@/components/ui/InputText.vue';
   import InputTextArea from '@/components/ui/InputTextArea.vue';
   import SubmitButton from '@/components/ui/SubmitButton.vue';
@@ -53,7 +54,7 @@
 
     const body = new FormData();
 
-    body.append('article', formatParagraphs(inputArticle.value));
+    body.append('article', markdownArticleToHtmlArticle(inputArticle.value));
     body.append('visibility', inputVisibility.value);
 
     if (tidy(inputNoteHandle.value) !== '') {

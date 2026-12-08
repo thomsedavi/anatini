@@ -2,8 +2,9 @@
   import { ref, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
+  import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
   import type { APIResponse, InputError, Status, StatusActions, Work } from '@/common/types';
-  import { formatParagraphs, parseFromBodyString, parseParams, tidy, type Params } from '@/common/utils';
+  import { parseFromBodyString, parseParams, tidy, type Params } from '@/common/utils';
   import InputTextArea from '@/components/ui/InputTextArea.vue';
   import SubmitButton from '@/components/ui/SubmitButton.vue';
 
@@ -45,7 +46,7 @@
   function noChange(): boolean {
     if (workResponse.value.data === undefined) {
       return true;
-    } else if (tidy(inputBody.value) !== '' && formatParagraphs(inputBody.value) !== workResponse.value.data.body) {
+    } else if (tidy(inputBody.value) !== '' && markdownArticleToHtmlArticle(inputBody.value) !== workResponse.value.data.body) {
       return false;
     }
 
@@ -82,8 +83,8 @@
     
     const body = new FormData();
 
-    if (formatParagraphs(inputBody.value) !== workResponse.value.data.body) {
-      body.append('body', formatParagraphs(inputBody.value));
+    if (markdownArticleToHtmlArticle(inputBody.value) !== workResponse.value.data.body) {
+      body.append('body', markdownArticleToHtmlArticle(inputBody.value));
     }
 
     const init = { method: "PATCH", body: body };

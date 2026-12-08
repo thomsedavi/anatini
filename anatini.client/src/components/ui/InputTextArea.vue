@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { formatParagraphs, tidy } from '@/common/utils';
+  import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
+  import { tidy } from '@/common/utils';
 
   const model = defineModel<string>({ required: true });
 
@@ -31,11 +32,11 @@
     :id="`counter-${id}`"
     :aria-live="maxLength - tidy(model ?? '').length < 20 ? 'assertive' : 'polite'"
     aria-atomic="true">
-    Characters remaining: {{ maxLength - (isArticle ? formatParagraphs(model ?? '') : tidy(model ?? '')).length }}
+    Characters remaining: {{ maxLength - (isArticle ? markdownArticleToHtmlArticle(model ?? '') : tidy(model ?? '')).length }}
   </output>
   <section v-if="isArticle" aria-label="Preview">
     <output :id="`preview-${id}`">
-      <article v-html="tidy(model ?? '') !== '' ? formatParagraphs(model ?? '') : '<p><em>Preview goes here</em></p>'"></article>
+      <article v-html="tidy(model ?? '') !== '' ? markdownArticleToHtmlArticle(model ?? '') : '<p><em>Preview goes here</em></p>'"></article>
     </output>
   </section>
 </template>

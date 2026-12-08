@@ -2,8 +2,9 @@
   import { ref } from 'vue';
   import { useRouter } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
+  import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
   import type { ContentStatus, InputError, Status, StatusActions, Visibility, Work } from '@/common/types';
-  import { formatParagraphs, tidy } from '@/common/utils';
+  import { tidy } from '@/common/utils';
   import InputText from '@/components/ui/InputText.vue';
   import InputTextArea from '@/components/ui/InputTextArea.vue';
   import StatusSelect from '@/components/ui/StatusSelect.vue';
@@ -74,7 +75,7 @@
     const body = new FormData();
 
     body.append('title', tidiedTitle);
-    body.append('body', formatParagraphs(inputBody.value));
+    body.append('body', markdownArticleToHtmlArticle(inputBody.value));
     body.append('visibility', inputVisibility.value);
     body.append('status', inputStatus.value);
 
