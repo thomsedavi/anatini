@@ -58,6 +58,10 @@ body {
   width: 1px;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 header[role="banner"] {
   background-color: var(--nav-bg);
   border-bottom: 1px solid var(--border-color);

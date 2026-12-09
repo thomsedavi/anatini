@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { ref } from 'vue';
   import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
   import { tidy } from '@/common/utils';
 
@@ -11,32 +12,46 @@
     error?: string,
     maxLength?: number,
     help?: string,
-    isArticle?: boolean,
   }>();
+
+  const tabIndex = ref<number>(0);
 </script>
 
 <template>
-  <label :for="`input-${id}`">{{ label }}</label>
-  <textarea
-    :id="`input-${id}`"
-    v-model="model"
-    :name="name"
-    :maxlength="maxLength ?? undefined"
-    :aria-invalid="error ? true : undefined"
-    :aria-errormessage="error ? `error-${id}` : undefined"
-    :aria-describedby="`${help ? `help-${id}` : undefined} ${maxLength ? `counter-${id}` : undefined}`"
-    :aria-controls="isArticle ? `preview-${id}` : undefined"></textarea>
-  <small v-if="help" :id="`help-${id}`">{{ help }}</small>
-  <small v-if="error" :id="`error-${id}`" role="alert">{{ error }}</small>
-  <output v-if="maxLength"
-    :id="`counter-${id}`"
-    :aria-live="maxLength - tidy(model ?? '').length < 20 ? 'assertive' : 'polite'"
-    aria-atomic="true">
-    Characters remaining: {{ maxLength - (isArticle ? markdownArticleToHtmlArticle(model ?? '') : tidy(model ?? '')).length }}
-  </output>
-  <section v-if="isArticle" aria-label="Preview">
-    <output :id="`preview-${id}`">
+  <fieldset>
+    <legend class="visually-hidden">Note Content</legend>
+    <ul role="tablist">
+      <li role="presentation">
+        <button id="tab-write" role="tab" :aria-selected="tabIndex === 0" aria-controls="panel-write" :tabindex="tabIndex === 0 ? undefined : -1" type="button" @click="() => { tabIndex = 0 }">Write</button>
+      </li>
+      <li role="presentation">
+        <button id="tab-preview" role="tab" :aria-selected="tabIndex === 1" aria-controls="panel-preview" :tabindex="tabIndex === 1 ? undefined : -1" type="button" @click="() => { tabIndex = 1 }">Preview</button>
+      </li>
+    </ul>
+    <section
+      id="panel-write"
+      role="tabpanel"
+      aria-labelledby="tab-write"
+      :hidden="tabIndex !== 0">
+      <label :for="`input-${id}`" class="visually-hidden">Content</label>
+      <textarea
+        :id="`input-${id}`"
+        v-model="model"
+        :name="name"
+        :maxlength="maxLength ?? undefined"
+        :aria-describedby="help ? `help-${id}` : undefined"
+        :aria-invalid="error ? true : undefined"
+        :aria-errormessage="error ? `error-${id}` : undefined"
+        placeholder="Some content here"></textarea>
+    </section>
+    <section
+      id="panel-preview"
+      role="tabpanel"
+      aria-labelledby="tab-preview"
+      :hidden="tabIndex !== 1">
       <article v-html="tidy(model ?? '') !== '' ? markdownArticleToHtmlArticle(model ?? '') : '<p><em>Preview goes here</em></p>'"></article>
-    </output>
-  </section>
+    </section>
+    <small v-if="help" :id="`help-${id}`">{{ help }}</small>
+    <small v-if="error" :id="`error-${id}`" role="alert">{{ error }}</small>
+  </fieldset>
 </template>

@@ -120,7 +120,6 @@
           id="body"
           :maxLength="512"
           :error="getError('body')"
-          :isArticle="true"
           help="This is your work. Asterisks allow for *emphasis* and **strong text**." />
 
         <SubmitButton

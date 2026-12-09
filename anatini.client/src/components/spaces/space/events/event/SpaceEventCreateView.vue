@@ -163,7 +163,6 @@
         id="body"
         :maxLength="512"
         :error="getError('body')"
-        :isArticle="true"
         help="This is your event. Asterisks allow for *emphasis* and **strong text**." />
 
       <VisibilitySelect v-model="inputVisibility" />
