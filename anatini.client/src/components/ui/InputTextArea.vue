@@ -55,7 +55,7 @@
       <article v-html="tidy(model ?? '') !== '' ? markdownArticleToHtmlArticle(model ?? '') : '<p><em>Preview goes here</em></p>'"></article>
     </section>
 
-    <small v-if="help" :id="`help-${id}`">{{ help }}</small>
+    <small v-if="help" :id="`help-${id}`" :hidden="tabIndex !== 0">{{ help }}</small>
 
     <small v-if="error" :id="`error-${id}`" role="alert">{{ error }}</small>
   </fieldset>
