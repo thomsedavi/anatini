@@ -27,6 +27,10 @@
   });
 
   function handleKeyDown(event: KeyboardEvent, index: number): void {
+    if (event.key === 'Tab') {
+      return;
+    }
+
     event.preventDefault();
     
     const newIndex = getTabIndex(event.key, index, tabs.length);
