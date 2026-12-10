@@ -72,11 +72,7 @@
     </header>
 
     <form @submit.prevent="patchAccountPrivacy" action="/api/account" method="POST" novalidate>
-      <fieldset>
-        <legend class="visually-hidden">Privacy</legend>
-
-        <VisibilitySelect v-model="inputVisibility" />
-      </fieldset>
+      <VisibilitySelect v-model="inputVisibility" />
 
       <SubmitButton
         :busy="dataStatus === 'pending'"

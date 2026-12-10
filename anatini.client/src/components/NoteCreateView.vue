@@ -162,27 +162,23 @@
 
       <section>
         <form @submit.prevent="postNote" :action="`/api/spaces/${spaceResponse.data.id}/notes`" method="POST" novalidate>
-          <fieldset>
-            <legend class="visually-hidden">Create Note</legend>
+          <InputText
+            v-model="inputNoteName"
+            label="Name"
+            name="name"
+            id="name"
+            :maxlength="64"
+            help="The display name of your note"
+            :error="getError('name')" />
 
-            <InputText
-              v-model="inputNoteName"
-              label="Name"
-              name="name"
-              id="name"
-              :maxlength="64"
-              help="The display name of your note"
-              :error="getError('name')" />
-
-            <InputText
-              v-model="inputNoteHandle"
-              label="Handle"
-              name="handle"
-              id="handle"
-              :maxlength="64"
-              help="lower case with hyphens (e.g. 'my-anatini-note')"
-              :error="getError('handle')" />
-          </fieldset>
+          <InputText
+            v-model="inputNoteHandle"
+            label="Handle"
+            name="handle"
+            id="handle"
+            :maxlength="64"
+            help="lower case with hyphens (e.g. 'my-anatini-note')"
+            :error="getError('handle')" />
 
           <SubmitButton
             :busy="status === 'pending'"

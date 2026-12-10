@@ -80,37 +80,33 @@
     </header>
 
     <form @submit.prevent="patchNoteDetail" :action="`/api/spaces/${dataSpaceId}/notes/${dataNoteId}`" method="POST" novalidate>
-      <fieldset>
-        <legend class="visually-hidden">Note Details</legend>
+      <template v-if="inputName !== null">
+        <InputText
+          v-model="inputName"
+          label="Name"
+          name="name"
+          id="name-note"
+          :maxlength="64"
+          :error="undefined"
+          help="Article name"
+          :required="true" />
+      </template>
 
-        <template v-if="inputName !== null">
-          <InputText
-            v-model="inputName"
-            label="Name"
-            name="name"
-            id="name-note"
-            :maxlength="64"
-            :error="undefined"
-            help="Article name"
-            :required="true" />
-        </template>
+      <template v-if="inputDateNZ !== null">
+        <label for="input-date-note">Publication Date</label>
+        <input 
+          type="date" 
+          v-model="inputDateNZ"
+          id="input-date-note"
+          name="date"
+          aria-describedby="help-date-note"
+          :aria-disabled="dataPageStatus !== 'Ready' ? true : undefined"
+          required >
 
-        <template v-if="inputDateNZ !== null">
-          <label for="input-date-note">Publication Date</label>
-          <input 
-            type="date" 
-            v-model="inputDateNZ"
-            id="input-date-note"
-            name="date"
-            aria-describedby="help-date-note"
-            :aria-disabled="dataPageStatus !== 'Ready' ? true : undefined"
-            required >
-
-          <small id="help-date-note">
-            Articles dated in the future will not be visible until that date is reached
-          </small>
-        </template>
-      </fieldset>
+        <small id="help-date-note">
+          Articles dated in the future will not be visible until that date is reached
+        </small>
+      </template>
 
       <SubmitButton
         :busy="dataPageStatus === 'Updating...'"

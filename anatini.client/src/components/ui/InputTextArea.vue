@@ -20,6 +20,7 @@
 <template>
   <fieldset>
     <legend class="visually-hidden">Note Content</legend>
+
     <ul role="tablist">
       <li role="presentation">
         <button id="tab-write" role="tab" :aria-selected="tabIndex === 0" aria-controls="panel-write" :tabindex="tabIndex === 0 ? undefined : -1" type="button" @click="() => { tabIndex = 0 }">Write</button>
@@ -28,6 +29,7 @@
         <button id="tab-preview" role="tab" :aria-selected="tabIndex === 1" aria-controls="panel-preview" :tabindex="tabIndex === 1 ? undefined : -1" type="button" @click="() => { tabIndex = 1 }">Preview</button>
       </li>
     </ul>
+
     <section
       id="panel-write"
       role="tabpanel"
@@ -44,6 +46,7 @@
         :aria-errormessage="error ? `error-${id}` : undefined"
         placeholder="Some content here"></textarea>
     </section>
+
     <section
       id="panel-preview"
       role="tabpanel"
@@ -51,7 +54,9 @@
       :hidden="tabIndex !== 1">
       <article v-html="tidy(model ?? '') !== '' ? markdownArticleToHtmlArticle(model ?? '') : '<p><em>Preview goes here</em></p>'"></article>
     </section>
+
     <small v-if="help" :id="`help-${id}`">{{ help }}</small>
+
     <small v-if="error" :id="`error-${id}`" role="alert">{{ error }}</small>
   </fieldset>
 </template>

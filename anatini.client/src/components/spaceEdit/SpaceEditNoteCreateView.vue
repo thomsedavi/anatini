@@ -74,29 +74,25 @@
     </header>
 
     <form @submit.prevent="postNote" :action="`/api/spaces/${dataSpaceId}/notes`" method="POST" novalidate>
-      <fieldset>
-        <legend class="visually-hidden">Create Note</legend>
+      <InputTextArea
+        v-model="inputArticle"
+        label="Content"
+        name="article"
+        id="article"
+        :maxLength="512"
+        :error="getError('article')"
+        help="This is your note. Asterisks allow for *emphasis* and **strong text**." />
 
-        <InputTextArea
-          v-model="inputArticle"
-          label="Content"
-          name="article"
-          id="article"
-          :maxLength="512"
-          :error="getError('article')"
-          help="This is your note. Asterisks allow for *emphasis* and **strong text**." />
+      <VisibilitySelect v-model="inputVisibility" />
 
-        <VisibilitySelect v-model="inputVisibility" />
-
-        <InputText
-          v-model="inputNoteHandle"
-          label="Handle"
-          name="handle"
-          id="handle"
-          :maxlength="64"
-          help="lower case with hyphens (e.g. 'my-anatini-space'), optional"
-          :error="getError('handle')" />
-      </fieldset>
+      <InputText
+        v-model="inputNoteHandle"
+        label="Handle"
+        name="handle"
+        id="handle"
+        :maxlength="64"
+        help="lower case with hyphens (e.g. 'my-anatini-space'), optional"
+        :error="getError('handle')" />
 
       <SubmitButton
         :busy="dataStatus === 'pending'"

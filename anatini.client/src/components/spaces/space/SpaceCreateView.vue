@@ -93,29 +93,25 @@
 
     <section>
       <form @submit.prevent="postSpace" action="/api/spaces" method="POST" novalidate>
-        <fieldset>
-          <legend class="visually-hidden">Create Space</legend>
+        <InputText
+          v-model="inputSpaceName"
+          label="Name"
+          name="name"
+          id="name"
+          :maxlength="64"
+          help="The display name of your space"
+          :error="getError('name')" />
 
-          <InputText
-            v-model="inputSpaceName"
-            label="Name"
-            name="name"
-            id="name"
-            :maxlength="64"
-            help="The display name of your space"
-            :error="getError('name')" />
+        <InputText
+          v-model="inputSpaceHandle"
+          label="Handle"
+          name="handle"
+          id="handle"
+          :maxlength="64"
+          help="lower case with hyphens (e.g. 'my-anatini-space')"
+          :error="getError('handle')" />
 
-          <InputText
-            v-model="inputSpaceHandle"
-            label="Handle"
-            name="handle"
-            id="handle"
-            :maxlength="64"
-            help="lower case with hyphens (e.g. 'my-anatini-space')"
-            :error="getError('handle')" />
-
-          <VisibilitySelect v-model="inputVisibility" />
-        </fieldset>
+        <VisibilitySelect v-model="inputVisibility" />
 
         <SubmitButton
           :busy="status === 'pending'"

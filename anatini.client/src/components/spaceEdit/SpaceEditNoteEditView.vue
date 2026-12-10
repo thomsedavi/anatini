@@ -129,20 +129,16 @@
 
     <template v-if="noteResponse.data !== undefined">
       <form @submit.prevent="patchNote" :action="`/api/spaces/${route.params.spaceId}/notes/${route.params.noteId}`" method="POST" novalidate>
-        <fieldset>
-          <legend class="visually-hidden">Edit Note</legend>
+        <InputTextArea
+          v-model="inputArticle"
+          label="Content"
+          name="article"
+          id="article"
+          :maxLength="512"
+          :error="getError('article')"
+          help="This is your note. Asterisks allow for *emphasis* and **strong text**." />
 
-          <InputTextArea
-            v-model="inputArticle"
-            label="Content"
-            name="article"
-            id="article"
-            :maxLength="512"
-            :error="getError('article')"
-            help="This is your note. Asterisks allow for *emphasis* and **strong text**." />
-
-          <VisibilitySelect v-model="inputVisibility" />
-        </fieldset>
+        <VisibilitySelect v-model="inputVisibility" />
 
         <SubmitButton
           :busy="dataStatus === 'pending'"
