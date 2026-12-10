@@ -1,6 +1,6 @@
 # Space Event
 - Displays name with H2 heading
-- Displays body with correct HTML
+- Displays body
 - Does not display owner in article header
 - TODO various combinations of event date presentation
 - Links back to space event list

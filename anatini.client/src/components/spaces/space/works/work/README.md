@@ -1,6 +1,6 @@
 # Space Work
-- Displays work name with H2 heading
-- Displays work body with correct HTML
+- Displays name with H2 heading
+- Displays body
 - Does not display date if undated
 - DateTime attribute of Time includes time if date has time component
 - DateTime attribute of Time excludes time if date has no time component

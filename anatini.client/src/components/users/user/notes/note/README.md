@@ -1,5 +1,5 @@
 # User Note
-- Displays note body with correct HTML
+- Displays body
 - Displays date
 - Does not display owner in article header
 - Links back to user note list
