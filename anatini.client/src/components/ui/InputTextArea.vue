@@ -7,6 +7,7 @@
 
   defineProps<{
     label: string,
+    type: string,
     name: string,
     id: string,
     error?: string,
@@ -93,7 +94,7 @@
         :aria-describedby="help ? `help-${id}` : undefined"
         :aria-invalid="error ? true : undefined"
         :aria-errormessage="error ? `error-${id}` : undefined"
-        placeholder="Supports *emphasis* and **strong** text"></textarea>
+        :placeholder="`Enter your ${type} ${label.toLowerCase()}. Supports *emphasis* and **strong** text`"></textarea>
     </section>
 
     <section

@@ -163,6 +163,7 @@
 
       <InputTextArea
         v-model="inputBody"
+        type="Event"
         label="Description"
         name="body"
         id="body"

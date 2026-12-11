@@ -100,6 +100,7 @@
     <form v-else @submit.prevent="postNote" :action="`/api/users/${dataUserId}/notes`" method="POST" novalidate>
       <InputTextArea
         v-model="inputBody"
+        type="Note"
         label="Content"
         name="body"
         id="body"

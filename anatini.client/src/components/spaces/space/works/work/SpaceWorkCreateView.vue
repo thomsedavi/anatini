@@ -108,6 +108,7 @@
 
       <InputTextArea
         v-model="inputBody"
+        type="Work"
         label="Description"
         name="body"
         id="body"

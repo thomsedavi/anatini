@@ -76,6 +76,7 @@
     <form @submit.prevent="postNote" :action="`/api/spaces/${dataSpaceId}/notes`" method="POST" novalidate>
       <InputTextArea
         v-model="inputArticle"
+        type="Note"
         label="Content"
         name="article"
         id="article"

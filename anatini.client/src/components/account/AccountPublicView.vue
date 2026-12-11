@@ -172,6 +172,7 @@
 
       <InputTextArea
         v-model="inputUserAbout"
+        type="User"
         label="About"
         name="about"
         id="about-user"

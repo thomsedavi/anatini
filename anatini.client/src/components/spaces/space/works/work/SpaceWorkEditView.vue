@@ -115,6 +115,7 @@
       <form @submit.prevent="patchWork" :action="`/api/spaces/${route.params.spaceId}/works/${route.params.postId}`" method="POST" novalidate>
         <InputTextArea
           v-model="inputBody"
+          type="Work"
           label="Description"
           name="body"
           id="body"

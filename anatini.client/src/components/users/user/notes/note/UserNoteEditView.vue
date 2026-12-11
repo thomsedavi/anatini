@@ -148,6 +148,7 @@
       <form @submit.prevent="patchNote" :action="`/api/users/${route.params.userId}/notes/${route.params.noteId}`" method="POST" novalidate>
         <InputTextArea
           v-model="inputBody"
+          type="Note"
           label="Content"
           name="body"
           id="body"
