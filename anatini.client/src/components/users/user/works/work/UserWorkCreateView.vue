@@ -138,7 +138,7 @@
         label="Date & Time (NZ)"
         name="publishedAtNz"
         id="publishedAtNz"
-        help="Leave blank to publish immediately. Works published in the future will not be visible until the scheduled time."
+        help="Work publication date, if any. Works published in the future will not be visible until the scheduled time."
         :error="getError('publishedAtNz')" />
 
       <SubmitButton

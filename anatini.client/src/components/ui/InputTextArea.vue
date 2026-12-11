@@ -94,7 +94,7 @@
         :aria-describedby="help ? `help-${id}` : undefined"
         :aria-invalid="error ? true : undefined"
         :aria-errormessage="error ? `error-${id}` : undefined"
-        :placeholder="`Enter your ${type} ${label.toLowerCase()}. Supports *emphasis* and **strong** text`"></textarea>
+        :placeholder="`Enter your ${type} ${label.toLowerCase()}. Supports *emphasis* and **strong** text.`"></textarea>
     </section>
 
     <section
