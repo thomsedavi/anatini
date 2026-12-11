@@ -115,12 +115,11 @@
       <form @submit.prevent="patchWork" :action="`/api/users/${route.params.userId}/works/${route.params.postId}`" method="POST" novalidate>
         <InputTextArea
           v-model="inputBody"
-          label="Content"
+          label="Description"
           name="body"
           id="body"
           :maxLength="512"
-          :error="getError('body')"
-          help="This is your work. Asterisks allow for *emphasis* and **strong text**." />
+          :error="getError('body')" />
 
         <SubmitButton
           :busy="dataStatus === 'pending'"

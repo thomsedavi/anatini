@@ -46,7 +46,7 @@
 
 <template>
   <fieldset>
-    <legend class="visually-hidden">Note Content</legend>
+    <legend class="visually-hidden">{{ label }}</legend>
 
     <ul role="tablist">
       <li role="presentation">
@@ -84,7 +84,7 @@
       role="tabpanel"
       aria-labelledby="tab-write"
       :hidden="tabIndex !== 0">
-      <label :for="`input-${id}`" class="visually-hidden">Content</label>
+      <label :for="`input-${id}`" class="visually-hidden">{{ label }} Input</label>
       <textarea
         :id="`input-${id}`"
         v-model="model"
@@ -93,7 +93,7 @@
         :aria-describedby="help ? `help-${id}` : undefined"
         :aria-invalid="error ? true : undefined"
         :aria-errormessage="error ? `error-${id}` : undefined"
-        placeholder="Some content here"></textarea>
+        placeholder="Supports *emphasis* and **strong** text"></textarea>
     </section>
 
     <section

@@ -163,12 +163,11 @@
 
       <InputTextArea
         v-model="inputBody"
-        label="Content"
+        label="Description"
         name="body"
         id="body"
         :maxLength="512"
-        :error="getError('body')"
-        help="This is your event. Asterisks allow for *emphasis* and **strong text**." />
+        :error="getError('body')" />
 
       <VisibilitySelect v-model="inputVisibility" />
 

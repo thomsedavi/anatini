@@ -135,8 +135,7 @@
           name="article"
           id="article"
           :maxLength="512"
-          :error="getError('article')"
-          help="This is your note. Asterisks allow for *emphasis* and **strong text**." />
+          :error="getError('article')" />
 
         <VisibilitySelect v-model="inputVisibility" />
 
