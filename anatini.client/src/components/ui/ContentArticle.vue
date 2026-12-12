@@ -9,6 +9,7 @@
     content: Content,
     contentType: ContentType,
     isMain: boolean,
+    showOwner?: boolean,
     index?: number,
   }>();
 
@@ -112,7 +113,7 @@
         </h3>
         <h3 v-else>{{ content.title }}</h3>
       </template>
-      <p v-if="!isMain && content.owner !== null">
+      <p v-if="showOwner === true && content.owner !== null">
         <RouterLink :to="{ name: content.owner.type, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle } }">{{ content.owner.name }}</RouterLink>
       </p>
       <p v-if="isNote(content, contentType)">

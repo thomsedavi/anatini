@@ -125,7 +125,7 @@
 
     <ul role="list" v-if="dataWorks !== null">
       <li v-for="(work, index) in dataWorks" :key="'work' + work.id">
-        <ContentArticle :content="work" content-type="Work" :index="index" :is-main="false" @update-content="(newWork: Content) => updateContent(work, newWork)" />
+        <ContentArticle :content="work" content-type="Work" :index="index" :is-main="false" :show-owner="true" @update-content="(newWork: Content) => updateContent(work, newWork)" />
       </li>
     </ul>
 

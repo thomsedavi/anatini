@@ -120,10 +120,6 @@ header[role="banner"] {
       margin-top: 1rem;
       gap: 0.5rem;
 
-      &[hidden] {
-        display: none;
-      }
-
       a {
         display: block;
         border-radius: 0.25rem;
@@ -385,6 +381,7 @@ article {
       display: flex;
       gap: 0.5rem;
       align-items: center;
+      flex-direction: row;
 
       > li {
         > button,
@@ -416,7 +413,6 @@ article {
     }
   }
 }
-
 
 h1 {
   font-size: 2rem;
@@ -563,6 +559,11 @@ textarea {
     border-color: #0066cc;
     outline: none;
   }
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
 }
 
 select {

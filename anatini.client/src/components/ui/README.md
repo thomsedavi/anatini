@@ -1,4 +1,9 @@
 # Content Article
+- Displays owner link when on main page
+  - For each content type
+- Does not display owner link when on owner page
+  - For each content type
+  - For contents view and content view
 - Displays HTML correctly for:
   - Paragraphs
   - Line breaks

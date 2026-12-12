@@ -200,7 +200,7 @@
         </li>
       </menu>
 
-      <small v-if="!store.account.isTrusted" id="trust-requirement-hint">Trust is disabled until your account has been trusted by at least 2 other users.</small>
+      <small v-if="store.account.isAuthenticated === true && store.account.isTrusted !== true" id="trust-requirement-hint">Trust is disabled until your account has been trusted by at least 2 other users.</small>
     </header>
 
     <section v-if="userResponse.data === undefined && userResponse.error === undefined">
