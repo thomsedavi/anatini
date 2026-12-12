@@ -67,7 +67,7 @@
       <RouterLink :to="{ name: 'UserWorkCreate' }">+ Create Work</RouterLink>
     </header>
 
-    <search role="search" v-if="store.account.isAuthenticated">
+    <search role="search" v-if="store.account.isAuthenticated === true">
       <details>
         <summary>Filter Options</summary>
 
@@ -82,7 +82,7 @@
 
     <ul role="list" v-if="dataWorks !== null">
       <li v-for="(work, index) in dataWorks" :key="'work' + work.id">
-        <ContentArticle :content="work" content-type="Work" :index="index" :is-main="false" @update-content="(newWork: Content) => updateContent(work, newWork)" />
+        <ContentArticle :content="work" content-type="Work" :index="index" @update-content="(newWork: Content) => updateContent(work, newWork)" />
       </li>
     </ul>
 

@@ -86,7 +86,7 @@
       <RouterLink :to="{ name: 'SpaceEventCreate' }">+ Create Event</RouterLink>
     </header>
 
-    <search role="search" v-if="store.account.isAuthenticated">
+    <search role="search" v-if="store.account.isAuthenticated === true">
       <details>
         <summary>Filter Options</summary>
 
@@ -107,7 +107,7 @@
 
         <ul :aria-label="`Events starting ${formatDate(eventOccurrenceGroup.date)}`">
           <li v-for="(eventOccurrence, index) in eventOccurrenceGroup.eventOccurrences" :key="'eventOccurrence' + eventOccurrence.id">
-            <ContentArticle :content="eventOccurrence" content-type="EventOccurrence" :index="index" :is-main="false" @update-content="(newEventOccurrence: Content) => updateContent(eventOccurrence, newEventOccurrence)" />
+            <ContentArticle :content="eventOccurrence" content-type="EventOccurrence" :index="index" @update-content="(newEventOccurrence: Content) => updateContent(eventOccurrence, newEventOccurrence)" />
           </li>
         </ul>
       </section>

@@ -83,7 +83,7 @@
     <header>
       <h2>Events</h2>
 
-      <template v-if="store.account.isAuthenticated">
+      <template v-if="store.account.isAuthenticated === true">
         <nav v-if="(store.account.spaces ?? []).length > 0" aria-label="Event creation options">
           <button popovertarget="create-event-menu">
             + Create Event
@@ -101,7 +101,7 @@
       </template>
     </header>
 
-    <search role="search" v-if="store.account.isAuthenticated">
+    <search role="search" v-if="store.account.isAuthenticated === true">
       <details>
         <summary>Filter Options</summary>
 
@@ -122,7 +122,7 @@
 
         <ul :aria-label="`Events starting ${formatDate(eventOccurrenceGroup.date)}`">
           <li v-for="(eventOccurrence, index) in eventOccurrenceGroup.eventOccurrences" :key="'eventOccurrence' + eventOccurrence.id">
-            <ContentArticle :content="eventOccurrence" content-type="EventOccurrence" :index="index" :is-main="false" :show-owner="true" @update-content="(newEventOccurrence: Content) => updateContent(eventOccurrence, newEventOccurrence)" />
+            <ContentArticle :content="eventOccurrence" content-type="EventOccurrence" :index="index" :show-owner="true" @update-content="(newEventOccurrence: Content) => updateContent(eventOccurrence, newEventOccurrence)" />
           </li>
         </ul>
       </section>

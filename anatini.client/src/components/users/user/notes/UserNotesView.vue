@@ -67,7 +67,7 @@
       <RouterLink :to="{ name: 'UserNoteCreate' }">+ Create Note</RouterLink>
     </header>
 
-    <search role="search" v-if="store.account.isAuthenticated">
+    <search role="search" v-if="store.account.isAuthenticated === true">
       <details>
         <summary>Filter Options</summary>
 
@@ -82,7 +82,7 @@
 
     <ul role="list" v-if="dataNotes !== null">
       <li v-for="(note, index) in dataNotes" :key="'note' + note.id">
-        <ContentArticle :content="note" content-type="Note" :index="index" :is-main="false" @update-content="(newNote: Content) => updateContent(note, newNote)" />
+        <ContentArticle :content="note" content-type="Note" :index="index" @update-content="(newNote: Content) => updateContent(note, newNote)" />
       </li>
     </ul>
 

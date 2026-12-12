@@ -190,11 +190,11 @@
     <header v-if="userResponse.data !== undefined">
       <h1>{{ userResponse.data.name }}</h1>
 
-      <menu v-if="store.account.isAuthenticated && store.account.userId !== userResponse.data.id" aria-label="User Actions">
+      <menu v-if="store.account.isAuthenticated === true" aria-label="User Actions">
         <li>
           <button type="button" aria-label="Follow" :aria-pressed="userResponse.data.isFollowed ?? false" @click="() => userButtonAction('follow', userResponse.data!.isFollowed)">{{ userResponse.data.isFollowed ? 'Following' : 'Follow' }}</button>
         </li>
-        <li>
+        <li v-if="store.account.userId !== userResponse.data.id">
           <button v-if="store.account.isTrusted" type="button" aria-label="Trust" :aria-pressed="userResponse.data.isTrusted ?? false" @click="() => userButtonAction('trust', userResponse.data!.isTrusted)">{{ userResponse.data.isTrusted ? 'Trusted' : 'Trust' }}</button>
           <button v-else type="button" aria-label="Trust" :aria-pressed="userResponse.data.isTrusted ?? false" aria-describedby="trust-requirement-hint" aria-disabled="true">{{  userResponse.data.isTrusted ? 'Trusted' : 'Trust'}}</button>
         </li>

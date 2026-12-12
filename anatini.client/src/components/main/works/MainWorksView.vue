@@ -92,7 +92,7 @@
     <header>
       <h2>Work</h2>
 
-      <template v-if="store.account.isAuthenticated">
+      <template v-if="store.account.isAuthenticated === true">
         <nav v-if="(store.account.spaces ?? []).length > 0" aria-label="Work creation options">
           <button popovertarget="create-work-menu">
             + Create Work
@@ -110,7 +110,7 @@
       </template>
     </header>
 
-    <search role="search" v-if="store.account.isAuthenticated">
+    <search role="search" v-if="store.account.isAuthenticated === true">
       <details>
         <summary>Filter Options</summary>
 
@@ -125,7 +125,7 @@
 
     <ul role="list" v-if="dataWorks !== null">
       <li v-for="(work, index) in dataWorks" :key="'work' + work.id">
-        <ContentArticle :content="work" content-type="Work" :index="index" :is-main="false" :show-owner="true" @update-content="(newWork: Content) => updateContent(work, newWork)" />
+        <ContentArticle :content="work" content-type="Work" :index="index" :show-owner="true" @update-content="(newWork: Content) => updateContent(work, newWork)" />
       </li>
     </ul>
 

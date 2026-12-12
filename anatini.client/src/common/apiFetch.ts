@@ -42,7 +42,7 @@ export async function apiFetchAll(requests: Request[]): Promise<void> {
 }
 
 export async function apiFetchAuthenticated({ input, statusActions, init, searchParameters, onfinally }: Request): Promise<void> {
-  if (store.account.isAuthenticated === null || !store.account.isAuthenticated) {
+  if (store.account.isAuthenticated !== true) {
     statusActions?.[401]?.();
     return;
   }

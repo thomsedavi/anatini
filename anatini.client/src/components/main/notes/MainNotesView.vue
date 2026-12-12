@@ -92,7 +92,7 @@
     <header>
       <h2>Notes</h2>
 
-      <template v-if="store.account.isAuthenticated">
+      <template v-if="store.account.isAuthenticated === true">
         <nav v-if="(store.account.spaces ?? []).length > 0" aria-label="Note creation options">
           <button popovertarget="create-note-menu">
             + Create Note
@@ -110,7 +110,7 @@
       </template>
     </header>
 
-    <search role="search" v-if="store.account.isAuthenticated">
+    <search role="search" v-if="store.account.isAuthenticated === true">
       <details>
         <summary>Filter Options</summary>
 
@@ -125,7 +125,7 @@
 
     <ul role="list" v-if="dataNotes !== null">
       <li v-for="(note, index) in dataNotes" :key="'note' + note.id">
-        <ContentArticle :content="note" content-type="Note" :index="index" :is-main="false" :show-owner="true" @update-content="(newNote: Content) => updateContent(note, newNote)" />
+        <ContentArticle :content="note" content-type="Note" :index="index" :show-owner="true" @update-content="(newNote: Content) => updateContent(note, newNote)" />
       </li>
     </ul>
 

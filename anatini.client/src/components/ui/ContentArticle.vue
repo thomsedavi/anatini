@@ -8,7 +8,7 @@
   const props = defineProps<{
     content: Content,
     contentType: ContentType,
-    isMain: boolean,
+    isMain?: boolean,
     showOwner?: boolean,
     index?: number,
   }>();
@@ -101,7 +101,7 @@
   <article :data-status="getContentStatus(content)">
     <header>
       <template v-if="isWork(content, contentType) || isEventOccurrence(content, contentType)">
-        <h2 v-if="isMain">{{ content.title }}</h2>
+        <h2 v-if="isMain === true">{{ content.title }}</h2>
         <h3 v-else-if="content.owner !== null">
           <RouterLink v-if="isWork(content, contentType)" :to="{ name: `${content.owner.type}${contentType}`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, [`${contentTypeCamel}Id`]: content.handle } }">{{ content.title }}</RouterLink>
           <template v-else-if="isEventOccurrence(content, contentType)">
@@ -134,10 +134,10 @@
       <p v-if="content.status === 'Draft'">Draft</p>
       <p v-else-if="content.status === 'Archived'">Archived</p>
       <p v-else-if="content.isScheduled">Scheduled</p>
-      <template v-if="store.account.isAuthenticated && content.owner !== null">
+      <template v-if="store.account.isAuthenticated === true && content.owner !== null">
         <button type="button" :popovertarget="`${contentIdPrefix}-additional-actions`" :aria-label="`Additional actions for ${isEventOccurrence(content, contentType) || isWork(content, contentType) ? content.title : contentType.toLowerCase()}`">…</button>
         <menu :id="`${contentIdPrefix}-additional-actions`" popover="auto" aria-label="Additional actions">
-          <li>
+          <li v-if="isMain !== true">
             <button :data-entity-type="content.owner.type" :data-entity-id="content.owner.id" aria-label="Follow" :aria-pressed="content.owner.isFollowed ?? false" @click="() => ownerButtonAction('follow', content.owner!.isFollowed)">{{ content.owner!.isFollowed ? `Unfollow ${content.owner.type}` : `Follow ${content.owner.type}` }}</button>
           </li>
           <li v-if="props.content.isEditable === true">
@@ -148,7 +148,7 @@
       </template>
     </header>
     <ContentBody :html="content.body" />
-    <footer v-if="store.account.isAuthenticated">
+    <footer v-if="store.account.isAuthenticated === true">
       <menu aria-label="Actions">
         <li>
           <button type="button" aria-label="Like" :aria-pressed="content.isLiked ?? false" @click="() => contentButtonAction('like', content.isLiked)">
