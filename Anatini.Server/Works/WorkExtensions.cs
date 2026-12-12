@@ -17,7 +17,7 @@ namespace Anatini.Server.Works
                 workSpace ??= workWithOwners.Space;
             }
 
-            var (isBookmarked, isHidden, isLiked, isCollected, isOwned, ownerSummary) = await ContentHelper.GetUserContentDetails(work, userId, workUser, workSpace, blobService);
+            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, ownerSummary) = await ContentHelper.GetUserContentDetails(work, userId, workUser, workSpace, blobService);
 
             return new WorkResult
             {
@@ -34,7 +34,7 @@ namespace Anatini.Server.Works
                 IsHidden = isHidden,
                 IsLiked = isLiked,
                 IsCollected = isCollected,
-                IsOwned = isOwned
+                IsEditable = isEditable
             };
         }
     }

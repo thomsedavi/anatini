@@ -18,7 +18,7 @@ namespace Anatini.Server.Spaces.Extensions
                 About = space.About,
                 Visibility = space.Visibility.ToString(),
                 IconImage = await space.GetIconImageResultAsync(blobService),
-                IsOwned = isAuthenticated ? space.UserRelationships.Any(userSpaceRelationship => userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsOwned) : null,
+                IsEditable = isAuthenticated ? space.UserRelationships.Any(userSpaceRelationship => userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsOwned) : null,
                 Settings = space.Settings.ToDictionary(setting => setting.Key, setting => setting.Value)
             };
         }

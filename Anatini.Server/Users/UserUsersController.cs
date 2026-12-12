@@ -46,7 +46,7 @@ namespace Anatini.Server.Users
         {
             if (TryGetUserId(out Guid sourceUserId))
             {
-                if (sourceUserId == targetUserId)
+                if (sourceUserId == targetUserId && label == UserUserRelationshipLabel.IsTrusted)
                 {
                     return BadRequest();
                 }
@@ -81,7 +81,7 @@ namespace Anatini.Server.Users
         {
             if (TryGetUserId(out Guid sourceUserId))
             {
-                if (sourceUserId == targetUserId)
+                if (sourceUserId == targetUserId && label == UserUserRelationshipLabel.IsTrusted)
                 {
                     return BadRequest();
                 }

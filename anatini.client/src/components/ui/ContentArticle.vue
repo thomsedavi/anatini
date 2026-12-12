@@ -23,8 +23,6 @@
   const startsAtNzTime = isEventOccurrence(props.content, props.contentType) ? formatTime(props.content.startsAtNz) : undefined;
   const endsAtNzTime = isEventOccurrence(props.content, props.contentType) ? formatTime(props.content.endsAtNz) : undefined;
   const daysDifference = isEventOccurrence(props.content, props.contentType) ? getDaysDifference(props.content.startsAtNz, props.content.endsAtNz) : undefined;
-  const canFollow = !props.isMain && props.content.owner !== null && props.content.owner.id !== store.account.userId;
-  const canEdit = props.content.isOwned && props.content.owner !== null;
 
   function ownerButtonAction(action: string, isPressed: boolean | null): void {
     const owner = props.content.owner;
@@ -136,13 +134,13 @@
       <p v-if="content.status === 'Draft'">Draft</p>
       <p v-else-if="content.status === 'Archived'">Archived</p>
       <p v-else-if="content.isScheduled">Scheduled</p>
-      <template v-if="canFollow || canEdit">
+      <template v-if="store.account.isAuthenticated && content.owner !== null">
         <button type="button" :popovertarget="`${contentIdPrefix}-additional-actions`" :aria-label="`Additional actions for ${isEventOccurrence(content, contentType) || isWork(content, contentType) ? content.title : contentType.toLowerCase()}`">…</button>
         <menu :id="`${contentIdPrefix}-additional-actions`" popover="auto" aria-label="Additional actions">
-          <li v-if="canFollow && content.owner !== null">
-            <button :data-entity-type="content.owner.type" :data-entity-id="content.owner.id" aria-label="Follow" :aria-pressed="content.owner.isFollowed ?? false" @click="() => ownerButtonAction('follow', content.owner!.isFollowed)">{{ content.owner!.isFollowed ? 'Unfollow' : 'Follow' }}</button>
+          <li>
+            <button :data-entity-type="content.owner.type" :data-entity-id="content.owner.id" aria-label="Follow" :aria-pressed="content.owner.isFollowed ?? false" @click="() => ownerButtonAction('follow', content.owner!.isFollowed)">{{ content.owner!.isFollowed ? `Unfollow ${content.owner.type}` : `Follow ${content.owner.type}` }}</button>
           </li>
-          <li v-if="canEdit && content.owner !== null">
+          <li v-if="props.content.isEditable === true">
             <RouterLink v-if="!isEventOccurrence(content, contentType)" :to="{ name: `${content.owner.type}${contentType}Edit`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, [`${contentTypeCamel}Id`]: content.handle } }">Edit</RouterLink>
             <RouterLink v-if="isEventOccurrence(content, contentType) && !content.event.hasRecurrenceRule" :to="{ name: `${content.owner.type}EventEdit`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, eventId: content.handle } }">Edit</RouterLink>
           </li>

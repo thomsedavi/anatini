@@ -10,13 +10,13 @@ namespace Anatini.Server.Utils
 {
     public static class ContentHelper
     {
-        public static async Task<(bool? isBookmarked, bool? isHidden, bool? isLiked, bool? isCollected, bool? isOwned, OwnerSummaryResult? ownerSummary)> GetUserContentDetails(ContentDto content, Guid? userId, UserSummaryDto? contentUser, SpaceSummaryDto? contentSpace, IBlobService? blobService = null)
+        public static async Task<(bool? isBookmarked, bool? isHidden, bool? isLiked, bool? isCollected, bool? isEditable, OwnerSummaryResult? ownerSummary)> GetUserContentDetails(ContentDto content, Guid? userId, UserSummaryDto? contentUser, SpaceSummaryDto? contentSpace, IBlobService? blobService = null)
         {
             bool? isBookmarked = null;
             bool? isHidden = null;
             bool? isLiked = null;
             bool? isCollected = null;
-            bool? isOwned = null;
+            bool? isEditable = null;
 
             if (userId.HasValue)
             {
@@ -27,15 +27,15 @@ namespace Anatini.Server.Utils
 
                 if (contentUser?.Id == userId.Value)
                 {
-                    isOwned = true;
+                    isEditable = true;
                 }
                 else if (contentSpace?.UserRelationships?.Any(userSpaceRelationship => userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsOwned) ?? false)
                 {
-                    isOwned = true;
+                    isEditable = true;
                 }
                 else
                 {
-                    isOwned = false;
+                    isEditable = false;
                 }
             }
 
@@ -50,7 +50,7 @@ namespace Anatini.Server.Utils
                 ownerSummary = await contentSpace.ToOwnerSummaryResultAsync(blobService);
             }
 
-            return (isBookmarked, isHidden, isLiked, isCollected, isOwned, ownerSummary);
+            return (isBookmarked, isHidden, isLiked, isCollected, isEditable, ownerSummary);
         }
     }
 }

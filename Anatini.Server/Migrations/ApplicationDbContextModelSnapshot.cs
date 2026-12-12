@@ -581,10 +581,7 @@ namespace Anatini.Server.Migrations
                     b.HasIndex("TargetUserId", "Label", "SourceUserId")
                         .HasDatabaseName("ix_user_user_relationships_target_user_id_label_source_user_id");
 
-                    b.ToTable("user_user_relationships", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_user_user_relationships_source_user_id_not_target_user_id", "source_user_id <> target_user_id");
-                        });
+                    b.ToTable("user_user_relationships", (string)null);
                 });
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.Content", b =>

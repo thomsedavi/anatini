@@ -125,7 +125,7 @@ export type Content = {
   isBookmarked: boolean | null;
   isHidden: boolean | null;
   isCollected: boolean | null;
-  isOwned: boolean | null;
+  isEditable: boolean | null;
   owner: OwnerSummary | null;
 }
 

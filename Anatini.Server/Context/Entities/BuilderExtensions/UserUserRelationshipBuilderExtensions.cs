@@ -7,7 +7,7 @@ namespace Anatini.Server.Context.Entities.BuilderExtensions
     {
         public static void Configure(this EntityTypeBuilder<ApplicationUserUserRelationship> userUserRelationshipBuilder)
         {
-            userUserRelationshipBuilder.ToTable("user_user_relationships", tableBuilder => tableBuilder.HasCheckConstraint("ck_user_user_relationships_source_user_id_not_target_user_id", $"{userUserRelationshipBuilder.GetColumnName(nameof(ApplicationUserUserRelationship.SourceUserId))} <> {userUserRelationshipBuilder.GetColumnName(nameof(ApplicationUserUserRelationship.TargetUserId))}"));
+            userUserRelationshipBuilder.ToTable("user_user_relationships");
 
             userUserRelationshipBuilder.HasKey(userUserRelationship => new { userUserRelationship.SourceUserId, userUserRelationship.TargetUserId, userUserRelationship.Label });
 

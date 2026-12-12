@@ -13,6 +13,6 @@
         public bool? IsLiked { get; set; }
         public bool? IsHidden { get; set; }
         public bool? IsCollected { get; set; }
-        public bool? IsOwned { get; set; }
+        public bool? IsEditable { get; set; }
     }
 }

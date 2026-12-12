@@ -17,7 +17,7 @@ namespace Anatini.Server.Events
                 eventSpace ??= eventWithOwners.Space;
             }
 
-            var (isBookmarked, isHidden, isLiked, isCollected, isOwned, _) = await ContentHelper.GetUserContentDetails(@event, userId, eventUser, eventSpace);
+            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, _) = await ContentHelper.GetUserContentDetails(@event, userId, eventUser, eventSpace);
 
             return new EventResult
             {
@@ -33,7 +33,7 @@ namespace Anatini.Server.Events
                 IsHidden = isHidden,
                 IsLiked = isLiked,
                 IsCollected = isCollected,
-                IsOwned = isOwned,
+                IsEditable = isEditable,
                 HasRecurrenceRule = @event.RecurrenceRule != null
             };
         }
@@ -48,7 +48,7 @@ namespace Anatini.Server.Events
                 eventOccurrenceSpace ??= eventOccurrenceWithOwners.Space;
             }
 
-            var (isBookmarked, isHidden, isLiked, isCollected, isOwned, owner) = await ContentHelper.GetUserContentDetails(eventOccurrence, userId, eventOccurrenceUser, eventOccurrenceSpace, blobService);
+            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, owner) = await ContentHelper.GetUserContentDetails(eventOccurrence, userId, eventOccurrenceUser, eventOccurrenceSpace, blobService);
 
             return new EventOccurrenceResult
             {
@@ -71,7 +71,7 @@ namespace Anatini.Server.Events
                 IsHidden = isHidden,
                 IsLiked = isLiked,
                 IsCollected = isCollected,
-                IsOwned = isOwned
+                IsEditable = isEditable
             };
         }
     }

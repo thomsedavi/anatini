@@ -8,7 +8,7 @@
         public required string Visibility { get; set; }
         public string? About { get; set; }
         public ImageResult? IconImage { get; set; }
-        public bool? IsOwned { get; set; }
+        public bool? IsEditable { get; set; }
         public required Dictionary<string, string> Settings { get; set; }
     }
 }

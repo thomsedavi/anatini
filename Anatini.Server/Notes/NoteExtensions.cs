@@ -19,7 +19,7 @@ namespace Anatini.Server.Notes
                 noteSpace ??= noteWithOwners.Space;
             }
 
-            var (isBookmarked, isHidden, isLiked, isCollected, isOwned, owner) = await ContentHelper.GetUserContentDetails(note, userId, noteUser, noteSpace, blobService);
+            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, owner) = await ContentHelper.GetUserContentDetails(note, userId, noteUser, noteSpace, blobService);
 
             return new NoteResult
             {
@@ -35,7 +35,7 @@ namespace Anatini.Server.Notes
                 IsHidden = isHidden,
                 IsLiked = isLiked,
                 IsCollected = isCollected,
-                IsOwned = isOwned
+                IsEditable = isEditable
             };
         }
     }
