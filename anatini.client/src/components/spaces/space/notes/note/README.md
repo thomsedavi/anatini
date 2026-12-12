@@ -1,5 +1,5 @@
 # Space Note
-- Displays body
+- Displays content article
 - Displays date
 - Does not display owner in article header
 - Links back to space note list

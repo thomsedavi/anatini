@@ -1,6 +1,5 @@
 # User Event
-- Displays name with H2 heading
-- Displays body
+- Displays content article
 - Does not display owner in article header
 - TODO various combinations of event date presentation
 - Links back to user event list

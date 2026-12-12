@@ -1,4 +1,10 @@
 # Content Article
+- Displays h2 heading on content view
+  - For works and events
+  - For user page and space page
+- Displays h3 heading on contents view
+  - For works and events
+  - For main page, user page and space page
 - Displays owner link when on main page
   - For each content type
 - Does not display owner link when on owner page
