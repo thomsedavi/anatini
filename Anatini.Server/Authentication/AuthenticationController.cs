@@ -171,6 +171,7 @@ namespace Anatini.Server.Authentication
                     response.IsTrusted = await Context.IsTrusted(User);
                     response.UserId = user.Id;
                     response.UserHandle = user.Handle;
+                    response.Visibility = user.Visibility.ToString();
 
                     var spaces = await Context.Spaces.Where(space => space.UserRelationships.Any(userSpaceRelationship => userSpaceRelationship.SourceUserId == userId && userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsOwned)).ToListAsync();
 

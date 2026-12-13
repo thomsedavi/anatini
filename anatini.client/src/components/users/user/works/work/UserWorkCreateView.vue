@@ -16,6 +16,7 @@
   const props = defineProps<{
     dataUserId: string,
     dataUserHandle: string,
+    dataUserVisibility: Visibility,
     dataStatus: Status,
     dataInputErrors: InputError[],
   }>();
@@ -27,7 +28,7 @@
 
   const inputTitle = ref<string>('');
   const inputBody = ref<string>('');
-  const inputVisibility = ref<Visibility>('Public');
+  const inputVisibility = ref<Visibility>(props.dataUserVisibility);
   const inputStatus = ref<ContentStatus>('Published');
   const inputHandle = ref<string>('');
   const inputPublishedAtNz = ref<string>('');
@@ -119,9 +120,9 @@
         :maxLength="512"
         :error="getError('body')" />
 
-      <VisibilitySelect v-model="inputVisibility" />
+      <VisibilitySelect v-model="inputVisibility" :public-disabled="dataUserVisibility !== 'Public'" />
 
-      <StatusSelect v-model="inputStatus" :can-archive="false" />
+      <StatusSelect v-model="inputStatus" :archive-active="false" />
 
       <InputText
         v-model="inputHandle"

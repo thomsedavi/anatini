@@ -5,8 +5,12 @@
 
   const model = defineModel<Visibility>({ required: true });
 
+  const props = defineProps<{
+    publicDisabled?: boolean,
+  }>();
+
   const visibilityOptions = ref([
-    { text: 'Public', value: 'Public' },
+    { text: 'Public', value: 'Public', disabled: props.publicDisabled ?? false },
     { text: 'Protected', value: 'Protected' }
   ]);
 </script>

@@ -155,7 +155,8 @@ export type Note = Content & {
 export type Account = {
   isAuthenticated: boolean | null;
   isTrusted: boolean | null;
-  spaces: Space[] | null;
   userId: string | null;
   userHandle: string | null;
+  visibility: Visibility | null;
+  spaces: Space[] | null;
 }

@@ -167,7 +167,7 @@
 
       <VisibilitySelect v-model="inputVisibility" />
 
-      <StatusSelect v-model="inputStatus" :can-archive="false" />
+      <StatusSelect v-model="inputStatus" :archive-active="false" />
 
       <input type="radio" id="fixed-time" value="FixedTime" v-model="inputType" />
       <label for="fixed-time">Fixed From/To Time</label>

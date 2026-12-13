@@ -122,7 +122,7 @@
 
       <VisibilitySelect v-model="inputVisibility" />
 
-      <StatusSelect v-model="inputStatus" :can-archive="false" />
+      <StatusSelect v-model="inputStatus" :archive-active="false" />
 
       <InputText
         v-model="inputHandle"

@@ -240,6 +240,7 @@
           :data-user-id="userResponse.data.id"
           :data-user-handle="userResponse.data.handle"
           :data-user-name="userResponse.data.name"
+          :data-user-visibility="userResponse.data.visibility"
           @update-notes="handleUpdateNotes"
           @update-works="handleUpdateWorks"
           @update-event-occurrence-groups="handleUpdateEventOccurrenceGroups"

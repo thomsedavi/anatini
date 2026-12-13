@@ -16,6 +16,7 @@
 
   const props = defineProps<{
     dataUserHandle: string,
+    dataUserVisibility: Visibility,
     dataStatus: Status,
     dataInputErrors: InputError[],
   }>();
@@ -27,7 +28,7 @@
 
   const noteResponse = ref<APIResponse<Note>>({});
   const inputBody = ref<string>('');
-  const inputVisibility = ref<Visibility>('Public');
+  const inputVisibility = ref<Visibility>(props.dataUserVisibility);
   const inputNotePublishedAtNz = ref<string>('');
 
   watch([() => route.params.userId, () => route.params.noteId], (params: Params) => fetchNote(parseParams(params)), { immediate: true });
@@ -155,7 +156,7 @@
           :maxLength="512"
           :error="getError('body')" />
 
-        <VisibilitySelect v-model="inputVisibility" />
+        <VisibilitySelect v-model="inputVisibility" :public-disabled="dataUserVisibility !== 'Public'" />
 
         <InputText
           v-model="inputNotePublishedAtNz"

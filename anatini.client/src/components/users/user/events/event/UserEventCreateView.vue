@@ -16,6 +16,7 @@
   const props = defineProps<{
     dataUserId: string,
     dataUserHandle: string,
+    dataUserVisibility: Visibility,
     dataStatus: Status,
     dataInputErrors: InputError[],
   }>();
@@ -28,7 +29,7 @@
   const inputEndDate = ref<string>('');
   const inputEndTime = ref<string>('');
   const isEndDateDirty = ref<boolean>(false);
-  const inputVisibility = ref<Visibility>('Public');
+  const inputVisibility = ref<Visibility>(props.dataUserVisibility);
   const inputStatus = ref<ContentStatus>('Published');
   const inputPublishedAtNz = ref<string>('');
 
@@ -170,9 +171,9 @@
         :maxLength="512"
         :error="getError('body')" />
 
-      <VisibilitySelect v-model="inputVisibility" />
+      <VisibilitySelect v-model="inputVisibility" :public-disabled="dataUserVisibility !== 'Public'" />
 
-      <StatusSelect v-model="inputStatus" :can-archive="false" />
+      <StatusSelect v-model="inputStatus" :archive-active="false" />
 
       <input type="radio" id="fixed-time" value="FixedTime" v-model="inputType" />
       <label for="fixed-time">Fixed From/To Time</label>
