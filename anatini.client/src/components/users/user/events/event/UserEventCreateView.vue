@@ -31,6 +31,7 @@
   const isEndDateDirty = ref<boolean>(false);
   const inputVisibility = ref<Visibility>(props.dataUserVisibility);
   const inputStatus = ref<ContentStatus>('Published');
+  const inputHandle = ref<string>('');
   const inputPublishedAtNz = ref<string>('');
 
   watch(inputStartDate, (date) => {
@@ -135,6 +136,10 @@
     body.append('visibility', inputVisibility.value);
     body.append('status', inputStatus.value);
 
+    if (tidy(inputHandle.value) !== '') {
+      body.append('handle', tidy(inputHandle.value));
+    }
+
     if (inputPublishedAtNz.value !== '') {
       body.append('publishedAtNz', inputPublishedAtNz.value);
     }
@@ -174,6 +179,15 @@
       <VisibilitySelect v-model="inputVisibility" :public-disabled="dataUserVisibility !== 'Public'" />
 
       <StatusSelect v-model="inputStatus" :archive-active="false" />
+
+      <InputText
+        v-model="inputHandle"
+        label="Handle"
+        name="handle"
+        id="handle"
+        :maxlength="64"
+        help="lower case with hyphens (e.g. 'my-anatini-note'), optional custom web address"
+        :error="getError('handle')" />
 
       <input type="radio" id="fixed-time" value="FixedTime" v-model="inputType" />
       <label for="fixed-time">Fixed From/To Time</label>
