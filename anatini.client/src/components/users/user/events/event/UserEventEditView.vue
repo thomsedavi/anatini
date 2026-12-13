@@ -1,15 +1,21 @@
 <script setup lang="ts">
   import { ref, watch } from 'vue';
-  import { useRoute } from 'vue-router';
+  import { useRoute, useRouter } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
-  import type { APIResponse, Event, InputError, Status, StatusActions } from '@/common/types';
-  import { parseFromBodyString, parseParams, type Params } from '@/common/utils';
+  import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
+  import type { APIResponse, ContentStatus, Event, InputError, Status, StatusActions, Visibility } from '@/common/types';
+  import { parseFromBodyString, parseParams, tidy, type Params } from '@/common/utils';
   import InputTextArea from '@/components/ui/InputTextArea.vue';
+  import StatusSelect from '@/components/ui/StatusSelect.vue';
   import SubmitButton from '@/components/ui/SubmitButton.vue';
+  import VisibilitySelect from '@/components/ui/VisibilitySelect.vue';
 
   const route = useRoute();
+  const router = useRouter();
 
   const props = defineProps<{
+    dataUserHandle: string,
+    dataUserVisibility: Visibility,
     dataStatus: Status,
     dataInputErrors: InputError[],
   }>();
@@ -21,6 +27,8 @@
 
   const eventResponse = ref<APIResponse<Event>>({});
   const inputBody = ref<string>('');
+  const inputVisibility = ref<Visibility>(props.dataUserVisibility);
+  const inputStatus = ref<ContentStatus>('Published');
 
   watch([() => route.params.userId, () => route.params.eventId], (params: Params) => fetchEvent(parseParams(params)), { immediate: true });
 
@@ -33,6 +41,8 @@
           .then((value: Event) => {
             eventResponse.value = { data: value };
             inputBody.value = parseFromBodyString(`<article>${value.body}</article>`);
+            inputVisibility.value = value.visibility;
+            inputStatus.value = value.status;
           })
           .catch(() => {
             eventResponse.value = { error: { status: 'unknown', heading: 'Unknown Error', body: 'There was a problem fetching this event' }};
@@ -55,6 +65,20 @@
     apiFetchAuthenticated({ input, statusActions });
   }
 
+  function noChange(): boolean {
+    if (eventResponse.value.data === undefined) {
+      return true;
+    } else if (tidy(inputBody.value) !== '' && markdownArticleToHtmlArticle(inputBody.value) !== eventResponse.value.data.body) {
+      return false;
+    } else if (inputVisibility.value !== eventResponse.value.data.visibility) {
+      return false;
+    } else if (inputStatus.value !== eventResponse.value.data.status) {
+      return false;
+    }
+
+    return true;
+  }
+
   function getError(id: string): string | undefined {
     return props.dataInputErrors.find(inputError => inputError.id === id)?.message;
   }
@@ -66,7 +90,45 @@
 
     emit('update-errors', []);
 
-    // ...
+    if (noChange()) {
+      emit('update-errors', [{ id: 'article', message: 'Event has not been modified' }]);
+
+      return;
+    }
+
+    if (tidy(inputBody.value) === '') {
+      emit('update-errors', [{ id: 'body', message: 'Content is required' }]);
+
+      return;
+    }
+
+    emit('update-status', 'pending');
+
+    const input = `users/${route.params.userId}/events/${route.params.eventId}`;
+
+    const statusActions: StatusActions = {
+      204: () => {
+        router.push({ name: 'UserEvent', params: { userId: props.dataUserHandle, eventId: eventResponse.value.data!.handle } });
+      }
+    }
+
+    const body = new FormData();
+
+    if (markdownArticleToHtmlArticle(inputBody.value) !== eventResponse.value.data.body) {
+      body.append('body', markdownArticleToHtmlArticle(inputBody.value));
+    }
+
+    if (inputVisibility.value !== eventResponse.value.data.visibility) {
+      body.append('visibility', inputVisibility.value);
+    }
+
+    if (inputStatus.value !== eventResponse.value.data.status) {
+      body.append('status', inputStatus.value);
+    }
+
+    const init = { method: "PATCH", body: body };
+
+    apiFetchAuthenticated({ input, statusActions, init });
   }
 </script>
 
@@ -86,6 +148,10 @@
           id="body"
           :maxLength="512"
           :error="getError('body')" />
+
+        <VisibilitySelect v-model="inputVisibility" :public-disabled="dataUserVisibility !== 'Public'" />
+
+        <StatusSelect v-model="inputStatus" />
 
         <SubmitButton
           :busy="dataStatus === 'pending'"
