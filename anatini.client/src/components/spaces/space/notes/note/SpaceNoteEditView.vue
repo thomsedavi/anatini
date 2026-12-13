@@ -4,10 +4,11 @@
   import { apiFetchAuthenticated } from '@/common/apiFetch';
   import { formatDateTimeNz } from '@/common/dateUtils';
   import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
-  import type { APIResponse, InputError, Note, Status, StatusActions, Visibility } from '@/common/types';
+  import type { APIResponse, ContentStatus, InputError, Note, Status, StatusActions, Visibility } from '@/common/types';
   import { parseFromBodyString, parseParams, tidy, type Params } from '@/common/utils';
   import InputText from '@/components/ui/InputText.vue';
   import InputTextArea from '@/components/ui/InputTextArea.vue';
+  import StatusSelect from '@/components/ui/StatusSelect.vue';
   import SubmitButton from '@/components/ui/SubmitButton.vue';
   import VisibilitySelect from '@/components/ui/VisibilitySelect.vue';
 
@@ -28,6 +29,7 @@
   const noteResponse = ref<APIResponse<Note>>({});
   const inputBody = ref<string>('');
   const inputVisibility = ref<Visibility>('Public');
+  const inputStatus = ref<ContentStatus>('Published');
   const inputNotePublishedAtNz = ref<string>('');
 
   watch([() => route.params.spaceId, () => route.params.noteId], (params: Params) => fetchNote(parseParams(params)), { immediate: true });
@@ -42,6 +44,7 @@
             noteResponse.value = { data: value };
             inputBody.value = parseFromBodyString(`<article>${value.body}</article>`);
             inputVisibility.value = value.visibility;
+            inputStatus.value = value.status;
             inputNotePublishedAtNz.value = formatDateTimeNz(value.publishedAtNz);
           })
           .catch(() => {
@@ -65,6 +68,8 @@
     } else if (tidy(inputBody.value) !== '' && markdownArticleToHtmlArticle(inputBody.value) !== noteResponse.value.data.body) {
       return false;
     } else if (inputVisibility.value !== noteResponse.value.data.visibility) {
+      return false;
+    } else if (inputStatus.value !== noteResponse.value.data.status) {
       return false;
     } else if (inputNotePublishedAtNz.value !== '' && inputNotePublishedAtNz.value !== formatDateTimeNz(noteResponse.value.data.publishedAtNz)) {
       return false;
@@ -116,6 +121,10 @@
       body.append('visibility', inputVisibility.value);
     }
 
+    if (inputStatus.value !== noteResponse.value.data.status) {
+      body.append('status', inputStatus.value);
+    }
+
     if (inputNotePublishedAtNz.value !== '' && inputNotePublishedAtNz.value !== formatDateTimeNz(noteResponse.value.data.publishedAtNz)) {
       body.append('publishedAtNz', inputNotePublishedAtNz.value);
     }
@@ -156,6 +165,8 @@
           :error="getError('body')" />
 
         <VisibilitySelect v-model="inputVisibility" />
+
+        <StatusSelect v-model="inputStatus" />
 
         <InputText
           v-model="inputNotePublishedAtNz"
