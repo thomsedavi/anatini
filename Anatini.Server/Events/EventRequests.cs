@@ -34,4 +34,9 @@ namespace Anatini.Server.Events
         [Display(Name = "Published At (NZ)")]
         public DateTime? PublishedAtNz { get; set; }
     }
+
+    public class UpdateEvent
+    {
+        public string? Body { get; set; }
+    }
 }

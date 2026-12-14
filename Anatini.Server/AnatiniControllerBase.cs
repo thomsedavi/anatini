@@ -532,9 +532,17 @@ namespace Anatini.Server
 
             var contentsQueryable = context.Contents.OfType<T>();
 
-            if (settings?.AsNoTracking ?? true)
+            if (settings != null)
             {
-                contentsQueryable = contentsQueryable.AsNoTracking();
+                if (settings.AsNoTracking)
+                {
+                    contentsQueryable = contentsQueryable.AsNoTracking();
+                }
+
+                if (settings.IncludeChildren)
+                {
+                    contentsQueryable = contentsQueryable.Include(content => content.Children);
+                }
             }
 
             if (TryGetUserId(out Guid sourceUserId))
@@ -1076,5 +1084,6 @@ namespace Anatini.Server
         public bool AsNoTracking { get; set; } = true;
         public bool IncludeImages { get; set; } = false;
         public bool IncludeRelationships { get; set; } = true;
+        public bool IncludeChildren { get; set; } = false;
     }
 }

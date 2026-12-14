@@ -98,6 +98,50 @@ namespace Anatini.Server.Events
             return Ok(await Task.WhenAll(eventOccurrences.Select(eventOccurrence => eventOccurrence.ToEventOccurrenceResultAsync(UserIdOrNull, eventOccurrenceUser: eventOccurrenceUser))));
         });
 
+        [Authorize]
+        [HttpPatch("{eventHandle}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> PatchEvent(string userHandle, string eventHandle, [FromForm] UpdateEvent updateEvent) => await UsingUserContentAsync<Event>(userHandle, eventHandle, async (@event, _) =>
+        {
+            if (@event.RecurrenceRule != null)
+            {
+                // Recurrence rules aren't supported yet
+                return Problem();
+            }
+
+            var eventOccurrence = @event.Children.FirstOrDefault();
+
+            if (eventOccurrence == null)
+            {
+                return Problem();
+            }
+
+            if (updateEvent.Body != null)
+            {
+                var validationResult = HtmlContentService.ValidateAndNormalizeHtml(updateEvent.Body);
+
+                if (validationResult.ErrorMessage != null)
+                {
+                    return BadRequest(new { error = validationResult.ErrorMessage });
+                }
+                else if (validationResult.SanitizedHtml == null)
+                {
+                    return BadRequest(new { error = "Unknown error" });
+                }
+
+                eventOccurrence.Body = @event.Body = validationResult.SanitizedHtml;
+            }
+
+            eventOccurrence.UpdatedAtUtc = @event.UpdatedAtUtc = DateTime.UtcNow;
+
+            await Context.SaveChangesAsync();
+
+            return NoContent();
+        }, new ContextSettings { AccessRequired = true, AsNoTracking = false, IncludeChildren = true });
+
         [HttpGet("{eventHandle}/occurrences/{eventOccurrenceHandle}")]
         public async Task<IActionResult> GetEventOccurrence(string userHandle, string eventHandle, string eventOccurrenceHandle) => await UsingUserEventOccurrenceDtoAsync(userHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence, eventOccurrenceUser) =>
         {

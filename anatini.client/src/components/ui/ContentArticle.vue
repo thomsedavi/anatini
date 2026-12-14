@@ -142,7 +142,7 @@
           </li>
           <li v-if="props.content.isEditable === true">
             <RouterLink v-if="!isEventOccurrence(content, contentType)" :to="{ name: `${content.owner.type}${contentType}Edit`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, [`${contentTypeCamel}Id`]: content.handle } }">Edit</RouterLink>
-            <RouterLink v-if="isEventOccurrence(content, contentType) && !content.event.hasRecurrenceRule" :to="{ name: `${content.owner.type}EventEdit`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, eventId: content.handle } }">Edit</RouterLink>
+            <RouterLink v-if="isEventOccurrence(content, contentType) && !content.event.hasRecurrenceRule" :to="{ name: `${content.owner.type}EventEdit`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, eventId: content.event.handle } }">Edit</RouterLink>
           </li>
         </menu>
       </template>
