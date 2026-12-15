@@ -23,14 +23,18 @@ namespace Anatini.Server.Events
 
             eventOccurrencesQueryable = eventOccurrencesQueryable
                 .AsNoTracking()
-                .Include(eventOccurrence => eventOccurrence.User).ThenInclude(user => user!.Images)
-                .Include(eventOccurrence => eventOccurrence.Space).ThenInclude(space => space!.Images)
+                .Include(eventOccurrence => eventOccurrence.User)
+                    .ThenInclude(user => user!.Images)
+                .Include(eventOccurrence => eventOccurrence.Space)
+                    .ThenInclude(space => space!.Images)
                 .Include(eventOccurrence => eventOccurrence.Parent);
 
             if (TryGetUserId(out Guid sourceUserId))
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Include(eventOccurrence => eventOccurrence.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
+                    .Include(eventOccurrence => eventOccurrence.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
+                    .Include(eventOccurrence => eventOccurrence.Space)
+                        .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId));
 
                 eventOccurrencesQueryable = ApplyEventOccurrencesFilters(eventOccurrencesQueryable, sourceUserId, eventOccurrencesQuery: eventOccurrencesQuery);
             }

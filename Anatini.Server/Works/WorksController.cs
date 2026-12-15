@@ -23,13 +23,17 @@ namespace Anatini.Server.Works
 
             worksQueryable = worksQueryable
                 .AsNoTracking()
-                .Include(work => work.User).ThenInclude(user => user!.Images)
-                .Include(work => work.Space).ThenInclude(space => space!.Images);
+                .Include(work => work.User)
+                    .ThenInclude(user => user!.Images)
+                .Include(work => work.Space)
+                    .ThenInclude(space => space!.Images);
 
             if (TryGetUserId(out Guid sourceUserId))
             {
                 worksQueryable = worksQueryable
-                    .Include(work => work.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
+                    .Include(work => work.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
+                    .Include(work => work.Space)
+                        .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId));
 
                 worksQueryable = ApplyWorksFilters(worksQueryable, sourceUserId, worksQuery: worksQuery);
             }

@@ -121,7 +121,13 @@ namespace Anatini.Server.Dtos.Events
                                 BlobContainerName = image.BlobContainerName,
                                 AltText = image.AltText
                             })
-                            .FirstOrDefault()
+                            .FirstOrDefault(),
+                        UserRelationships = eventOccurrence.Space.UserRelationships
+                           .Select(userSpaceRelationship => new UserSpaceRelationshipSummaryDto
+                           {
+                               Label = userSpaceRelationship.Label
+                           })
+                           .ToList()
                     }
                     : null,
                 UserRelationships = eventOccurrence.UserRelationships

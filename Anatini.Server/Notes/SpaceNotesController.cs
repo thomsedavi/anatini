@@ -30,8 +30,7 @@ namespace Anatini.Server.Notes
             if (TryGetUserId(out Guid sourceUserId))
             {
                 notesQueryable = notesQueryable
-                    .Include(note => note.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
-                    .Include(note => note.Space).ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId));
+                    .Include(note => note.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
 
                 notesQueryable = ApplyNotesFilters(notesQueryable, sourceUserId, notesQuery: notesQuery, notesSpaceId: notesSpace.Id);
             }

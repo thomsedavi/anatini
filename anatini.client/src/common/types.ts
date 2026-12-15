@@ -69,7 +69,7 @@ export type Space = {
   id: string;
   name: string;
   handle: string;
-  visiblity: Visibility;
+  visibility: Visibility;
   about: string | null;
   iconImage: Image | null;
   settings: { [key: string]: string }
@@ -80,7 +80,7 @@ export type OwnerSummary = {
   type: OwnerType;
   handle: string;
   name: string;
-  visiblity: Visibility;
+  visibility: Visibility;
   iconImage: Image | null;
   isFollowed: boolean | null;
 };

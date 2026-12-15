@@ -22,14 +22,17 @@ namespace Anatini.Server.Notes
 
             notesQueryable = notesQueryable
                 .AsNoTracking()
-                .Include(note => note.User).ThenInclude(user => user!.Images)
-                .Include(note => note.Space).ThenInclude(space => space!.Images);
+                .Include(note => note.User)
+                    .ThenInclude(user => user!.Images)
+                .Include(note => note.Space)
+                    .ThenInclude(space => space!.Images);
 
             if (TryGetUserId(out Guid sourceUserId))
             {
                 notesQueryable = notesQueryable
                     .Include(note => note.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
-                    .Include(note => note.Space).ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId));
+                    .Include(note => note.Space)
+                        .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId));
 
                 notesQueryable = ApplyNotesFilters(notesQueryable, sourceUserId, notesQuery: notesQuery);
             }
