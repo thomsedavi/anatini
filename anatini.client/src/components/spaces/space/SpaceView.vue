@@ -144,6 +144,7 @@
           :data-space-id="spaceResponse.data.id"
           :data-space-handle="spaceResponse.data.handle"
           :data-space-name="spaceResponse.data.name"
+          :data-space-visibility="spaceResponse.data.visibility"
           @update-notes="handleUpdateNotes"
           @update-works="handleUpdateWorks"
           @update-event-occurrence-groups="handleUpdateEventOccurrenceGroups"

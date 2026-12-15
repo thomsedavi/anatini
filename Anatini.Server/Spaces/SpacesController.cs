@@ -16,6 +16,25 @@ namespace Anatini.Server.Spaces
     [Route("api/spaces")]
     public class SpacesController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IBlobService blobService) : AnatiniControllerBase(context, userManager, blobService)
     {
+        [HttpPost]
+        [Authorize(Policy = "IsTrusted")]
+        [Consumes(MediaTypeNames.Multipart.FormData)]
+        [Produces(MediaTypeNames.Application.Json)]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> PostSpace([FromForm] CreateSpace createSpace) => await UsingAccountDtoAsync(async (user) =>
+        {
+            var space = Context.AddSpace(user.Id, createSpace.Name, createSpace.Visibility, NormalizeHandleOrNull(createSpace.Handle));
+
+            await Context.SaveChangesAsync();
+
+            return CreatedAtAction(nameof(GetSpace), new { spaceHandle = space.Handle }, await space.ToSpaceResultAsync(IsAuthenticated, BlobService));
+        });
+
+
         [HttpGet("{spaceHandle}")]
         [Produces(MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status200OK)]
