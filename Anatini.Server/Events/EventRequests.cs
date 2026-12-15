@@ -37,6 +37,15 @@ namespace Anatini.Server.Events
 
     public class UpdateEvent
     {
+        [MaxLength(256)]
+        public string? Title { get; set; }
+
         public string? Body { get; set; }
+
+        [EnumDataType(typeof(Visibility))]
+        public Visibility? Visibility { get; set; }
+
+        [EnumDataType(typeof(Status))]
+        public Status? Status { get; set; }
     }
 }

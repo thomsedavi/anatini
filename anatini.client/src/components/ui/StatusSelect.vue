@@ -6,13 +6,13 @@
   const model = defineModel<ContentStatus>({ required: true });
 
   const props = defineProps<{
-    archiveActive?: boolean,
+    archiveInactive?: boolean,
   }>();
 
   const statusOptions = ref([
     { text: 'Draft', value: 'Draft' },
     { text: 'Published', value: 'Published' },
-    { text: 'Archived', value: 'Archived', active: props.archiveActive ?? true }
+    { text: 'Archived', value: 'Archived', active: !props.archiveInactive }
   ]);
 </script>
 

@@ -164,7 +164,7 @@
         id="title"
         :maxlength="256"
         :required="true"
-        help="The title of your work"
+        help="The title of your event"
         :error="getError('title')" />
 
       <InputTextArea
@@ -186,7 +186,7 @@
         name="handle"
         id="handle"
         :maxlength="64"
-        help="lower case with hyphens (e.g. 'my-anatini-note'), optional custom web address"
+        help="lower case with hyphens (e.g. 'my-anatini-event'), optional custom web address"
         :error="getError('handle')" />
 
       <input type="radio" id="fixed-time" value="FixedTime" v-model="inputType" />

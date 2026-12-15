@@ -99,6 +99,66 @@ namespace Anatini.Server.Events
         });
 
         [Authorize]
+        [HttpPatch("{eventHandle}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> PatchEvent(string spaceHandle, string eventHandle, [FromForm] UpdateEvent updateEvent) => await UsingSpaceContentAsync<Event>(spaceHandle, eventHandle, async (@event, _) =>
+        {
+            if (@event.RecurrenceRule != null)
+            {
+                // Recurrence rules aren't supported yet
+                return Problem();
+            }
+
+            var eventOccurrence = @event.Children.FirstOrDefault();
+
+            if (eventOccurrence == null)
+            {
+                return Problem();
+            }
+
+            if (updateEvent.Title != null)
+            {
+                eventOccurrence.Title = @event.Title = updateEvent.Title;
+            }
+
+            if (updateEvent.Body != null)
+            {
+                var validationResult = HtmlContentService.ValidateAndNormalizeHtml(updateEvent.Body);
+
+                if (validationResult.ErrorMessage != null)
+                {
+                    return BadRequest(new { error = validationResult.ErrorMessage });
+                }
+                else if (validationResult.SanitizedHtml == null)
+                {
+                    return BadRequest(new { error = "Unknown error" });
+                }
+
+                eventOccurrence.Body = @event.Body = validationResult.SanitizedHtml;
+            }
+
+            if (updateEvent.Visibility.HasValue)
+            {
+                eventOccurrence.Visibility = @event.Visibility = updateEvent.Visibility.Value;
+            }
+
+            if (updateEvent.Status.HasValue)
+            {
+                eventOccurrence.Status = @event.Status = updateEvent.Status.Value;
+            }
+
+            eventOccurrence.UpdatedAtUtc = @event.UpdatedAtUtc = DateTime.UtcNow;
+
+            await Context.SaveChangesAsync();
+
+            return NoContent();
+        }, new ContextSettings { AccessRequired = true, AsNoTracking = false, IncludeChildren = true });
+
+
+        [Authorize]
         [HttpPost("{eventHandle}/occurrences/{eventOccurrenceHandle}/bookmark")]
         public async Task<IActionResult> PostEventOccurrenceBookmark(string spaceHandle, string eventHandle, string eventOccurrenceHandle) => await UsingSpaceEventOccurrenceAsync(spaceHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
         {

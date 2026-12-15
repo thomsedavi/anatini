@@ -119,6 +119,11 @@ namespace Anatini.Server.Events
                 return Problem();
             }
 
+            if (updateEvent.Title != null)
+            {
+                eventOccurrence.Title = @event.Title = updateEvent.Title;
+            }
+
             if (updateEvent.Body != null)
             {
                 var validationResult = HtmlContentService.ValidateAndNormalizeHtml(updateEvent.Body);
@@ -133,6 +138,16 @@ namespace Anatini.Server.Events
                 }
 
                 eventOccurrence.Body = @event.Body = validationResult.SanitizedHtml;
+            }
+
+            if (updateEvent.Visibility.HasValue)
+            {
+                eventOccurrence.Visibility = @event.Visibility = updateEvent.Visibility.Value;
+            }
+
+            if (updateEvent.Status.HasValue)
+            {
+                eventOccurrence.Status = @event.Status = updateEvent.Status.Value;
             }
 
             eventOccurrence.UpdatedAtUtc = @event.UpdatedAtUtc = DateTime.UtcNow;
