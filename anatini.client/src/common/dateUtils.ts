@@ -95,11 +95,11 @@ export function getDaysDifference(value1: string, value2: string): number {
   return Math.abs(time2 - time1) / oneDayInMs;
 }
 
-export function formatDateTimeNz(value: string, modifyFunction?: (date: Date) => void): string {
+export function formatDateTimeNz(value: string, transformFunction?: (date: Date) => void): string {
   const date = new Date(value);
 
-  if (modifyFunction !== undefined) {
-    modifyFunction(date);
+  if (transformFunction !== undefined) {
+    transformFunction(date);
   }
 
   const parts = new Intl.DateTimeFormat('en-CA', {
