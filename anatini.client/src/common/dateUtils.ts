@@ -41,6 +41,10 @@ const weekdayFormatter = new Intl.DateTimeFormat('en-NZ', {
   weekday: 'long'
 });
 
+export function isDate(value: string): boolean {
+  return value.slice(11, 16) === '00:00';
+}
+
 export function formatShortestDateTime(value: string): string {
   const date = new Date(value);
 
@@ -91,8 +95,12 @@ export function getDaysDifference(value1: string, value2: string): number {
   return Math.abs(time2 - time1) / oneDayInMs;
 }
 
-export function formatDateTimeNz(value: string): string {
+export function formatDateTimeNz(value: string, modifyFunction?: (date: Date) => void): string {
   const date = new Date(value);
+
+  if (modifyFunction !== undefined) {
+    modifyFunction(date);
+  }
 
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Pacific/Auckland',

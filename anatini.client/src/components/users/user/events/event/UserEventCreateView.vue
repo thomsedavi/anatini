@@ -225,7 +225,7 @@
         name="end-date"
         id="end-date"
         :required="true"
-        :input="onEventEndDateInput"
+        :input="() => onEventEndDateInput()"
         :error="getError('endDate')" />
 
       <InputText

@@ -2,6 +2,7 @@
   import { ref, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
+  import { formatDateTimeNz, isDate } from '@/common/dateUtils';
   import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
   import type { APIResponse, ContentStatus, Event, InputError, Status, StatusActions, Visibility } from '@/common/types';
   import { parseFromBodyString, parseParams, tidy, type Params } from '@/common/utils';
@@ -29,8 +30,13 @@
   const eventResponse = ref<APIResponse<Event>>({});
   const inputTitle = ref<string>('');
   const inputBody = ref<string>('');
+  const inputType = ref<'FixedTime' | 'AllDay'>('FixedTime');
   const inputVisibility = ref<Visibility>(props.dataUserVisibility);
   const inputStatus = ref<ContentStatus>('Published');
+  const inputStartDate = ref<string>('');
+  const inputStartTime = ref<string>('');
+  const inputEndDate = ref<string>('');
+  const inputEndTime = ref<string>('');
 
   watch([() => route.params.userId, () => route.params.eventId], (params: Params) => fetchEvent(parseParams(params)), { immediate: true });
 
@@ -46,6 +52,11 @@
             inputBody.value = parseFromBodyString(`<article>${value.body}</article>`);
             inputVisibility.value = value.visibility;
             inputStatus.value = value.status;
+            if (isDate(value.startsAtNz) && isDate(value.endsAtNz)) {
+              inputType.value = 'AllDay';
+              inputStartDate.value = value.startsAtNz.slice(0, 10);
+              inputEndDate.value = formatDateTimeNz(value.endsAtNz, date => date.setDate(date.getDate() - 1)).slice(0, 10);
+            }
           })
           .catch(() => {
             eventResponse.value = { error: { status: 'unknown', heading: 'Unknown Error', body: 'There was a problem fetching this event' }};
@@ -186,6 +197,55 @@
 
         <StatusSelect v-model="inputStatus" />
 
+        <input type="radio" id="fixed-time" value="FixedTime" v-model="inputType" />
+        <label for="fixed-time">Fixed From/To Time</label>
+
+        <input type="radio" id="all-day" value="AllDay" v-model="inputType" />
+        <label for="all-day">All Day</label>
+
+        <InputText
+          v-model="inputStartDate"
+          type="date"
+          label="Start Date"
+          name="start-date"
+          id="start-date"
+          helpclass="visually-hidden"
+          help="Selecting a date will update the recurring rule options."
+          controls="input-monthly"
+          :required="true"
+          :error="getError('startDate')" />
+
+        <InputText
+          v-model="inputStartTime"
+          type="time"
+          label="Start Time"
+          name="start-time"
+          id="start-time"
+          :required="inputType !== 'AllDay'"
+          :disabled="inputType === 'AllDay'"
+          :hidden="inputType === 'AllDay'"
+          :error="getError('startTime')" />
+
+        <InputText
+          v-model="inputEndDate"
+          type="date"
+          label="End Date"
+          name="end-date"
+          id="end-date"
+          :required="true"
+          :error="getError('endDate')" />
+
+        <InputText
+          v-model="inputEndTime"
+          type="time"
+          label="End Time"
+          name="end-time"
+          id="end-time"
+          :required="inputType === 'FixedTime'"
+          :disabled="inputType !== 'FixedTime'"
+          :hidden="inputType !== 'FixedTime'"
+          :error="getError('endTime')" />
+        
         <SubmitButton
           :busy="dataStatus === 'pending'"
           text="Update"
