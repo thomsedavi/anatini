@@ -17,6 +17,7 @@
 
   const props = defineProps<{
     dataSpaceHandle: string,
+    dataSpaceName: string,
     dataStatus: Status,
     dataInputErrors: InputError[],
   }>();
@@ -137,6 +138,14 @@
 
 <template>
   <section id="panel-notes" role="tabpanel" aria-labelledby="tab-notes">
+    <nav aria-label="Breadcrumb">
+      <ol role="list">
+        <li>
+          <RouterLink :to="{ name: 'SpaceNotes', params: { spaceId: dataSpaceHandle } }"><span aria-hidden="true">&larr;</span> Back to all notes by {{ dataSpaceName }}</RouterLink>
+        </li>
+      </ol>
+    </nav>
+
     <header>
       <h2>Edit Note</h2>
     </header>

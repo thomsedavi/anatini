@@ -17,6 +17,7 @@
 
   const props = defineProps<{
     dataUserHandle: string,
+    dataUserName: string,
     dataUserVisibility: Visibility,
     dataStatus: Status,
     dataInputErrors: InputError[],
@@ -168,6 +169,14 @@
 
 <template>
   <section id="panel-events" role="tabpanel" aria-labelledby="tab-events">
+    <nav aria-label="Breadcrumb">
+      <ol role="list">
+        <li>
+          <RouterLink :to="{ name: 'UserEvents', params: { userId: dataUserHandle } }"><span aria-hidden="true">&larr;</span> Back to all events by {{ dataUserName }}</RouterLink>
+        </li>
+      </ol>
+    </nav>
+
     <header>
       <h2>Edit Event</h2>
     </header>

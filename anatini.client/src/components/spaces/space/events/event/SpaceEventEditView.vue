@@ -17,6 +17,7 @@
 
   const props = defineProps<{
     dataSpaceHandle: string,
+    dataSpaceName: string,
     dataSpaceVisibility: Visibility,
     dataStatus: Status,
     dataInputErrors: InputError[],
@@ -168,6 +169,14 @@
 
 <template>
   <section id="panel-events" role="tabpanel" aria-labelledby="tab-events">
+    <nav aria-label="Breadcrumb">
+      <ol role="list">
+        <li>
+          <RouterLink :to="{ name: 'SpaceEvents', params: { spaceId: dataSpaceHandle } }"><span aria-hidden="true">&larr;</span> Back to all events by {{ dataSpaceName }}</RouterLink>
+        </li>
+      </ol>
+    </nav>
+
     <header>
       <h2>Edit Event</h2>
     </header>

@@ -16,6 +16,7 @@
   const props = defineProps<{
     dataSpaceId: string,
     dataSpaceHandle: string,
+    dataSpaceName: string,
     dataStatus: Status,
     dataInputErrors: InputError[],
   }>();
@@ -96,6 +97,14 @@
 
 <template>
   <section id="panel-works" role="tabpanel" aria-labelledby="tab-works">
+    <nav aria-label="Breadcrumb">
+      <ol role="list">
+        <li>
+          <RouterLink :to="{ name: 'SpaceWorks', params: { spaceId: dataSpaceHandle } }"><span aria-hidden="true">&larr;</span> Back to all works by {{ dataSpaceName }}</RouterLink>
+        </li>
+      </ol>
+    </nav>
+
     <header>
       <h2>Create Work</h2>
     </header>

@@ -16,6 +16,7 @@
   const props = defineProps<{
     dataUserId: string,
     dataUserHandle: string,
+    dataUserName: string,
     dataUserVisibility: Visibility,
     dataStatus: Status,
     dataInputErrors: InputError[],
@@ -96,6 +97,14 @@
 
 <template>
   <section id="panel-works" role="tabpanel" aria-labelledby="tab-works">
+    <nav aria-label="Breadcrumb">
+      <ol role="list">
+        <li>
+          <RouterLink :to="{ name: 'UserWorks', params: { userId: dataUserHandle } }"><span aria-hidden="true">&larr;</span> Back to all works by {{ dataUserName }}</RouterLink>
+        </li>
+      </ol>
+    </nav>
+    
     <header>
       <h2>Create Work</h2>
     </header>
