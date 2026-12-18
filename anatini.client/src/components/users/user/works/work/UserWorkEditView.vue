@@ -3,10 +3,13 @@
   import { useRoute, useRouter } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
   import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
-  import type { APIResponse, InputError, Status, StatusActions, Work } from '@/common/types';
+  import type { APIResponse, ContentStatus, InputError, Status, StatusActions, Visibility, Work } from '@/common/types';
   import { parseFromBodyString, parseParams, tidy, type Params } from '@/common/utils';
+  import InputText from '@/components/ui/InputText.vue';
   import InputTextArea from '@/components/ui/InputTextArea.vue';
+  import StatusSelect from '@/components/ui/StatusSelect.vue';
   import SubmitButton from '@/components/ui/SubmitButton.vue';
+  import VisibilitySelect from '@/components/ui/VisibilitySelect.vue';
 
   const route = useRoute();
   const router = useRouter();
@@ -14,6 +17,7 @@
   const props = defineProps<{
     dataUserHandle: string,
     dataUserName: string,
+    dataUserVisibility: Visibility,
     dataStatus: Status,
     dataInputErrors: InputError[],
   }>();
@@ -24,7 +28,10 @@
   }>();
 
   const workResponse = ref<APIResponse<Work>>({});
+  const inputTitle = ref<string>('');
   const inputBody = ref<string>('');
+  const inputVisibility = ref<Visibility>(props.dataUserVisibility);
+  const inputStatus = ref<ContentStatus>('Published');
 
   watch([() => route.params.userId, () => route.params.workId], (params: Params) => fetchWork(parseParams(params)), { immediate: true });
 
@@ -36,7 +43,10 @@
         response?.json()
           .then((value: Work) => {
             workResponse.value = { data: value };
+            inputTitle.value = value.title;
             inputBody.value = parseFromBodyString(value.body);
+            inputVisibility.value = value.visibility;
+            inputStatus.value = value.status;
           });
       },
     }
@@ -47,7 +57,13 @@
   function noChange(): boolean {
     if (workResponse.value.data === undefined) {
       return true;
+    } else if (tidy(inputTitle.value) !== '' && tidy(inputTitle.value) !== workResponse.value.data.title) {
+      return false;
     } else if (tidy(inputBody.value) !== '' && markdownArticleToHtmlArticle(inputBody.value) !== workResponse.value.data.body) {
+      return false;
+    } else if (inputVisibility.value !== workResponse.value.data.visibility) {
+      return false;
+    } else if (inputStatus.value !== workResponse.value.data.status) {
       return false;
     }
 
@@ -64,6 +80,12 @@
     }
 
     emit('update-errors', []);
+
+    if (tidy(inputTitle.value) === '') {
+      emit('update-errors', [{ id: 'title', message: 'Title is required' }]);
+
+      return;
+    }
 
     if (noChange()) {
       emit('update-errors', [{ id: 'article', message: 'Work has not been modified' }]);
@@ -84,8 +106,20 @@
     
     const body = new FormData();
 
+    if (tidy(inputTitle.value) !== workResponse.value.data.title) {
+      body.append('title', tidy(inputTitle.value));
+    }
+
     if (markdownArticleToHtmlArticle(inputBody.value) !== workResponse.value.data.body) {
       body.append('body', markdownArticleToHtmlArticle(inputBody.value));
+    }
+
+    if (inputVisibility.value !== workResponse.value.data.visibility) {
+      body.append('visibility', inputVisibility.value);
+    }
+
+    if (inputStatus.value !== workResponse.value.data.status) {
+      body.append('status', inputStatus.value);
     }
 
     const init = { method: "PATCH", body: body };
@@ -122,6 +156,16 @@
 
     <template v-if="workResponse.data !== undefined">
       <form @submit.prevent="patchWork" :action="`/api/users/${route.params.userId}/works/${route.params.postId}`" method="POST" novalidate>
+        <InputText
+          v-model="inputTitle"
+          label="Title"
+          name="title"
+          id="title"
+          :maxlength="256"
+          :required="true"
+          help="The name of your work"
+          :error="getError('title')" />
+
         <InputTextArea
           v-model="inputBody"
           type="Work"
@@ -130,6 +174,10 @@
           id="body"
           :maxLength="512"
           :error="getError('body')" />
+
+        <VisibilitySelect v-model="inputVisibility" :public-disabled="dataUserVisibility !== 'Public'" />
+
+        <StatusSelect v-model="inputStatus" :archive-active="false" />
 
         <SubmitButton
           :busy="dataStatus === 'pending'"

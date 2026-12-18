@@ -47,9 +47,3 @@
 - Looks okay on mobile
 # Space Work Create
 # Space Work Edit
-
-https://localhost:58343/spaces/my-space/works/public-published
-https://localhost:58343/spaces/my-space/works/protected-published
-https://localhost:58343/spaces/my-space/works/public-draft
-https://localhost:58343/spaces/my-space/works/public-archived
-https://localhost:58343/spaces/my-space/works/public-scheduled

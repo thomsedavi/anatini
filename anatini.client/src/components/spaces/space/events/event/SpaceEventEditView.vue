@@ -49,7 +49,7 @@
         response?.json()
           .then((value: Event) => {
             eventResponse.value = { data: value };
-            inputTitle.value = value.title
+            inputTitle.value = value.title;
             inputBody.value = parseFromBodyString(`<article>${value.body}</article>`);
             inputVisibility.value = value.visibility;
             inputStatus.value = value.status;

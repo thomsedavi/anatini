@@ -49,7 +49,7 @@
         response?.json()
           .then((value: Event) => {
             eventResponse.value = { data: value };
-            inputTitle.value = value.title
+            inputTitle.value = value.title;
             inputBody.value = parseFromBodyString(`<article>${value.body}</article>`);
             inputVisibility.value = value.visibility;
             inputStatus.value = value.status;
@@ -143,14 +143,6 @@
 
     if (markdownArticleToHtmlArticle(inputBody.value) !== eventResponse.value.data.body) {
       body.append('body', markdownArticleToHtmlArticle(inputBody.value));
-    }
-
-    if (inputVisibility.value !== eventResponse.value.data.visibility) {
-      body.append('visibility', inputVisibility.value);
-    }
-
-    if (inputStatus.value !== eventResponse.value.data.status) {
-      body.append('status', inputStatus.value);
     }
 
     if (inputVisibility.value !== eventResponse.value.data.visibility) {

@@ -54,6 +54,11 @@ namespace Anatini.Server.Works
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> PatchWork(string userHandle, string workHandle, [FromForm] UpdateWork updateWork) => await UsingUserContentAsync<Work>(userHandle, workHandle, async (work, workUser) =>
         {
+            if (updateWork.Title != null)
+            {
+                work.Title = updateWork.Title;
+            }
+
             if (updateWork.Body != null)
             {
                 var validationResult = HtmlContentService.ValidateAndNormalizeHtml(updateWork.Body);
@@ -68,6 +73,16 @@ namespace Anatini.Server.Works
                 }
 
                 work.Body = validationResult.SanitizedHtml;
+            }
+
+            if (updateWork.Visibility.HasValue)
+            {
+                work.Visibility = updateWork.Visibility.Value;
+            }
+
+            if (updateWork.Status.HasValue)
+            {
+                work.Status = updateWork.Status.Value;
             }
 
             work.UpdatedAtUtc = DateTime.UtcNow;
