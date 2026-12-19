@@ -2,6 +2,7 @@
   import { ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
+  import { formatDateToDateTime } from '@/common/dateUtils';
   import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
   import type { ContentStatus, Event, InputError, Status, StatusActions, Visibility } from '@/common/types';
   import { tidy } from '@/common/utils';
@@ -116,14 +117,7 @@
     let endsAtNz = `${inputEndDate.value}T`;
 
     if (inputType.value === 'AllDay') {
-      const [y, m, d] = inputEndDate.value.split('-').map(Number);
-      const date = new Date(Date.UTC(y!, m! - 1, d));
-
-      date.setUTCDate(date.getUTCDate() + 1);
-
-      const result = date.toISOString().split('T')[0];
-
-      endsAtNz = `${result}T00:00:00`;
+      endsAtNz = formatDateToDateTime(inputEndDate.value, date => date.setDate(date.getDate() + 1));
     }
     else {
       endsAtNz = `${inputEndDate.value}T${inputEndTime.value}:00`;

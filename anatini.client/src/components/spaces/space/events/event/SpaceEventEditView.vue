@@ -2,7 +2,7 @@
   import { ref, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
-  import { formatDateTimeNz, isDate } from '@/common/dateUtils';
+  import { formatDateTimeNz, formatDateToDateTime, isDate } from '@/common/dateUtils';
   import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
   import type { APIResponse, ContentStatus, Event, InputError, Status, StatusActions, Visibility } from '@/common/types';
   import { parseFromBodyString, parseParams, tidy, type Params } from '@/common/utils';
@@ -93,12 +93,8 @@
       return false;
     } else if (inputStatus.value !== event.status) {
       return false;
-    } else if (inputType.value === 'AllDay') {
-      if (inputStartDate.value !== event.startsAtNz.slice(0, 10)) {
-        return false;
-      } else if (inputEndDate.value !== formatDateTimeNz(event.endsAtNz, date => date.setDate(date.getDate() - 1)).slice(0, 10)) {
-        return false;
-      }
+    } else if (inputType.value === 'AllDay' && (inputStartDate.value !== event.startsAtNz.slice(0, 10) || inputEndDate.value !== formatDateTimeNz(event.endsAtNz, date => date.setDate(date.getDate() - 1)).slice(0, 10))) {
+      return false;
     }
 
     return true;
@@ -109,7 +105,9 @@
   }
 
   async function patchEvent() {
-    if (eventResponse.value.data === undefined) {
+    const event = eventResponse.value.data;
+
+    if (event === undefined) {
       return;
     }
 
@@ -139,33 +137,35 @@
 
     const statusActions: StatusActions = {
       204: () => {
-        router.push({ name: 'SpaceEvent', params: { spaceId: props.dataSpaceHandle, eventId: eventResponse.value.data!.handle } });
+        router.push({ name: 'SpaceEvent', params: { spaceId: props.dataSpaceHandle, eventId: event.handle } });
       }
     }
 
     const body = new FormData();
 
-    if (tidy(inputTitle.value) !== eventResponse.value.data.title) {
+    if (tidy(inputTitle.value) !== event.title) {
       body.append('title', tidy(inputTitle.value));
     }
 
-    if (markdownArticleToHtmlArticle(inputBody.value) !== eventResponse.value.data.body) {
+    if (markdownArticleToHtmlArticle(inputBody.value) !== event.body) {
       body.append('body', markdownArticleToHtmlArticle(inputBody.value));
     }
 
-    if (inputVisibility.value !== eventResponse.value.data.visibility) {
+    if (inputType.value === 'AllDay') {
+      if (inputStartDate.value !== event.startsAtNz.slice(0, 10)) {
+        body.append('startsAtNz', `${inputStartDate.value}T00:00:00`);
+      }
+
+      if (inputEndDate.value !== formatDateTimeNz(event.endsAtNz, date => date.setDate(date.getDate() - 1)).slice(0, 10)) {
+        body.append('endsAtNz', formatDateToDateTime(inputEndDate.value, date => date.setDate(date.getDate() - 1)));
+      }
+    }
+
+    if (inputVisibility.value !== event.visibility) {
       body.append('visibility', inputVisibility.value);
     }
 
-    if (inputStatus.value !== eventResponse.value.data.status) {
-      body.append('status', inputStatus.value);
-    }
-
-    if (inputVisibility.value !== eventResponse.value.data.visibility) {
-      body.append('visibility', inputVisibility.value);
-    }
-
-    if (inputStatus.value !== eventResponse.value.data.status) {
+    if (inputStatus.value !== event.status) {
       body.append('status', inputStatus.value);
     }
 

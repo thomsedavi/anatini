@@ -113,16 +113,16 @@ namespace Anatini.Server.Events
                 return Problem();
             }
 
-            var eventOccurrence = @event.Children.FirstOrDefault();
+            var child = @event.Children.FirstOrDefault();
 
-            if (eventOccurrence == null)
+            if (child is not EventOccurrence eventOccurrence)
             {
                 return Problem();
             }
 
             if (updateEvent.Title != null)
             {
-                eventOccurrence.Title = @event.Title = updateEvent.Title;
+                @event.Title = eventOccurrence.Title = updateEvent.Title;
             }
 
             if (updateEvent.Body != null)
@@ -138,20 +138,30 @@ namespace Anatini.Server.Events
                     return BadRequest(new { error = "Unknown error" });
                 }
 
-                eventOccurrence.Body = @event.Body = validationResult.SanitizedHtml;
+                @event.Body = eventOccurrence.Body = validationResult.SanitizedHtml;
+            }
+
+            if (updateEvent.StartsAtNz.HasValue)
+            {
+                @event.StartsAtUtc = eventOccurrence.StartsAtUtc = updateEvent.StartsAtNz.Value.ConvertNzToUtc();
+            }
+
+            if (updateEvent.EndsAtNz.HasValue)
+            {
+                @event.EndsAtUtc = eventOccurrence.EndsAtUtc = updateEvent.EndsAtNz.Value.ConvertNzToUtc();
             }
 
             if (updateEvent.Visibility.HasValue)
             {
-                eventOccurrence.Visibility = @event.Visibility = updateEvent.Visibility.Value;
+                @event.Visibility = eventOccurrence.Visibility = updateEvent.Visibility.Value;
             }
 
             if (updateEvent.Status.HasValue)
             {
-                eventOccurrence.Status = @event.Status = updateEvent.Status.Value;
+                @event.Status = eventOccurrence.Status = updateEvent.Status.Value;
             }
 
-            eventOccurrence.UpdatedAtUtc = @event.UpdatedAtUtc = DateTime.UtcNow;
+            @event.UpdatedAtUtc = eventOccurrence.UpdatedAtUtc = DateTime.UtcNow;
 
             await Context.SaveChangesAsync();
 

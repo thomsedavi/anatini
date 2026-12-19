@@ -42,6 +42,12 @@ namespace Anatini.Server.Events
 
         public string? Body { get; set; }
 
+        [Display(Name = "Starts At (NZ)")]
+        public DateTime? StartsAtNz { get; set; }
+
+        [Display(Name = "Ends At (NZ)")]
+        public DateTime? EndsAtNz { get; set; }
+
         [EnumDataType(typeof(Visibility))]
         public Visibility? Visibility { get; set; }
 

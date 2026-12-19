@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { apiFetchAuthenticated } from "@/common/apiFetch";
-  import { formatDate, formatDateTime, formatShortestDateTime, formatTime, getDaysDifference } from "@/common/dateUtils";
+  import { formatDate, formatDateTime, formatDateTimeNz, formatShortestDateTime, formatTime, getDaysDifference } from "@/common/dateUtils";
   import { store } from "@/common/store";
   import type { Content, ContentType, StatusActions } from '@/common/types';
   import { ContentBody, getContentAddress, getContentStatus, getWorkDateTime, isEventOccurrence, isNote, isWork, pascalToCamel, pascalToKebab } from '@/common/utils';
@@ -125,10 +125,10 @@
           <time :datetime="content.startsAtNz">{{ startsAtNzTime }}</time> - <time :datetime="content.endsAtNz">{{ endsAtNzTime }}</time>
         </template>
         <template v-else-if="daysDifference === 1">
-          <time :dateTime="content.startsAtNz.slice(0, 10)">All Day</time>
+          <time :dateTime="content.startsAtNz.slice(0, 10)">{{ isMain === true ? formatDate(content.startsAtNz) : 'All Day' }}</time>
         </template>
         <template v-else>
-          <time :datetime="content.startsAtNz.slice(0, 10)">{{ formatDate(content.startsAtNz) }}</time> - <time :datetime="content.endsAtNz.slice(0, 10)">{{ formatDate(content.endsAtNz) }}</time>
+          <time :datetime="content.startsAtNz.slice(0, 10)">{{ formatDate(content.startsAtNz) }}</time> - <time :datetime="formatDateTimeNz(content.endsAtNz, date => date.setDate(date.getDate() - 1)).slice(0, 10)">{{ formatDate(content.endsAtNz, date => date.setDate(date.getDate() - 1)) }}</time>
         </template>
       </p>
       <p v-if="content.status === 'Draft'">Draft</p>
