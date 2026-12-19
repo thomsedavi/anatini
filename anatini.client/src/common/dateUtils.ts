@@ -67,8 +67,25 @@ export function formatShortestDateTime(value: string): string {
   return dateTimeFormatter.format(date);
 }
 
-export function formatDate(value: string): string {
-  return dateformatter.format(new Date(value));
+export function formatDate(value: string, transformFunction?: (date: Date) => void): string {
+  const date = new Date(value);
+
+  if (transformFunction !== undefined) {
+    transformFunction(date);
+  }
+
+  return dateformatter.format(date);
+}
+
+export function formatDateToDateTime(value: string, transformFunction?: (date: Date) => void): string {
+  const [y, m, d] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(y!, m! - 1, d));
+
+  if (transformFunction !== undefined) {
+    transformFunction(date);
+  }
+
+  return `${date.toISOString().split('T')[0]}T00:00:00`;
 }
 
 export function formatDateTime(value: string): string {

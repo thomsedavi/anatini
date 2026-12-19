@@ -108,7 +108,7 @@
 
     if (inputType.value === 'AllDay') {
       body.append('startsAtNz', `${inputStartDate.value}T00:00:00`);
-      body.append('endsAtNz', formatDateToDateTime(inputEndDate.value, date => date.setDate(date.getDate() + 1)));
+      body.append('endsAtNz', formatDateToDateTime(inputEndDate.value, date => date.setDate(date.getDate() - 1)));
     } else {
       body.append('startsAtNz', `${inputStartDate.value}T${inputStartTime.value}:00`);
       body.append('endsAtNz', `${inputEndDate.value}T${inputEndTime.value}:00`);

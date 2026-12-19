@@ -57,6 +57,12 @@
               inputType.value = 'AllDay';
               inputStartDate.value = value.startsAtNz.slice(0, 10);
               inputEndDate.value = formatDateTimeNz(value.endsAtNz, date => date.setDate(date.getDate() - 1)).slice(0, 10);
+            } else {
+              inputType.value = 'FixedTime';
+              inputStartDate.value = value.startsAtNz.slice(0, 10);
+              inputStartTime.value = value.startsAtNz.slice(11, 16);
+              inputEndDate.value = value.endsAtNz.slice(0, 10);
+              inputEndTime.value = value.endsAtNz.slice(11, 16);
             }
           })
           .catch(() => {
@@ -94,6 +100,8 @@
     } else if (inputStatus.value !== event.status) {
       return false;
     } else if (inputType.value === 'AllDay' && (inputStartDate.value !== event.startsAtNz.slice(0, 10) || inputEndDate.value !== formatDateTimeNz(event.endsAtNz, date => date.setDate(date.getDate() - 1)).slice(0, 10))) {
+      return false;
+    } else if (inputType.value === 'FixedTime' && (`${inputStartDate.value}T${inputStartTime.value}` !== event.startsAtNz || `${inputEndDate.value}T${inputEndTime.value}` !== event.endsAtNz)) {
       return false;
     }
 
@@ -158,6 +166,14 @@
 
       if (inputEndDate.value !== formatDateTimeNz(event.endsAtNz, date => date.setDate(date.getDate() - 1)).slice(0, 10)) {
         body.append('endsAtNz', formatDateToDateTime(inputEndDate.value, date => date.setDate(date.getDate() - 1)));
+      }
+    } else {
+      if (`${inputStartDate.value}T${inputStartTime.value}` !== event.startsAtNz) {
+        body.append('startsAtNz', `${inputStartDate.value}T${inputStartTime.value}:00`);
+      }
+
+      if (`${inputEndDate.value}T${inputEndTime.value}` !== event.endsAtNz) {
+        body.append('endsAtNz', `${inputEndDate.value}T${inputEndTime.value}:00`);
       }
     }
 

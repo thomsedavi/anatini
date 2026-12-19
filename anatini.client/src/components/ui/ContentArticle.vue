@@ -122,7 +122,7 @@
       </p>
       <p v-if="isEventOccurrence(content, contentType)">
         <template v-if="startsAtNzTime !== '12:00 am' || endsAtNzTime !== '12:00 am'">
-          <time :datetime="content.startsAtNz">{{ startsAtNzTime }}</time> - <time :datetime="content.endsAtNz">{{ endsAtNzTime }}</time>
+          <time :datetime="content.startsAtNz">{{ isMain === true ? formatDateTime(content.startsAtNz) : startsAtNzTime }}</time> - <time :datetime="content.endsAtNz">{{ isMain === true ? formatDateTime(content.endsAtNz) : endsAtNzTime }}</time>
         </template>
         <template v-else-if="daysDifference === 1">
           <time :dateTime="content.startsAtNz.slice(0, 10)">{{ isMain === true ? formatDate(content.startsAtNz) : 'All Day' }}</time>
