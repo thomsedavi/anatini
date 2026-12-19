@@ -103,27 +103,13 @@
     body.append('title', tidiedTitle);
     body.append('body', markdownArticleToHtmlArticle(inputBody.value));
 
-    let startsAtNz = `${inputStartDate.value}T`;
-
     if (inputType.value === 'AllDay') {
-      startsAtNz += '00:00:00';
+      body.append('startsAtNz', `${inputStartDate.value}T00:00:00`);
+      body.append('endsAtNz', formatDateToDateTime(inputEndDate.value, date => date.setDate(date.getDate() + 1)));
+    } else {
+      body.append('startsAtNz', `${inputStartDate.value}T${inputStartTime.value}:00`);
+      body.append('endsAtNz', `${inputEndDate.value}T${inputEndTime.value}:00`);
     }
-    else {
-      startsAtNz += `${inputStartTime.value}:00`;
-    }
-
-    body.append('startsAtNz', startsAtNz);
-
-    let endsAtNz = `${inputEndDate.value}T`;
-
-    if (inputType.value === 'AllDay') {
-      endsAtNz = formatDateToDateTime(inputEndDate.value, date => date.setDate(date.getDate() + 1));
-    }
-    else {
-      endsAtNz = `${inputEndDate.value}T${inputEndTime.value}:00`;
-    }
-
-    body.append('endsAtNz', endsAtNz);
 
     body.append('visibility', inputVisibility.value);
     body.append('status', inputStatus.value);
