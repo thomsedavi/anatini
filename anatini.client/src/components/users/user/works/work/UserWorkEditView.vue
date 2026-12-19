@@ -45,7 +45,7 @@
           .then((value: Work) => {
             workResponse.value = { data: value };
             inputTitle.value = value.title;
-            inputBody.value = parseFromBodyString(value.body);
+            inputBody.value = parseFromBodyString(`<article>${value.body}</article>`);
             inputVisibility.value = value.visibility;
             inputStatus.value = value.status;
             inputPublishedAtNz.value = value.publishedAtNz ?? '';
