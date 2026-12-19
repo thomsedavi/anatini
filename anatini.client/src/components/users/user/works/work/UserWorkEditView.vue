@@ -57,17 +57,19 @@
   }
 
   function noChange(): boolean {
-    if (workResponse.value.data === undefined) {
+    const work = workResponse.value.data;
+
+    if (work === undefined) {
       return true;
-    } else if (tidy(inputTitle.value) !== '' && tidy(inputTitle.value) !== workResponse.value.data.title) {
+    } else if (tidy(inputTitle.value) !== '' && tidy(inputTitle.value) !== work.title) {
       return false;
-    } else if (tidy(inputBody.value) !== '' && markdownArticleToHtmlArticle(inputBody.value) !== workResponse.value.data.body) {
+    } else if (tidy(inputBody.value) !== '' && markdownArticleToHtmlArticle(inputBody.value) !== work.body) {
       return false;
-    } else if (inputVisibility.value !== workResponse.value.data.visibility) {
+    } else if (inputVisibility.value !== work.visibility) {
       return false;
-    } else if (inputStatus.value !== workResponse.value.data.status) {
+    } else if (inputStatus.value !== work.status) {
       return false;
-    } else if (inputPublishedAtNz.value !== (workResponse.value.data.publishedAtNz ?? '')) {
+    } else if (inputPublishedAtNz.value !== (work.publishedAtNz ?? '')) {
       return false;
     }
 

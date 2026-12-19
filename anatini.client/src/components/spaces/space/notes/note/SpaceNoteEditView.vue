@@ -63,15 +63,17 @@
   };
 
   function noChange(): boolean {
-    if (noteResponse.value.data === undefined) {
+    const note = noteResponse.value.data;
+
+    if (note === undefined) {
       return true;
-    } else if (tidy(inputBody.value) !== '' && markdownArticleToHtmlArticle(inputBody.value) !== noteResponse.value.data.body) {
+    } else if (tidy(inputBody.value) !== '' && markdownArticleToHtmlArticle(inputBody.value) !== note.body) {
       return false;
-    } else if (inputVisibility.value !== noteResponse.value.data.visibility) {
+    } else if (inputVisibility.value !== note.visibility) {
       return false;
-    } else if (inputStatus.value !== noteResponse.value.data.status) {
+    } else if (inputStatus.value !== note.status) {
       return false;
-    } else if (inputPublishedAtNz.value !== '' && inputPublishedAtNz.value !== noteResponse.value.data.publishedAtNz) {
+    } else if (inputPublishedAtNz.value !== '' && inputPublishedAtNz.value !== note.publishedAtNz) {
       return false;
     }
 

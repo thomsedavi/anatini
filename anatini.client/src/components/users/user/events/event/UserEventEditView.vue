@@ -81,16 +81,24 @@
   }
 
   function noChange(): boolean {
-    if (eventResponse.value.data === undefined) {
+    const event = eventResponse.value.data;
+
+    if (event === undefined) {
       return true;
-    } else if (tidy(inputTitle.value) !== '' && tidy(inputTitle.value) !== eventResponse.value.data.title) {
+    } else if (tidy(inputTitle.value) !== '' && tidy(inputTitle.value) !== event.title) {
       return false;
-    } else if (tidy(inputBody.value) !== '' && markdownArticleToHtmlArticle(inputBody.value) !== eventResponse.value.data.body) {
+    } else if (tidy(inputBody.value) !== '' && markdownArticleToHtmlArticle(inputBody.value) !== event.body) {
       return false;
-    } else if (inputVisibility.value !== eventResponse.value.data.visibility) {
+    } else if (inputVisibility.value !== event.visibility) {
       return false;
-    } else if (inputStatus.value !== eventResponse.value.data.status) {
+    } else if (inputStatus.value !== event.status) {
       return false;
+    } else if (inputType.value === 'AllDay') {
+      if (inputStartDate.value !== event.startsAtNz.slice(0, 10)) {
+        return false;
+      } else if (inputEndDate.value !== formatDateTimeNz(event.endsAtNz, date => date.setDate(date.getDate() - 1)).slice(0, 10)) {
+        return false;
+      }
     }
 
     return true;
