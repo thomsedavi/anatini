@@ -40,11 +40,15 @@ namespace Anatini.Server.Account
                 user.Name = updateUser.Name;
             }
 
-            if (Request.Form.Keys.Contains("about"))
+            if (Request.TryGetFormValue(nameof(UpdateUser.About), out string value))
             {
-                if (updateUser.About != null)
+                if (value == "")
                 {
-                    var validationResult = HtmlContentService.ValidateAndNormalizeHtml(updateUser.About);
+                    user.About = null;
+                }
+                else
+                {
+                    var validationResult = HtmlContentService.ValidateAndNormalizeHtml(value);
 
                     if (validationResult.ErrorMessage != null)
                     {
@@ -56,10 +60,6 @@ namespace Anatini.Server.Account
                     }
 
                     user.About = validationResult.SanitizedHtml;
-                }
-                else
-                {
-                    user.About = null;
                 }
             }
 
