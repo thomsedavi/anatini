@@ -22,7 +22,7 @@
 
   const inputArticle = ref<string>('');
   const inputVisibility = ref<Visibility>('Public');
-  const inputNoteHandle = ref<string>('');
+  const inputHandle = ref<string>('');
 
   function getError(id: string): string | undefined {
     return props.dataInputErrors.find(inputError => inputError.id === id)?.message;
@@ -57,8 +57,8 @@
     body.append('article', markdownArticleToHtmlArticle(inputArticle.value));
     body.append('visibility', inputVisibility.value);
 
-    if (tidy(inputNoteHandle.value) !== '') {
-      body.append('handle', tidy(inputNoteHandle.value));
+    if (tidy(inputHandle.value) !== '') {
+      body.append('handle', tidy(inputHandle.value));
     }
 
     const init = { method: "POST", body: body };
@@ -86,7 +86,7 @@
       <VisibilitySelect v-model="inputVisibility" />
 
       <InputText
-        v-model="inputNoteHandle"
+        v-model="inputHandle"
         label="Handle"
         name="handle"
         id="handle"

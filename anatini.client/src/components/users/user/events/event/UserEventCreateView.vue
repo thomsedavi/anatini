@@ -198,10 +198,10 @@
         help="lower case with hyphens (e.g. 'my-anatini-event'), optional custom web address"
         :error="getError('handle')" />
 
-      <input type="radio" id="fixed-time" value="FixedTime" v-model="inputType" />
+      <input v-model="inputType" type="radio" id="fixed-time" value="FixedTime" />
       <label for="fixed-time">Fixed From/To Time</label>
 
-      <input type="radio" id="all-day" value="AllDay" v-model="inputType" />
+      <input v-model="inputType" type="radio" id="all-day" value="AllDay" />
       <label for="all-day">All Day</label>
 
       <InputText

@@ -178,10 +178,10 @@
 
       <StatusSelect v-model="inputStatus" :archive-active="false" />
 
-      <input type="radio" id="fixed-time" value="FixedTime" v-model="inputType" />
+      <input v-model="inputType" type="radio" id="fixed-time" value="FixedTime" />
       <label for="fixed-time">Fixed From/To Time</label>
 
-      <input type="radio" id="all-day" value="AllDay" v-model="inputType" />
+      <input v-model="inputType" type="radio" id="all-day" value="AllDay" />
       <label for="all-day">All Day</label>
 
       <InputText

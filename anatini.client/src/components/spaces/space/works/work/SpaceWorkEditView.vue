@@ -32,6 +32,7 @@
   const inputBody = ref<string>('');
   const inputVisibility = ref<Visibility>(props.dataSpaceVisibility);
   const inputStatus = ref<ContentStatus>('Published');
+  const inputPublishedAtNz = ref<string>('');
 
   watch([() => route.params.spaceId, () => route.params.workId], (params: Params) => fetchWork(parseParams(params)), { immediate: true });
 
@@ -47,6 +48,7 @@
             inputBody.value = parseFromBodyString(value.body);
             inputVisibility.value = value.visibility;
             inputStatus.value = value.status;
+            inputPublishedAtNz.value = value.publishedAtNz ?? '';
           });
       },
     }
@@ -64,6 +66,8 @@
     } else if (inputVisibility.value !== workResponse.value.data.visibility) {
       return false;
     } else if (inputStatus.value !== workResponse.value.data.status) {
+      return false;
+    } else if (inputPublishedAtNz.value !== (workResponse.value.data.publishedAtNz ?? '')) {
       return false;
     }
 
@@ -122,6 +126,10 @@
       body.append('status', inputStatus.value);
     }
 
+    if (inputPublishedAtNz.value !== (workResponse.value.data.publishedAtNz ?? '')) {
+      body.append('publishedAtNz', inputPublishedAtNz.value);
+    }
+
     const init = { method: "PATCH", body: body };
 
     apiFetchAuthenticated({ input, statusActions, init });
@@ -178,6 +186,15 @@
         <VisibilitySelect v-model="inputVisibility" :public-disabled="dataSpaceVisibility !== 'Public'" />
 
         <StatusSelect v-model="inputStatus" :archive-active="false" />
+
+        <InputText
+          v-model="inputPublishedAtNz"
+          type="datetime-local"
+          label="Date & Time (NZ)"
+          name="publishedAtNz"
+          id="publishedAtNz"
+          help="Work publication date, if any. Works published in the future will not be visible until the scheduled time."
+          :error="getError('publishedAtNz')" />
 
         <SubmitButton
           :busy="dataStatus === 'pending'"

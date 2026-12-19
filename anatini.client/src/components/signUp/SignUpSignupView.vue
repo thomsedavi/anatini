@@ -156,8 +156,8 @@
     <section>
       <form @submit.prevent="signup" action="/api/authentication/signup" method="POST">
         <InputText
-          type="email"
           v-model="inputEmail"
+          type="email"
           label="Email"
           name="email"
           id="email"

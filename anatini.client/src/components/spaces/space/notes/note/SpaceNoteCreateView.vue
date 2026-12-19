@@ -29,8 +29,8 @@
   const inputBody = ref<string>('');
   const inputVisibility = ref<Visibility>('Public');
   const inputStatus = ref<ContentStatus>('Published');
-  const inputNoteHandle = ref<string>('');
-  const inputNotePublishedAtNz = ref<string>('');
+  const inputHandle = ref<string>('');
+  const inputPublishedAtNz = ref<string>('');
 
   function getError(id: string): string | undefined {
     return props.dataInputErrors.find(inputError => inputError.id === id)?.message;
@@ -67,12 +67,12 @@
     body.append('visibility', inputVisibility.value);
     body.append('status', inputStatus.value);
 
-    if (tidy(inputNoteHandle.value) !== '') {
-      body.append('handle', tidy(inputNoteHandle.value));
+    if (tidy(inputHandle.value) !== '') {
+      body.append('handle', tidy(inputHandle.value));
     }
 
-    if (inputNotePublishedAtNz.value !== '') {
-      body.append('publishedAtNz', inputNotePublishedAtNz.value);
+    if (inputPublishedAtNz.value !== '') {
+      body.append('publishedAtNz', inputPublishedAtNz.value);
     }
 
     const init = { method: "POST", body: body };
@@ -110,7 +110,7 @@
       <StatusSelect v-model="inputStatus" :archive-active="false" />
 
       <InputText
-        v-model="inputNoteHandle"
+        v-model="inputHandle"
         label="Handle"
         name="handle"
         id="handle"
@@ -119,7 +119,7 @@
         :error="getError('handle')" />
 
       <InputText
-        v-model="inputNotePublishedAtNz"
+        v-model="inputPublishedAtNz"
         type="datetime-local"
         label="Date & Time (NZ)"
         name="publishedAtNz"

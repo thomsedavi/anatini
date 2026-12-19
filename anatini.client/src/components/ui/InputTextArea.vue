@@ -87,8 +87,8 @@
       :hidden="tabIndex !== 0">
       <label :for="`input-${id}`" class="visually-hidden">{{ label }} Input</label>
       <textarea
-        :id="`input-${id}`"
         v-model="model"
+        :id="`input-${id}`"
         :name="name"
         :maxlength="maxLength ?? undefined"
         :aria-describedby="help ? `help-${id}` : undefined"

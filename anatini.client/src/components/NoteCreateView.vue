@@ -12,8 +12,8 @@
 
   const spaceResponse = ref<APIResponse<Space>>({});
   const inputErrors = ref<InputError[]>([]);
-  const inputNoteName = ref<string>('');
-  const inputNoteHandle = ref<string>('');
+  const inputName = ref<string>('');
+  const inputHandle = ref<string>('');
   const status = ref<Status>('idle');
   const errorSectionRef = ref<HTMLElement | null>(null);
 
@@ -60,8 +60,8 @@
 
     inputErrors.value = [];
 
-    const tidiedName = tidy(inputNoteName.value);
-    const tidiedHandle = tidy(inputNoteHandle.value);
+    const tidiedName = tidy(inputName.value);
+    const tidiedHandle = tidy(inputHandle.value);
 
     if (tidiedName === '') {
       inputErrors.value.push({id: 'name', message: 'Note name is required'});
@@ -163,7 +163,7 @@
       <section>
         <form @submit.prevent="postNote" :action="`/api/spaces/${spaceResponse.data.id}/notes`" method="POST" novalidate>
           <InputText
-            v-model="inputNoteName"
+            v-model="inputName"
             label="Name"
             name="name"
             id="name"
@@ -172,7 +172,7 @@
             :error="getError('name')" />
 
           <InputText
-            v-model="inputNoteHandle"
+            v-model="inputHandle"
             label="Handle"
             name="handle"
             id="handle"

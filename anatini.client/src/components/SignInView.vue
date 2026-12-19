@@ -126,8 +126,8 @@
     <section>
       <form @submit.prevent="signIn" action="/api/authentication/sign-in" method="POST" novalidate :aria-busy="status === 'pending' ? true : undefined">
         <InputText
-          type="email"
           v-model="inputEmail"
+          type="email"
           label="Email"
           name="email"
           id="email"
@@ -135,8 +135,8 @@
           autocomplete="email" />
 
         <InputText
-          type="password"
           v-model="inputPassword"
+          type="password"
           label="Password"
           name="password"
           id="password"

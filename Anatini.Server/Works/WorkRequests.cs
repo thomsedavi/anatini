@@ -36,6 +36,9 @@ namespace Anatini.Server.Works
 
         [EnumDataType(typeof(Status))]
         public Status? Status { get; set; }
+
+        [Display(Name = "Published At (NZ)")]
+        public DateTime? PublishedAtNz { get; set; }
     }
 
     public class WorksQuery : ContentsQuery

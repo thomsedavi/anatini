@@ -15,10 +15,10 @@
 
 <template>
   <input
+    v-model="model"
     type="checkbox"
     :id="`input-${id}`"
     :name="name ?? undefined"
-    v-model="model"
     :disabled="disabled ?? undefined"
     :hidden="hidden ?? undefined"
     :aria-controls="controls ?? undefined"

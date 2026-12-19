@@ -31,9 +31,9 @@
 <template>
   <label v-if="label" :for="`input-${id}`" :hidden="hidden ?? undefined">{{ label }}</label>
   <input
+    v-model="model"
     :type="type ?? 'text'"
     :id="`input-${id}`"
-    v-model="model"
     :name="name"
     :maxlength="maxlength ?? undefined"
     :aria-describedby="help ? `help-${id}` : undefined"

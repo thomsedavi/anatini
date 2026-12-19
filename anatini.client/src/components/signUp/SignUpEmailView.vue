@@ -88,8 +88,8 @@
     <section>
       <form @submit.prevent="email" action="/api/authentication/email" method="POST">
         <InputText
-          type="email"
           v-model="inputEmail"
+          type="email"
           label="Email"
           name="email"
           id="email"

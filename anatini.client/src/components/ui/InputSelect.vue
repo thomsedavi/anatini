@@ -18,9 +18,9 @@
 <template>
   <label :for="`input-${id}`" :hidden="hidden ?? undefined">{{ label }}</label>
   <select
+    v-model="model"
     :name="name"
     :id="`input-${id}`"
-    v-model="model"
     :disabled="disabled ?? undefined"
     :aria-invalid="error ? true : undefined"
     :aria-errormessage="error ? `error-${id}` : undefined"

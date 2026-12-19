@@ -2,7 +2,6 @@
   import { ref, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
-  import { formatDateTimeNz } from '@/common/dateUtils';
   import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
   import type { APIResponse, ContentStatus, InputError, Note, Status, StatusActions, Visibility } from '@/common/types';
   import { parseFromBodyString, parseParams, tidy, type Params } from '@/common/utils';
@@ -32,7 +31,7 @@
   const inputBody = ref<string>('');
   const inputVisibility = ref<Visibility>(props.dataUserVisibility);
   const inputStatus = ref<ContentStatus>('Published');
-  const inputNotePublishedAtNz = ref<string>('');
+  const inputPublishedAtNz = ref<string>('');
 
   watch([() => route.params.userId, () => route.params.noteId], (params: Params) => fetchNote(parseParams(params)), { immediate: true });
 
@@ -47,7 +46,7 @@
             inputBody.value = parseFromBodyString(`<article>${value.body}</article>`);
             inputVisibility.value = value.visibility;
             inputStatus.value = value.status;
-            inputNotePublishedAtNz.value = formatDateTimeNz(value.publishedAtNz);
+            inputPublishedAtNz.value = value.publishedAtNz;
           })
           .catch(() => {
             noteResponse.value = { error: { status: 'unknown', heading: 'Unknown Error', body: 'There was a problem fetching your note, please reload the page' }};
@@ -73,7 +72,7 @@
       return false;
     } else if (inputStatus.value !== noteResponse.value.data.status) {
       return false;
-    } else if (inputNotePublishedAtNz.value !== '' && inputNotePublishedAtNz.value !== formatDateTimeNz(noteResponse.value.data.publishedAtNz)) {
+    } else if (inputPublishedAtNz.value !== '' && inputPublishedAtNz.value !== noteResponse.value.data.publishedAtNz) {
       return false;
     }
 
@@ -127,8 +126,8 @@
       body.append('status', inputStatus.value);
     }
 
-    if (inputNotePublishedAtNz.value !== '' && inputNotePublishedAtNz.value !== formatDateTimeNz(noteResponse.value.data.publishedAtNz)) {
-      body.append('publishedAtNz', inputNotePublishedAtNz.value);
+    if (inputPublishedAtNz.value !== '' && inputPublishedAtNz.value !== noteResponse.value.data.publishedAtNz) {
+      body.append('publishedAtNz', inputPublishedAtNz.value);
     }
 
     const init = { method: "PATCH", body: body };
@@ -179,7 +178,7 @@
         <StatusSelect v-model="inputStatus" />
 
         <InputText
-          v-model="inputNotePublishedAtNz"
+          v-model="inputPublishedAtNz"
           type="datetime-local"
           label="Date & Time (NZ)"
           name="publishedAtNz"

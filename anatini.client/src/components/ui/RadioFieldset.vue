@@ -13,7 +13,7 @@
 
     <ul role="list">
       <li v-for="radio in radios" :key="`radio-${radio.name}-${radio.value}`">
-        <input type="radio" :id="radio.id" :name="radio.name" :value="radio.value" v-model="model" />
+        <input v-model="model" type="radio" :id="radio.id" :name="radio.name" :value="radio.value" />
         <label :for="radio.id">{{ radio.label }}</label>
       </li>
     </ul>

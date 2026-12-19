@@ -85,6 +85,22 @@ namespace Anatini.Server.Works
                 work.Status = updateWork.Status.Value;
             }
 
+            if (Request.TryGetFormValue(nameof(UpdateWork.PublishedAtNz), out string value))
+            {
+                if (value == "")
+                {
+                    work.PublishedAtUtc = null;
+                }
+                else if (DateTime.TryParse(value, out DateTime publishedAtNz))
+                {
+                    work.PublishedAtUtc = publishedAtNz.ConvertNzToUtc().Truncate();
+                }
+                else
+                {
+                    return Problem();
+                }
+            }
+
             work.UpdatedAtUtc = DateTime.UtcNow;
 
             await Context.SaveChangesAsync();

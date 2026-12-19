@@ -95,8 +95,8 @@
       <template v-if="inputDateNZ !== null">
         <label for="input-date-note">Publication Date</label>
         <input 
-          type="date" 
           v-model="inputDateNZ"
+          type="date" 
           id="input-date-note"
           name="date"
           aria-describedby="help-date-note"
