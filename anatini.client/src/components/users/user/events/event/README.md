@@ -1,7 +1,6 @@
 # User Event
 - Displays content article
-- Does not display owner in article header
-- TODO various combinations of event date presentation
+- Displays date correctly
 - Links back to user event list
 - Can like, bookmark, and hide when logged in
 - Cannot like, bookmark, or hide when not logged in

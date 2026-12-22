@@ -1,14 +1,6 @@
 # User Work
 - Displays content article
-- Does not display date if undated
-- DateTime attribute of Time includes time if date has time component
-- DateTime attribute of Time excludes time if date has no time component
-- Displays year if date is year
-- Displays month/year if date is month/year
-- Displays day/month/year if date is day/month/year
-- Displays hour/day/month/year if date is hour/day/month/year
-- Displays minute/hour/day/month/year if date is minute/hour/day/month/year
-- Does not display owner in article header
+- Displays date correctly
 - Links back to user work list
 - Can like, bookmark, and hide when logged in
 - Cannot like, bookmark, or hide when not logged in

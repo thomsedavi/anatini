@@ -10,10 +10,29 @@
 - Does not display owner link when on owner page
   - For each content type
   - For contents view and content view
-- Displays HTML correctly for:
+- Displays HTML correctly for
   - Paragraphs
   - Line breaks
   - Emphasis
   - Strong
   - Unclicked link
   - Clicked link
+- For notes
+  - DateTime attribute of Time element includes time
+  - Displays minute/hour/day/month/year
+- For works
+  - DateTime attribute of Time element includes time if date has time component
+  - DateTime attribute of Time element excludes time if date has no time component
+  - Displays no date if undated
+  - Displays year if date is year
+  - Displays month/year if date is month/year
+  - Displays day/month/year if date is day/month/year
+  - Displays hour/day/month/year if date is hour/day/month/year
+  - Displays minute/hour/day/month/year if date is minute/hour/day/month/year
+- For events
+  - When on events page
+    - Full page event says 'All day'
+    - ...
+  - When on event page
+    - Full page event says date
+    - ...

@@ -1,7 +1,6 @@
 # User Note
 - Displays content article
-- Displays date
-- Does not display owner in article header
+- Displays date correctly
 - Links back to user note list
 - Can like, bookmark, and hide when logged in
 - Cannot like, bookmark, or hide when not logged in
