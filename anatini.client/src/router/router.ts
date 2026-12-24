@@ -2,7 +2,7 @@ import { createWebHistory, createRouter, type RouteRecordRaw } from 'vue-router'
 
 import AboutView from '@/components/AboutView.vue';
 import SignInView from '@/components/SignInView.vue';
-import AccountView from '@/components/AccountView.vue';
+import AccountView from '@/components/account/AccountView.vue';
 import AccountPublicView from '@/components/account/AccountPublicView.vue';
 import AccountPrivateView from '@/components/account/AccountPrivateView.vue';
 import AccountSpacesView from '@/components/account/AccountSpacesView.vue';
