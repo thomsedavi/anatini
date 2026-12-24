@@ -23,6 +23,7 @@
     { id: 'public', text: 'Display', name: 'AccountPublic' },
     { id: 'private', text: 'Privacy & Security', name: 'AccountPrivate' },
     { id: 'spaces', text: 'Spaces', name: 'AccountSpaces' },
+    { id: 'relationships', text: 'Relationships', name: 'AccountRelationships' },
   ];
 
   const tabRefs = ref<HTMLButtonElement[]>([]);

@@ -6,6 +6,7 @@ import AccountView from '@/components/account/AccountView.vue';
 import AccountPublicView from '@/components/account/AccountPublicView.vue';
 import AccountPrivateView from '@/components/account/AccountPrivateView.vue';
 import AccountSpacesView from '@/components/account/AccountSpacesView.vue';
+import AccountRelationshipsView from '@/components/account/AccountRelationshipsView.vue';
 import SignUpView from '@/components/SignUpView.vue';
 import TagsView from '@/components/TagsView.vue';
 
@@ -119,6 +120,11 @@ const routes: RouteRecordRaw[] = [
         path: 'spaces',
         component: AccountSpacesView,
         name: 'AccountSpaces',
+      },
+      {
+        path: 'relationships',
+        component: AccountRelationshipsView,
+        name: 'AccountRelationships',
       },
     ],
   },
