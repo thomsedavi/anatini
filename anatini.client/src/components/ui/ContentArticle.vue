@@ -146,7 +146,7 @@
               <button :data-entity-type="content.owner.type" :data-entity-id="content.owner.id" aria-label="Follow Owner" :aria-pressed="content.owner.isFollowed ?? false" @click="() => ownerButtonAction('follow', content.owner!.isFollowed)">{{ content.owner!.isFollowed ? `Unfollow ${content.owner.type}` : `Follow ${content.owner.type}` }}</button>
             </li>
             <li>
-              <button :data-entity-type="content.owner.type" :data-entity-id="content.owner.id" aria-label="Hide Owner" :aria-pressed="content.owner.isHidden ?? false" @click="() => ownerButtonAction('follow', content.owner!.isHidden)">{{ content.owner!.isHidden ? `Unhide ${content.owner.type}` : `Hide ${content.owner.type}` }}</button>
+              <button :data-entity-type="content.owner.type" :data-entity-id="content.owner.id" aria-label="Hide Owner" :aria-pressed="content.owner.isHidden ?? false" @click="() => ownerButtonAction('hide', content.owner!.isHidden)">{{ content.owner!.isHidden ? `Unhide ${content.owner.type}` : `Hide ${content.owner.type}` }}</button>
             </li>
           </template>
           <li v-if="props.content.isEditable === true">
