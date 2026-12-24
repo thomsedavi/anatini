@@ -65,7 +65,8 @@ namespace Anatini.Server.Spaces.Extensions
                 Name = space.Name,
                 Visibility = space.Visibility.ToString(),
                 IconImage = await space.GetIconImageResultAsync(blobService),
-                IsFollowed = space.UserRelationships?.Any(userSpaceRelationship => userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsFollowed)
+                IsFollowed = space.UserRelationships?.Any(userSpaceRelationship => userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsFollowed),
+                IsHidden = space.UserRelationships?.Any(userSpaceRelationship => userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsHidden)
             };
         }
 

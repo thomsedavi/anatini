@@ -28,18 +28,28 @@ namespace Anatini.Server.Users
             return await DeleteUserUserRelationship(Context, user.Id, UserUserRelationshipLabel.IsTrusted);
         });
 
-        [Authorize(Policy = "IsTrusted")]
         [HttpPost("follow")]
         public async Task<IActionResult> PostUserFollow(string userHandle) => await UsingUserAsync(userHandle, async (user) =>
         {
             return await AddUserUserRelationship(Context, user.Id, UserUserRelationshipLabel.IsFollowed);
         }, new ContextSettings { IncludeRelationships = false });
 
-        [Authorize(Policy = "IsTrusted")]
         [HttpDelete("follow")]
         public async Task<IActionResult> DeleteUserFollow(string userHandle) => await UsingUserAsync(userHandle, async (user) =>
         {
             return await DeleteUserUserRelationship(Context, user.Id, UserUserRelationshipLabel.IsFollowed);
+        });
+
+        [HttpPost("hide")]
+        public async Task<IActionResult> PostUserHide(string userHandle) => await UsingUserAsync(userHandle, async (user) =>
+        {
+            return await AddUserUserRelationship(Context, user.Id, UserUserRelationshipLabel.IsHidden);
+        }, new ContextSettings { IncludeRelationships = false });
+
+        [HttpDelete("hide")]
+        public async Task<IActionResult> DeleteUserHide(string userHandle) => await UsingUserAsync(userHandle, async (user) =>
+        {
+            return await DeleteUserUserRelationship(Context, user.Id, UserUserRelationshipLabel.IsHidden);
         });
 
         private async Task<IActionResult> AddUserUserRelationship(ApplicationDbContext context, Guid targetUserId, UserUserRelationshipLabel label)

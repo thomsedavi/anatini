@@ -5,6 +5,7 @@
     {
         None = 0,
         IsTrusted = 1,
-        IsFollowed = 2
+        IsFollowed = 2,
+        IsHidden = 4
     }
 }

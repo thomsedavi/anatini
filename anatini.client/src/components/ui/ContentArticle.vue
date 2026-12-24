@@ -35,6 +35,8 @@
           204: () => {
             if (action === "follow") {
               emit('update-content', { ...props.content, owner: { ...owner, isFollowed: false }});
+            } else if (action === "hide") {
+              emit('update-content', { ...props.content, owner: { ...owner, isHidden: false }});
             }
           }
         }
@@ -47,6 +49,8 @@
           201: () => {
             if (action === "follow") {
               emit('update-content', { ...props.content, owner: { ...owner, isFollowed: true }});
+            } else if (action === "hide") {
+              emit('update-content', { ...props.content, owner: { ...owner, isHidden: true }});
             }
           }
         }
@@ -137,9 +141,14 @@
       <template v-if="store.account.isAuthenticated === true && content.owner !== null">
         <button type="button" :popovertarget="`${contentIdPrefix}-additional-actions`" :aria-label="`Additional actions for ${isEventOccurrence(content, contentType) || isWork(content, contentType) ? content.title : contentType.toLowerCase()}`">…</button>
         <menu :id="`${contentIdPrefix}-additional-actions`" popover="auto" aria-label="Additional actions">
-          <li v-if="isMain !== true">
-            <button :data-entity-type="content.owner.type" :data-entity-id="content.owner.id" aria-label="Follow" :aria-pressed="content.owner.isFollowed ?? false" @click="() => ownerButtonAction('follow', content.owner!.isFollowed)">{{ content.owner!.isFollowed ? `Unfollow ${content.owner.type}` : `Follow ${content.owner.type}` }}</button>
-          </li>
+          <template v-if="isMain !== true">
+            <li>
+              <button :data-entity-type="content.owner.type" :data-entity-id="content.owner.id" aria-label="Follow Owner" :aria-pressed="content.owner.isFollowed ?? false" @click="() => ownerButtonAction('follow', content.owner!.isFollowed)">{{ content.owner!.isFollowed ? `Unfollow ${content.owner.type}` : `Follow ${content.owner.type}` }}</button>
+            </li>
+            <li>
+              <button :data-entity-type="content.owner.type" :data-entity-id="content.owner.id" aria-label="Hide Owner" :aria-pressed="content.owner.isHidden ?? false" @click="() => ownerButtonAction('follow', content.owner!.isHidden)">{{ content.owner!.isHidden ? `Unhide ${content.owner.type}` : `Hide ${content.owner.type}` }}</button>
+            </li>
+          </template>
           <li v-if="props.content.isEditable === true">
             <RouterLink v-if="!isEventOccurrence(content, contentType)" :to="{ name: `${content.owner.type}${contentType}Edit`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, [`${contentTypeCamel}Id`]: content.handle } }">Edit</RouterLink>
             <RouterLink v-if="isEventOccurrence(content, contentType) && !content.event.hasRecurrenceRule" :to="{ name: `${content.owner.type}EventEdit`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, eventId: content.event.handle } }">Edit</RouterLink>

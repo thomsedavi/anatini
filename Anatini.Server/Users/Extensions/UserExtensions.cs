@@ -20,7 +20,8 @@ namespace Anatini.Server.Users.Extensions
                 Spaces = user.SpaceRelationships.Select(userSpaceRelationship => userSpaceRelationship.TargetSpace.ToSpaceSummaryResult()),
                 IconImage = await user.GetIconImageResultAsync(blobService),
                 IsTrusted = user.ReceivedUserRelationships?.Any(userUserRelationship => userUserRelationship.Label == UserUserRelationshipLabel.IsTrusted),
-                IsFollowed = user.ReceivedUserRelationships?.Any(userUserRelationship => userUserRelationship.Label == UserUserRelationshipLabel.IsFollowed)
+                IsFollowed = user.ReceivedUserRelationships?.Any(userUserRelationship => userUserRelationship.Label == UserUserRelationshipLabel.IsFollowed),
+                IsHidden = user.ReceivedUserRelationships?.Any(userUserRelationship => userUserRelationship.Label == UserUserRelationshipLabel.IsHidden)
             };
 
             return userResult;
@@ -52,7 +53,8 @@ namespace Anatini.Server.Users.Extensions
                 Handle = user.Handle,
                 Visibility = user.Visibility.ToString(),
                 IconImage = await user.GetIconImageResultAsync(blobService),
-                IsFollowed = user.ReceivedUserRelationships?.Any(userUserRelationship => userUserRelationship.Label == UserUserRelationshipLabel.IsFollowed)
+                IsFollowed = user.ReceivedUserRelationships?.Any(userUserRelationship => userUserRelationship.Label == UserUserRelationshipLabel.IsFollowed),
+                IsHidden = user.ReceivedUserRelationships?.Any(userUserRelationship => userUserRelationship.Label == UserUserRelationshipLabel.IsHidden)
             };
         }
 

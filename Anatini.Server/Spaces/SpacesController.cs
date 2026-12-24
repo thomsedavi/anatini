@@ -124,5 +124,19 @@ namespace Anatini.Server.Spaces
         {
             return await DeleteSpaceRelationship(space.Id, UserSpaceRelationshipLabel.IsFollowed);
         });
+
+        [Authorize]
+        [HttpPost("{spaceHandle}/hide")]
+        public async Task<IActionResult> PostSpaceHide(string spaceHandle) => await UsingSpaceAsync(spaceHandle, async (space) =>
+        {
+            return await AddSpaceRelationship(space.Id, UserSpaceRelationshipLabel.IsHidden);
+        });
+
+        [Authorize]
+        [HttpDelete("{spaceHandle}/hide")]
+        public async Task<IActionResult> DeleteSpaceHide(string spaceHandle) => await UsingSpaceAsync(spaceHandle, async (space) =>
+        {
+            return await DeleteSpaceRelationship(space.Id, UserSpaceRelationshipLabel.IsHidden);
+        });
     }
 }

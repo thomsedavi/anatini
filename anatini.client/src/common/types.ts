@@ -40,6 +40,7 @@ export type User = {
   iconImage: Image | null;
   isTrusted: boolean | null;
   isFollowed: boolean | null;
+  isHidden: boolean | null;
 };
 
 export type EventSummary = {
@@ -83,6 +84,7 @@ export type OwnerSummary = {
   visibility: Visibility;
   iconImage: Image | null;
   isFollowed: boolean | null;
+  isHidden: boolean | null;
 };
 
 export type Tab = {

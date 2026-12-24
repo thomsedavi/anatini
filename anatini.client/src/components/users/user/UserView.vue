@@ -137,6 +137,8 @@
               user.isFollowed = false;
             } else if (action === "trust") {
               user.isTrusted = false;
+            } else if (action === "hide") {
+              user.isHidden = false;
             }
           }
         }
@@ -151,6 +153,8 @@
               user.isFollowed = true;
             } else if (action === "trust") {
               user.isTrusted = true;
+            } else if (action === "hide") {
+              user.isHidden = true;
             }
           }
         }
@@ -193,6 +197,9 @@
       <menu v-if="store.account.isAuthenticated === true" aria-label="User Actions">
         <li>
           <button type="button" aria-label="Follow" :aria-pressed="userResponse.data.isFollowed ?? false" @click="() => userButtonAction('follow', userResponse.data!.isFollowed)">{{ userResponse.data.isFollowed ? 'Following' : 'Follow' }}</button>
+        </li>
+        <li>
+          <button type="button" aria-label="Hide" :aria-pressed="userResponse.data.isHidden ?? false" @click="() => userButtonAction('hide', userResponse.data!.isHidden)">{{ userResponse.data.isHidden ? 'Hidden' : 'Hide' }}</button>
         </li>
         <li v-if="store.account.userId !== userResponse.data.id">
           <button v-if="store.account.isTrusted" type="button" aria-label="Trust" :aria-pressed="userResponse.data.isTrusted ?? false" @click="() => userButtonAction('trust', userResponse.data!.isTrusted)">{{ userResponse.data.isTrusted ? 'Trusted' : 'Trust' }}</button>
