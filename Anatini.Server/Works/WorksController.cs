@@ -32,6 +32,8 @@ namespace Anatini.Server.Works
             {
                 worksQueryable = worksQueryable
                     .Include(work => work.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
+                    .Include(work => work.User)
+                        .ThenInclude(user => user!.ReceivedUserRelationships.Where(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId))
                     .Include(work => work.Space)
                         .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId))
                     .ApplyFilters(sourceUserId, worksQuery: worksQuery);

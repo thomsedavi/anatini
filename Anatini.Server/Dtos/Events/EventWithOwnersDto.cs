@@ -89,7 +89,13 @@ namespace Anatini.Server.Dtos.Events
                                 BlobContainerName = image.BlobContainerName,
                                 AltText = image.AltText
                             })
-                            .FirstOrDefault()
+                            .FirstOrDefault(),
+                        ReceivedUserRelationships = @event.User.ReceivedUserRelationships
+                           .Select(userUserRelationship => new UserUserRelationshipSummaryDto
+                           {
+                               Label = userUserRelationship.Label
+                           })
+                           .ToList()
                     }
                     : null,
                 Space = @event.Space != null
@@ -107,7 +113,13 @@ namespace Anatini.Server.Dtos.Events
                                 BlobContainerName = image.BlobContainerName,
                                 AltText = image.AltText
                             })
-                            .FirstOrDefault()
+                            .FirstOrDefault(),
+                        UserRelationships = @event.Space.UserRelationships
+                           .Select(userSpaceRelationship => new UserSpaceRelationshipSummaryDto
+                           {
+                               Label = userSpaceRelationship.Label
+                           })
+                           .ToList()
                     }
                     : null,
                 UserRelationships = @event.UserRelationships

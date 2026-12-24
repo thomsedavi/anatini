@@ -35,6 +35,8 @@ namespace Anatini.Server.Events
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
                     .Include(eventOccurrence => eventOccurrence.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
+                    .Include(eventOccurrence => eventOccurrence.User)
+                        .ThenInclude(user => user!.ReceivedUserRelationships.Where(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId))
                     .Include(eventOccurrence => eventOccurrence.Space)
                         .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId))
                     .ApplyFilters(sourceUserId, eventOccurrencesQuery: eventOccurrencesQuery);

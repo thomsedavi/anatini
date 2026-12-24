@@ -31,6 +31,8 @@ namespace Anatini.Server.Notes
             {
                 notesQueryable = notesQueryable
                     .Include(note => note.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
+                    .Include(note => note.User)
+                        .ThenInclude(user => user!.ReceivedUserRelationships.Where(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId))
                     .Include(note => note.Space)
                         .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId))
                     .ApplyFilters(sourceUserId, notesQuery: notesQuery);
