@@ -1,6 +1,9 @@
-﻿using Anatini.Server.Dtos;
+﻿using Anatini.Server.Contents;
+using Anatini.Server.Context.Entities;
+using Anatini.Server.Dtos;
 using Anatini.Server.Dtos.Users;
 using Anatini.Server.Dtos.Works;
+using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Results;
 using Anatini.Server.Utils;
@@ -36,6 +39,32 @@ namespace Anatini.Server.Works
                 IsCollected = isCollected,
                 IsEditable = isEditable
             };
+        }
+
+        public static IQueryable<Work> ApplyFilters(this IQueryable<Work> worksQueryable, Guid? sourceUserId = null, WorksQuery? worksQuery = null, Guid? worksUserId = null, Guid? worksSpaceId = null)
+        {
+            var utcNow = DateTime.UtcNow;
+
+            if (sourceUserId.HasValue)
+            {
+                worksQueryable = worksQueryable
+                    .Where(work => (work.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
+
+                if (worksQuery != null)
+                {
+                    worksQueryable = worksQueryable
+                        .ApplyContentsFilters(sourceUserId.Value, worksQuery, worksUserId, worksSpaceId);
+                }
+            }
+            else
+            {
+                worksQueryable = worksQueryable
+                    .Where(work => work.Visibility == Visibility.Public)
+                    .Where(work => work.Status == Status.Published)
+                    .Where(work => !work.PublishedAtUtc.HasValue || work.PublishedAtUtc.Value < utcNow);
+            }
+
+            return worksQueryable;
         }
     }
 }

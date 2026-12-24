@@ -32,18 +32,19 @@ namespace Anatini.Server.Notes
                 notesQueryable = notesQueryable
                     .Include(note => note.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
                     .Include(note => note.Space)
-                        .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId));
-
-                notesQueryable = ApplyNotesFilters(notesQueryable, sourceUserId, notesQuery: notesQuery);
+                        .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId))
+                    .ApplyFilters(sourceUserId, notesQuery: notesQuery);
             }
             else
             {
-                notesQueryable = ApplyNotesFilters(notesQueryable);
+                notesQueryable = notesQueryable
+                    .ApplyFilters();
             }
 
             if (notesQuery.LastPublishedAtNz.HasValue && notesQuery.LastNoteId.HasValue)
             {
-                notesQueryable = notesQueryable.Where(note => note.PublishedAtUtc < notesQuery.LastPublishedAtNz.Value.ConvertNzToUtc() || (note.PublishedAtUtc == notesQuery.LastPublishedAtNz.Value.ConvertNzToUtc() && note.Id < notesQuery.LastNoteId.Value));
+                notesQueryable = notesQueryable
+                    .Where(note => note.PublishedAtUtc < notesQuery.LastPublishedAtNz.Value.ConvertNzToUtc() || (note.PublishedAtUtc == notesQuery.LastPublishedAtNz.Value.ConvertNzToUtc() && note.Id < notesQuery.LastNoteId.Value));
             }
 
             var notes = await notesQueryable

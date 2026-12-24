@@ -6,12 +6,9 @@ using Anatini.Server.Dtos;
 using Anatini.Server.Dtos.Events;
 using Anatini.Server.Dtos.Users;
 using Anatini.Server.Enums;
-using Anatini.Server.Events;
 using Anatini.Server.Expressions;
 using Anatini.Server.Images.Services;
-using Anatini.Server.Notes;
 using Anatini.Server.Utils;
-using Anatini.Server.Works;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -938,143 +935,6 @@ namespace Anatini.Server
             {
                 return Problem();
             }
-        }
-
-        [NonAction]
-        public IQueryable<Note> ApplyNotesFilters(IQueryable<Note> notesQueryable, Guid? sourceUserId = null, NotesQuery? notesQuery = null, Guid? notesUserId = null, Guid? notesSpaceId = null)
-        {
-            var utcNow = DateTime.UtcNow;
-
-            if (sourceUserId.HasValue)
-            {
-                notesQueryable = notesQueryable
-                    .Where(note => (note.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
-
-                if (notesQuery != null)
-                {
-                    notesQueryable = ApplyContentFilters(notesQueryable, sourceUserId.Value, notesQuery, notesUserId, notesSpaceId);
-                }
-            }
-            else
-            {
-                notesQueryable = notesQueryable
-                    .Where(note => note.Visibility == Visibility.Public)
-                    .Where(note => note.Status == Status.Published)
-                    .Where(note => note.PublishedAtUtc < utcNow);
-            }
-
-            return notesQueryable;
-        }
-
-        [NonAction]
-        public IQueryable<Work> ApplyWorksFilters(IQueryable<Work> worksQueryable, Guid? sourceUserId = null, WorksQuery? worksQuery = null, Guid? worksUserId = null, Guid? worksSpaceId = null)
-        {
-            var utcNow = DateTime.UtcNow;
-
-            if (sourceUserId.HasValue)
-            {
-                worksQueryable = worksQueryable
-                    .Where(work => (work.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
-
-                if (worksQuery != null)
-                {
-                    worksQueryable = ApplyContentFilters(worksQueryable, sourceUserId.Value, worksQuery, worksUserId, worksSpaceId);
-                }
-            }
-            else
-            {
-                worksQueryable = worksQueryable
-                    .Where(work => work.Visibility == Visibility.Public)
-                    .Where(work => work.Status == Status.Published)
-                    .Where(work => !work.PublishedAtUtc.HasValue || work.PublishedAtUtc.Value < utcNow);
-            }
-
-            return worksQueryable;
-        }
-
-        [NonAction]
-        public IQueryable<EventOccurrence> ApplyEventOccurrencesFilters(IQueryable<EventOccurrence> eventOccurrencesQueryable, Guid? sourceUserId = null, EventOccurrencesQuery? eventOccurrencesQuery = null, Guid? eventOccurrencesUserId = null, Guid? eventOccurrencesSpaceId = null)
-        {
-            var utcNow = DateTime.UtcNow;
-
-            if (sourceUserId.HasValue)
-            {
-                eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Where(eventOccurrence => (eventOccurrence.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
-
-                if (eventOccurrencesQuery != null)
-                {
-                    eventOccurrencesQueryable = ApplyContentFilters(eventOccurrencesQueryable, sourceUserId.Value, eventOccurrencesQuery, eventOccurrencesUserId, eventOccurrencesSpaceId);
-                }
-            }
-            else
-            {
-                eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Where(eventOccurrence => eventOccurrence.Visibility == Visibility.Public)
-                    .Where(eventOccurrence => eventOccurrence.Status == Status.Published)
-                    .Where(eventOccurrence => !eventOccurrence.PublishedAtUtc.HasValue || eventOccurrence.PublishedAtUtc.Value < utcNow);
-            }
-
-            return eventOccurrencesQueryable;
-        }
-
-        private static IQueryable<T> ApplyContentFilters<T>(IQueryable<T> contentsQueryable, Guid sourceUserId, ContentsQuery contentsQuery, Guid? contentsUserId = null, Guid? contentsSpaceId = null) where T : Content
-        {
-            if (contentsUserId.HasValue)
-            {
-                contentsQueryable = contentsQueryable.Where(work => work.UserId == contentsUserId.Value);
-            }
-            else if (contentsSpaceId.HasValue)
-            {
-                contentsQueryable = contentsQueryable.Where(workd => workd.SpaceId == contentsSpaceId.Value);
-            }
-
-            if (contentsQuery.Bookmarked == "only")
-            {
-                contentsQueryable = contentsQueryable.Where(work => work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsBookmarked));
-            }
-            else if (contentsQuery.Bookmarked == "hide")
-            {
-                contentsQueryable = contentsQueryable.Where(work => !work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsBookmarked));
-            }
-
-            if (contentsQuery.Liked == "only")
-            {
-                contentsQueryable = contentsQueryable.Where(work => work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsLiked));
-            }
-            else if (contentsQuery.Liked == "hide")
-            {
-                contentsQueryable = contentsQueryable.Where(work => !work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsLiked));
-            }
-
-            if (contentsQuery.Hidden == "only")
-            {
-                contentsQueryable = contentsQueryable.Where(work => work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsHidden));
-            }
-            else if (contentsQuery.Hidden != "show")
-            {
-                contentsQueryable = contentsQueryable.Where(work => !work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsHidden));
-            }
-
-            if (contentsQuery.Collected == "only")
-            {
-                contentsQueryable = contentsQueryable.Where(work => work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsCollected));
-            }
-            else if (contentsQuery.Collected == "hide")
-            {
-                contentsQueryable = contentsQueryable.Where(work => !work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsCollected));
-            }
-
-            if (contentsQuery.Followed == "only")
-            {
-                contentsQueryable = contentsQueryable.Where(work => work.User != null && work.User.ReceivedUserRelationships.Any(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId && userUserRelationship.Label == UserUserRelationshipLabel.IsFollowed));
-            }
-            else if (contentsQuery.Followed == "hide")
-            {
-                contentsQueryable = contentsQueryable.Where(work => work.User != null && !work.User.ReceivedUserRelationships.Any(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId && userUserRelationship.Label == UserUserRelationshipLabel.IsFollowed));
-            }
-
-            return contentsQueryable;
         }
     }
 

@@ -32,16 +32,17 @@ namespace Anatini.Server.Events
             if (TryGetUserId(out Guid sourceUserId))
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Include(eventOccurrence => eventOccurrence.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
-
-                eventOccurrencesQueryable = ApplyEventOccurrencesFilters(eventOccurrencesQueryable, sourceUserId, eventOccurrencesQuery: eventOccurrencesQuery, eventOccurrencesUserId: eventOccurrenceUser.Id);
+                    .Include(eventOccurrence => eventOccurrence.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
+                    .ApplyFilters(sourceUserId, eventOccurrencesQuery: eventOccurrencesQuery, eventOccurrencesUserId: eventOccurrenceUser.Id);
             }
             else
             {
-                eventOccurrencesQueryable = ApplyEventOccurrencesFilters(eventOccurrencesQueryable, eventOccurrencesQuery: eventOccurrencesQuery, eventOccurrencesUserId: eventOccurrenceUser.Id);
+                eventOccurrencesQueryable = eventOccurrencesQueryable
+                    .ApplyFilters(eventOccurrencesQuery: eventOccurrencesQuery, eventOccurrencesUserId: eventOccurrenceUser.Id);
             }
 
-            eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.StartsAtUtc >= utcNow);
+            eventOccurrencesQueryable = eventOccurrencesQueryable
+                .Where(eventOccurrence => eventOccurrence.StartsAtUtc >= utcNow);
 
             var eventOccurrences = await eventOccurrencesQueryable
                 .OrderBy(eventOccurrence => eventOccurrence.StartsAtUtc)

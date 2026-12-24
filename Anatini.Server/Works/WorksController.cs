@@ -33,18 +33,19 @@ namespace Anatini.Server.Works
                 worksQueryable = worksQueryable
                     .Include(work => work.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
                     .Include(work => work.Space)
-                        .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId));
-
-                worksQueryable = ApplyWorksFilters(worksQueryable, sourceUserId, worksQuery: worksQuery);
+                        .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId))
+                    .ApplyFilters(sourceUserId, worksQuery: worksQuery);
             }
             else
             {
-                worksQueryable = ApplyWorksFilters(worksQueryable);
+                worksQueryable = worksQueryable
+                    .ApplyFilters();
             }
 
             if (worksQuery.LastTitle != null && worksQuery.LastWorkId.HasValue)
             {
-                worksQueryable = worksQueryable.Where(work => string.Compare(work.Title, worksQuery.LastTitle) > 0 || (work.Title == worksQuery.LastTitle && work.Id < worksQuery.LastWorkId.Value));
+                worksQueryable = worksQueryable
+                    .Where(work => string.Compare(work.Title, worksQuery.LastTitle) > 0 || (work.Title == worksQuery.LastTitle && work.Id < worksQuery.LastWorkId.Value));
             }
 
             var works = await worksQueryable

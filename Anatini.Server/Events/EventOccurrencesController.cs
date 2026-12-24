@@ -19,6 +19,8 @@ namespace Anatini.Server.Events
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetEventOccurrences([FromQuery] EventOccurrencesQuery eventOccurrencesQuery)
         {
+            var utcNow = DateTime.UtcNow;
+
             var eventOccurrencesQueryable = Context.EventOccurrences.AsQueryable();
 
             eventOccurrencesQueryable = eventOccurrencesQueryable
@@ -34,14 +36,17 @@ namespace Anatini.Server.Events
                 eventOccurrencesQueryable = eventOccurrencesQueryable
                     .Include(eventOccurrence => eventOccurrence.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
                     .Include(eventOccurrence => eventOccurrence.Space)
-                        .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId));
-
-                eventOccurrencesQueryable = ApplyEventOccurrencesFilters(eventOccurrencesQueryable, sourceUserId, eventOccurrencesQuery: eventOccurrencesQuery);
+                        .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId))
+                    .ApplyFilters(sourceUserId, eventOccurrencesQuery: eventOccurrencesQuery);
             }
             else
             {
-                eventOccurrencesQueryable = ApplyEventOccurrencesFilters(eventOccurrencesQueryable, eventOccurrencesQuery: eventOccurrencesQuery);
+                eventOccurrencesQueryable = eventOccurrencesQueryable
+                    .ApplyFilters(eventOccurrencesQuery: eventOccurrencesQuery);
             }
+
+            eventOccurrencesQueryable = eventOccurrencesQueryable
+                .Where(eventOccurrence => eventOccurrence.StartsAtUtc >= utcNow);
 
             var eventOccurrences = await eventOccurrencesQueryable
                 .OrderBy(eventOccurrence => eventOccurrence.StartsAtUtc)

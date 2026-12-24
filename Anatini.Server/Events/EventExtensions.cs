@@ -1,6 +1,9 @@
-﻿using Anatini.Server.Dtos;
+﻿using Anatini.Server.Contents;
+using Anatini.Server.Context.Entities;
+using Anatini.Server.Dtos;
 using Anatini.Server.Dtos.Events;
 using Anatini.Server.Dtos.Users;
+using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Results;
 using Anatini.Server.Utils;
@@ -74,5 +77,32 @@ namespace Anatini.Server.Events
                 IsEditable = isEditable
             };
         }
+
+        public static IQueryable<EventOccurrence> ApplyFilters(this IQueryable<EventOccurrence> eventOccurrencesQueryable, Guid? sourceUserId = null, EventOccurrencesQuery? eventOccurrencesQuery = null, Guid? eventOccurrencesUserId = null, Guid? eventOccurrencesSpaceId = null)
+        {
+            var utcNow = DateTime.UtcNow;
+
+            if (sourceUserId.HasValue)
+            {
+                eventOccurrencesQueryable = eventOccurrencesQueryable
+                    .Where(eventOccurrence => (eventOccurrence.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
+
+                if (eventOccurrencesQuery != null)
+                {
+                    eventOccurrencesQueryable = eventOccurrencesQueryable
+                        .ApplyContentsFilters(sourceUserId.Value, eventOccurrencesQuery, eventOccurrencesUserId, eventOccurrencesSpaceId);
+                }
+            }
+            else
+            {
+                eventOccurrencesQueryable = eventOccurrencesQueryable
+                    .Where(eventOccurrence => eventOccurrence.Visibility == Visibility.Public)
+                    .Where(eventOccurrence => eventOccurrence.Status == Status.Published)
+                    .Where(eventOccurrence => !eventOccurrence.PublishedAtUtc.HasValue || eventOccurrence.PublishedAtUtc.Value < utcNow);
+            }
+
+            return eventOccurrencesQueryable;
+        }
+
     }
 }

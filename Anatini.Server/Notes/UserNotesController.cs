@@ -59,16 +59,19 @@ namespace Anatini.Server.Notes
                 notesQueryable = notesQueryable
                     .Include(note => note.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
 
-                notesQueryable = ApplyNotesFilters(notesQueryable, sourceUserId, notesQuery: notesQuery, notesUserId: notesUser.Id);
+                notesQueryable = notesQueryable
+                    .ApplyFilters(sourceUserId, notesQuery: notesQuery, notesUserId: notesUser.Id);
             }
             else
             {
-                notesQueryable = ApplyNotesFilters(notesQueryable, notesUserId: notesUser.Id);
+                notesQueryable = notesQueryable
+                    .ApplyFilters(notesUserId: notesUser.Id);
             }
 
             if (notesQuery.LastPublishedAtNz.HasValue && notesQuery.LastNoteId.HasValue)
             {
-                notesQueryable = notesQueryable.Where(note => note.PublishedAtUtc < notesQuery.LastPublishedAtNz.Value.ConvertNzToUtc() || (note.PublishedAtUtc == notesQuery.LastPublishedAtNz.Value.ConvertNzToUtc() && note.Id < notesQuery.LastNoteId.Value));
+                notesQueryable = notesQueryable
+                    .Where(note => note.PublishedAtUtc < notesQuery.LastPublishedAtNz.Value.ConvertNzToUtc() || (note.PublishedAtUtc == notesQuery.LastPublishedAtNz.Value.ConvertNzToUtc() && note.Id < notesQuery.LastNoteId.Value));
             }
 
             var notes = await notesQueryable

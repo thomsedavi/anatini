@@ -130,18 +130,19 @@ namespace Anatini.Server.Works
             if (TryGetUserId(out Guid sourceUserId))
             {
                 worksQueryable = worksQueryable
-                    .Include(work => work.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
-
-                worksQueryable = ApplyWorksFilters(worksQueryable, sourceUserId, worksQuery: worksQuery, worksUserId: workUser.Id);
+                    .Include(work => work.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
+                    .ApplyFilters(sourceUserId, worksQuery: worksQuery, worksUserId: workUser.Id);
             }
             else
             {
-                worksQueryable = ApplyWorksFilters(worksQueryable, worksUserId: workUser.Id);
+                worksQueryable = worksQueryable
+                    .ApplyFilters(worksUserId: workUser.Id);
             }
 
             if (worksQuery.LastTitle != null && worksQuery.LastWorkId.HasValue)
             {
-                worksQueryable = worksQueryable.Where(work => string.Compare(work.Title, worksQuery.LastTitle) > 0 || (work.Title == worksQuery.LastTitle && work.Id > worksQuery.LastWorkId.Value));
+                worksQueryable = worksQueryable
+                    .Where(work => string.Compare(work.Title, worksQuery.LastTitle) > 0 || (work.Title == worksQuery.LastTitle && work.Id > worksQuery.LastWorkId.Value));
             }
 
             var works = await worksQueryable
