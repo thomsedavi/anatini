@@ -58,7 +58,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options => {
     }
 });
 
-builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
+builder.Services.AddIdentity<Account, ApplicationRole>(options =>
 {
     options.Password.RequireDigit = true;
     options.Password.RequireLowercase = true;
@@ -93,8 +93,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("IsTrusted", policy => policy.AddRequirements(new TrustedUserRequirement()))
     .AddPolicy("CanRead", policy => policy.AddRequirements(new ReadRequirement()))
-    .AddPolicy("CanWriteUser", policy => policy.AddRequirements(new WriteUserRequirement()))
-    .AddPolicy("CanWriteSpace", policy => policy.AddRequirements(new WriteSpaceRequirement()));
+    .AddPolicy("CanWriteProfile", policy => policy.AddRequirements(new WriteProfileRequirement()));
 
 builder.Services.AddMemoryCache();
 
@@ -104,7 +103,7 @@ builder.Services.AddSingleton(x =>
         new DefaultAzureCredential()
     ));
 
-builder.Services.AddScoped<IPasswordHasher<ApplicationUser>, PasswordHasher<ApplicationUser>>();
+builder.Services.AddScoped<IPasswordHasher<Account>, PasswordHasher<Account>>();
 builder.Services.AddScoped<IBlobService, BlobService>();
 builder.Services.AddScoped<IAuthorizationHandler, TrustedUserHandler>();
 builder.Services.AddScoped<IAuthorizationHandler, ReadHandler>();
