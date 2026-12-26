@@ -65,6 +65,8 @@ namespace Anatini.Server.Context.Entities
     {
         public required DateTime StartsAtUtc { get; set; }
         public required DateTime EndsAtUtc { get; set; }
+
+        public Event? Event => Parent as Event;
     }
 
     public class EventException

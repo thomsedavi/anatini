@@ -1,0 +1,85 @@
+﻿using System.Linq.Expressions;
+using Anatini.Server.Context.Entities;
+using Anatini.Server.Dtos.Accounts;
+using Anatini.Server.Dtos.Profiles;
+using Anatini.Server.Expressions;
+
+namespace Anatini.Server.Dtos.Notes
+{
+    public class NoteWithProfileDto : NoteDto, IProjectable<Note, NoteWithProfileDto>
+    {
+        public ProfileSummaryDto? Profile { get; set; }
+
+        public static new Expression<Func<Note, NoteWithProfileDto>> Projection =>
+            note => new NoteWithProfileDto
+            {
+                Id = note.Id,
+                Handle = note.Handle,
+                Body = note.Body,
+                Status = note.Status,
+                Visibility = note.Visibility,
+                PublishedAtUtc = note.PublishedAtUtc,
+                Profile = note.Profile != null 
+                    ? new ProfileSummaryDto
+                    {
+                        Id = note.Profile.Id,
+                        Type = note.Profile.Type,
+                        Handle = note.Profile.Handle,
+                        Name = note.Profile.Name,
+                        Visibility = note.Profile.Visibility,
+                        IconImage = note.Profile.Images
+                            .Where(image => image.Handle == "icon")
+                            .Select(image => new ImageDto
+                            {
+                                BlobName = image.BlobName,
+                                BlobContainerName = image.BlobContainerName,
+                                AltText = image.AltText
+                            })
+                            .FirstOrDefault()
+                    }
+                    : null
+            };
+
+        public static new Expression<Func<Note, NoteWithProfileDto>> ProjectionWithRelationships =>
+            note => new NoteWithProfileDto
+            {
+                Id = note.Id,
+                Handle = note.Handle,
+                Body = note.Body,
+                Status = note.Status,
+                Visibility = note.Visibility,
+                PublishedAtUtc = note.PublishedAtUtc,
+                Profile = note.Profile != null 
+                    ? new ProfileSummaryDto
+                    {
+                        Id = note.Profile.Id,
+                        Type= note.Profile.Type,
+                        Handle = note.Profile.Handle,
+                        Name = note.Profile.Name,
+                        Visibility = note.Profile.Visibility,
+                        IconImage = note.Profile.Images
+                            .Where(image => image.Handle == "icon")
+                            .Select(image => new ImageDto
+                            {
+                                BlobName = image.BlobName,
+                                BlobContainerName = image.BlobContainerName,
+                                AltText = image.AltText
+                            })
+                            .FirstOrDefault(),
+                        AccountRelationships = note.Profile.AccountRelationships
+                           .Select(accountProfileRelationship => new AccountProfileRelationshipSummaryDto
+                           {
+                               Label = accountProfileRelationship.Label
+                           })
+                           .ToList()
+                    }
+                    : null,
+                AccountRelationships = note.AccountRelationships
+                    .Select(accountContentRelationship => new AccountContentRelationshipSummaryDto
+                    {
+                        Label = accountContentRelationship.Label
+                    })
+                    .ToList()
+            };
+    }
+}
