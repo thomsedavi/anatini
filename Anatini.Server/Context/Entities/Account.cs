@@ -1,4 +1,5 @@
-﻿using Anatini.Server.Enums;
+﻿using System.ComponentModel.DataAnnotations.Schema;
+using Anatini.Server.Enums;
 using Microsoft.AspNetCore.Identity;
 
 namespace Anatini.Server.Context.Entities
@@ -74,6 +75,13 @@ namespace Anatini.Server.Context.Entities
 
     public class AccountClaim : IdentityUserClaim<Guid>
     {
+        [NotMapped]
+        public Guid AccountId
+        {
+            get => UserId;
+            set => UserId = value;
+        }
+
         public virtual Account Account { get; set; } = null!;
     }
 
