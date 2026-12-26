@@ -18,7 +18,7 @@ namespace Anatini.Server.Authentication
 {
     [ApiController]
     [Route("api/authentication")]
-    public class AuthenticationController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, IBlobService blobService, IAntiforgery antiforgery) : AnatiniControllerBase(context, userManager, blobService)
+    public class AuthenticationController(ApplicationDbContext context, UserManager<Account> accountManager, SignInManager<Account> signInManager, IBlobService blobService, IAntiforgery antiforgery) : AnatiniControllerBase(context, accountManager, blobService)
     {
         [HttpGet("csrf-token")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -48,12 +48,12 @@ namespace Anatini.Server.Authentication
         {
             try
             {
-                Context.AddUserEmail(emailForm.Email, NormalizeEmail(emailForm.Email));
+                Context.AddAccountEmail(emailForm.Email, NormalizeEmail(emailForm.Email));
                 await Context.SaveChangesAsync();
             }
             catch (DbUpdateException dbUpdateException) when (dbUpdateException.InnerException is PostgresException postgresException && postgresException.SqlState == PostgresErrorCodes.UniqueViolation)
             {
-                // do not confirm that a user with this email already exists
+                // do not confirm that an account with this email already exists
                 return NoContent();
             }
 
@@ -69,21 +69,21 @@ namespace Anatini.Server.Authentication
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> PostSignUp([FromForm] SignUpForm signUpForm)
         {
-            var userEmail = await Context.UserEmails.FirstOrDefaultAsync(userEmail => userEmail.NormalizedEmail.Equals(NormalizeEmail(signUpForm.Email)));
+            var accountEmail = await Context.AccountEmails.FirstOrDefaultAsync(accountEmail => accountEmail.NormalizedEmail.Equals(NormalizeEmail(signUpForm.Email)));
 
-            if (userEmail == null || userEmail.EmailConfirmed)
+            if (accountEmail == null || accountEmail.EmailConfirmed)
             {
                 return NotFound();
             }
 
-            if (userEmail.ConfirmationCode != signUpForm.ConfirmationCode)
+            if (accountEmail.ConfirmationCode != signUpForm.ConfirmationCode)
             {
-                Context.UserEmails.Remove(userEmail);
+                Context.AccountEmails.Remove(accountEmail);
                 await Context.SaveChangesAsync();
                 return NotFound();
             }
 
-            var (identityResult, user) = await UserManager.AddUserAsync(NormalizeHandle(signUpForm.Handle), signUpForm.Name, signUpForm.Password, signUpForm.Visibility, userEmail);
+            var (identityResult, account) = await AccountManager.AddAccountAsync(NormalizeHandle(signUpForm.Handle), signUpForm.Name, signUpForm.Password, signUpForm.Visibility, accountEmail);
 
             if (!identityResult.Succeeded)
             {
@@ -91,7 +91,7 @@ namespace Anatini.Server.Authentication
                 return Problem();
             }
 
-            await signInManager.SignInAsync(user, isPersistent: signUpForm.IsPersistent ?? false);
+            await signInManager.SignInAsync(account, isPersistent: signUpForm.IsPersistent ?? false);
 
             return Ok(await GetAccountResponse());
         }
@@ -110,7 +110,7 @@ namespace Anatini.Server.Authentication
             return NoContent();
         }
 
-        // TODO when changing password call UserManager.UpdateSecurityStampAsync(user)
+        // TODO when changing password call AccountManager.UpdateSecurityStampAsync(account)
 
         [HttpPost("sign-in")]
         [Consumes(MediaTypeNames.Multipart.FormData)]
@@ -120,14 +120,14 @@ namespace Anatini.Server.Authentication
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> PostSignIn([FromForm] SignInForm signInForm)
         {
-            var user = await Context.GetUserAsync(NormalizeEmail(signInForm.Email));
+            var account = await Context.GetAccountAsync(NormalizeEmail(signInForm.Email));
 
-            if (user == null)
+            if (account == null)
             {
                 return Unauthorized();
             }
 
-            var signInResult = await signInManager.PasswordSignInAsync(user, signInForm.Password, signInForm.IsPersistent ?? false, lockoutOnFailure: true);
+            var signInResult = await signInManager.PasswordSignInAsync(account, signInForm.Password, signInForm.IsPersistent ?? false, lockoutOnFailure: true);
 
             if (!signInResult.Succeeded)
             {
@@ -161,23 +161,21 @@ namespace Anatini.Server.Authentication
                 IsAuthenticated = false
             };
 
-            if (TryGetUserId(out Guid userId))
+            if (TryGetAccountId(out Guid accountId))
             {
-                var user = await Context.Users.FirstOrDefaultAsync(user => user.Id == userId);
+                var account = await Context.Accounts.FirstOrDefaultAsync(account => account.Id == accountId);
 
-                if (user != null)
+                if (account != null)
                 {
                     response.IsAuthenticated = true;
-                    response.IsTrusted = await Context.IsTrusted(User);
-                    response.UserId = user.Id;
-                    response.UserHandle = user.Handle;
-                    response.Visibility = user.Visibility.ToString();
+                    response.IsTrusted = await Context.IsTrusted(Account);
+                    response.AccountId = account.Id;
 
-                    var spaces = await Context.Spaces.Where(space => space.UserRelationships.Any(userSpaceRelationship => userSpaceRelationship.SourceUserId == userId && userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsOwned)).ToListAsync();
+                    var profiles = await Context.Profiles.Where(profile => profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned)).ToListAsync();
 
-                    if (spaces.Count != 0)
+                    if (profiles.Count != 0)
                     {
-                        response.Spaces = await Task.WhenAll(spaces.Select(space => space.ToSpaceResultAsync(IsAuthenticated)));
+                        response.Profiles = await Task.WhenAll(profiles.Select(profile => profile.ToProfileResultAsync(IsAuthenticated)));
                     }
                 }
             }

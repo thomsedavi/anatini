@@ -1,6 +1,6 @@
 ﻿namespace Anatini.Server.Enums
 {
-    public enum OwnerType
+    public enum ProfileType
     {
         None = 0,
         User = 1,
