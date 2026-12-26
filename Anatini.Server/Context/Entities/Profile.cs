@@ -2,46 +2,56 @@
 
 namespace Anatini.Server.Context.Entities
 {
-    public class Space
+    public class Profile
     {
         public required Guid Id { get; set; }
+        public required ProfileType Type { get; set; }
         public required string Handle { get; set; }
         public required string Name { get; set; }
-        public required Visibility Visibility { get; set; }
         public string? About { get; set; }
+        public required Visibility Visibility { get; set; }
         public required DateTime CreatedAtUtc { get; set; }
         public required DateTime UpdatedAtUtc { get; set; }
 
-        public virtual ICollection<ApplicationUserSpaceRelationship> UserRelationships { get; set; } = [];
+        public virtual ICollection<AccountProfileRelationship> AccountRelationships { get; set; } = [];
         public virtual ICollection<Log> Logs { get; set; } = [];
-        public virtual ICollection<SpaceHandle> Handles { get; set; } = [];
-        public virtual ICollection<SpaceImage> Images { get; set; } = [];
+        public virtual ICollection<ProfileHandle> Handles { get; set; } = [];
+        public virtual ICollection<ProfileImage> Images { get; set; } = [];
         public virtual ICollection<Content> Contents { get; set; } = [];
-        public virtual ICollection<SpaceSetting> Settings { get; set; } = [];
+        public virtual ICollection<ProfileSetting> Settings { get; set; } = [];
     }
 
-    public class SpaceSetting
+    public class User : Profile
     {
-        public required Guid SpaceId { get; set; }
+    }
+
+    public class Space : Profile
+    {
+    }
+
+    public class ProfileSetting
+    {
+        public required Guid ProfileId { get; set; }
         public required string Key { get; set; }
         public required string Value { get; set; }
 
-        public virtual Space Space { get; set; } = null!;
+        public virtual Profile Profile { get; set; } = null!;
     }
 
-    public class SpaceHandle
+    public class ProfileHandle
     {
         public required Guid Id { get; set; }
-        public required Guid SpaceId { get; set; }
+        public required Guid ProfileId { get; set; }
+        public required ProfileType Type { get; set; }
         public required string Handle { get; set; }
         public required DateTime CreatedAtUtc { get; set; }
 
-        public virtual Space Space { get; set; } = null!;
+        public virtual Profile Profile { get; set; } = null!;
     }
 
-    public class SpaceImage
+    public class ProfileImage
     {
-        public required Guid SpaceId { get; set; }
+        public required Guid ProfileId { get; set; }
         public required string Handle { get; set; }
         public required string BlobName { get; set; }
         public required string BlobContainerName { get; set; }
@@ -49,6 +59,6 @@ namespace Anatini.Server.Context.Entities
         public required DateTime CreatedAtUtc { get; set; }
         public required DateTime UpdatedAtUtc { get; set; }
 
-        public virtual Space Space { get; set; } = null!;
+        public virtual Profile Profile { get; set; } = null!;
     }
 }
