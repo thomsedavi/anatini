@@ -6,73 +6,65 @@ namespace Anatini.Server.Contents
 {
     public static class ContentExtensions
     {
-        public static IQueryable<T> ApplyContentsFilters<T>(this IQueryable<T> contentsQueryable, Guid sourceUserId, ContentsQuery contentsQuery, Guid? contentsUserId = null, Guid? contentsSpaceId = null) where T : Content
+        public static IQueryable<T> ApplyContentsFilters<T>(this IQueryable<T> contentsQueryable, Guid sourceAccountId, ContentsQuery contentsQuery, Guid? contentsProfileId = null) where T : Content
         {
-            if (contentsUserId.HasValue)
+            if (contentsProfileId.HasValue)
             {
-                contentsQueryable = contentsQueryable.Where(work => work.UserId == contentsUserId.Value);
-            }
-            else if (contentsSpaceId.HasValue)
-            {
-                contentsQueryable = contentsQueryable.Where(workd => workd.SpaceId == contentsSpaceId.Value);
+                contentsQueryable = contentsQueryable.Where(content => content.ProfileId == contentsProfileId.Value);
             }
 
             if (contentsQuery.Bookmarked == "only")
             {
-                contentsQueryable = contentsQueryable.Where(work => work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsBookmarked));
+                contentsQueryable = contentsQueryable.Where(content => content.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountContentRelationshipLabel.IsBookmarked));
             }
             else if (contentsQuery.Bookmarked == "hide")
             {
-                contentsQueryable = contentsQueryable.Where(work => !work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsBookmarked));
+                contentsQueryable = contentsQueryable.Where(content => !content.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountContentRelationshipLabel.IsBookmarked));
             }
 
             if (contentsQuery.Liked == "only")
             {
-                contentsQueryable = contentsQueryable.Where(work => work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsLiked));
+                contentsQueryable = contentsQueryable.Where(content => content.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountContentRelationshipLabel.IsLiked));
             }
             else if (contentsQuery.Liked == "hide")
             {
-                contentsQueryable = contentsQueryable.Where(work => !work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsLiked));
+                contentsQueryable = contentsQueryable.Where(content => !content.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountContentRelationshipLabel.IsLiked));
             }
 
             if (contentsQuery.Hidden == "only")
             {
-                contentsQueryable = contentsQueryable.Where(work => work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsHidden));
+                contentsQueryable = contentsQueryable.Where(content => content.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountContentRelationshipLabel.IsHidden));
             }
             else if (contentsQuery.Hidden != "show")
             {
-                contentsQueryable = contentsQueryable.Where(work => !work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsHidden));
+                contentsQueryable = contentsQueryable.Where(content => !content.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountContentRelationshipLabel.IsHidden));
             }
 
             if (contentsQuery.Collected == "only")
             {
-                contentsQueryable = contentsQueryable.Where(work => work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsCollected));
+                contentsQueryable = contentsQueryable.Where(content => content.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountContentRelationshipLabel.IsCollected));
             }
             else if (contentsQuery.Collected == "hide")
             {
-                contentsQueryable = contentsQueryable.Where(work => !work.UserRelationships.Any(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == UserContentRelationshipLabel.IsCollected));
+                contentsQueryable = contentsQueryable.Where(content => !content.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountContentRelationshipLabel.IsCollected));
             }
 
             if (contentsQuery.OwnerFollowed == "only")
             {
-                // TODO handle when owner is space
-                contentsQueryable = contentsQueryable.Where(work => work.User != null && work.User.ReceivedUserRelationships.Any(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId && userUserRelationship.Label == UserUserRelationshipLabel.IsFollowed));
+                contentsQueryable = contentsQueryable.Where(content => content.Profile != null && content.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsFollowed));
             }
             else if (contentsQuery.OwnerFollowed == "hide")
             {
-                // TODO handle when owner is space
-                contentsQueryable = contentsQueryable.Where(work => work.User != null && !work.User.ReceivedUserRelationships.Any(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId && userUserRelationship.Label == UserUserRelationshipLabel.IsFollowed));
+                contentsQueryable = contentsQueryable.Where(content => content.Profile != null && !content.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsFollowed));
             }
 
             if (contentsQuery.OwnerHidden == "only")
             {
-                // TODO handle when owner is space
-                contentsQueryable = contentsQueryable.Where(work => work.User != null && work.User.ReceivedUserRelationships.Any(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId && userUserRelationship.Label == UserUserRelationshipLabel.IsHidden));
+                contentsQueryable = contentsQueryable.Where(content => content.Profile != null && content.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsHidden));
             }
             else if (contentsQuery.OwnerHidden != "show")
             {
-                // TODO handle when owner is space
-                contentsQueryable = contentsQueryable.Where(work => work.User != null && !work.User.ReceivedUserRelationships.Any(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId && userUserRelationship.Label == UserUserRelationshipLabel.IsHidden));
+                contentsQueryable = contentsQueryable.Where(content => content.Profile != null && !content.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsHidden));
             }
 
             return contentsQueryable;
