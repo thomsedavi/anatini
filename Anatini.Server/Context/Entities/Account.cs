@@ -106,6 +106,13 @@ namespace Anatini.Server.Context.Entities
 
     public class AccountToken : IdentityUserToken<Guid>
     {
+        [NotMapped]
+        public Guid AccountId
+        {
+            get => UserId;
+            set => UserId = value;
+        }
+
         public virtual Account Account { get; set; } = null!;
     }
 }
