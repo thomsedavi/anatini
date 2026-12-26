@@ -1,6 +1,6 @@
 ﻿using System.Linq.Expressions;
 using Anatini.Server.Context.Entities;
-using Anatini.Server.Dtos.Users;
+using Anatini.Server.Dtos.Accounts;
 using Anatini.Server.Expressions;
 
 namespace Anatini.Server.Dtos.Works
@@ -29,10 +29,10 @@ namespace Anatini.Server.Dtos.Works
                 Status = work.Status,
                 Visibility = work.Visibility,
                 PublishedAtUtc = work.PublishedAtUtc,
-                UserRelationships = work.UserRelationships
-                    .Select(userContentRelationship => new UserContentRelationshipSummaryDto
+                AccountRelationships = work.AccountRelationships
+                    .Select(accountContentRelationship => new AccountContentRelationshipSummaryDto
                     {
-                        Label = userContentRelationship.Label
+                        Label = accountContentRelationship.Label
                     })
                     .ToList()
             };
