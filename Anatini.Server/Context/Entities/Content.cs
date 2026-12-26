@@ -6,10 +6,9 @@ namespace Anatini.Server.Context.Entities
     public class Content
     {
         public required Guid Id { get; set; }
+        public required Guid ProfileId { get; set; }
         public Guid? ParentId { get; set; }
         public Guid? ActiveChildId { get; set; }
-        public Guid? UserId { get; set; }
-        public Guid? SpaceId { get; set; }
         public required ContentType Type { get; set; }
         public required string Handle { get; set; }
         public string? Title { get; set; }
@@ -24,12 +23,11 @@ namespace Anatini.Server.Context.Entities
         public required DateTime CreatedAtUtc { get; set; }
         public required DateTime UpdatedAtUtc { get; set; }
 
+        public virtual Profile Profile { get; set; } = null!;
         public virtual Content? Parent { get; set; }
-        public virtual ApplicationUser? User { get; set; }
-        public virtual Space? Space { get; set; }
         public virtual ICollection<Content> Children { get; set; } = [];
         public virtual ICollection<ContentImage> Images { get; set; } = [];
-        public virtual ICollection<ApplicationUserContentRelationship> UserRelationships { get; set; } = [];
+        public virtual ICollection<AccountContentRelationship> AccountRelationships { get; set; } = [];
     }
 
     public class Note : Content

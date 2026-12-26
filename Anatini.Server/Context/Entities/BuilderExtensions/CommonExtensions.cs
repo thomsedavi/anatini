@@ -42,8 +42,13 @@ namespace Anatini.Server.Context.Entities.BuilderExtensions
             return propertyBuilder;
         }
 
-        public static PropertyBuilder<Guid> Has(this PropertyBuilder<Guid> propertyBuilder, int? order = null)
+        public static PropertyBuilder<Guid> Has(this PropertyBuilder<Guid> propertyBuilder, string? name = null, int? order = null)
         {
+            if (name != null)
+            {
+                propertyBuilder.HasColumnName(name);
+            }
+
             if (order.HasValue)
             {
                 propertyBuilder.HasColumnOrder(order.Value);
