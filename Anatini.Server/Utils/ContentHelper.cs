@@ -1,5 +1,5 @@
 ﻿using Anatini.Server.Dtos;
-using Anatini.Server.Dtos.Users;
+using Anatini.Server.Dtos.Profiles;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Results;
@@ -10,47 +10,34 @@ namespace Anatini.Server.Utils
 {
     public static class ContentHelper
     {
-        public static async Task<(bool? isBookmarked, bool? isHidden, bool? isLiked, bool? isCollected, bool? isEditable, OwnerSummaryResult? ownerSummary)> GetUserContentDetails(ContentDto content, Guid? userId, UserSummaryDto? contentUser, SpaceSummaryDto? contentSpace, IBlobService? blobService = null)
+        public static async Task<(bool? isBookmarked, bool? isHidden, bool? isLiked, bool? isCollected, bool? isEditable, ProfileSummaryResult? profileSummary)> GetContentDetails(ContentDto content, ProfileSummaryDto? contentProfile, IBlobService? blobService = null)
         {
+            ProfileSummaryResult? profileSummary = null;
+            bool? isEditable = null;
             bool? isBookmarked = null;
             bool? isHidden = null;
             bool? isLiked = null;
             bool? isCollected = null;
-            bool? isEditable = null;
 
-            if (userId.HasValue)
+            if (contentProfile != null)
             {
-                isBookmarked = content.UserRelationships?.Any(userContentRelationship => userContentRelationship.Label == UserContentRelationshipLabel.IsBookmarked);
-                isHidden = content.UserRelationships?.Any(userContentRelationship => userContentRelationship.Label == UserContentRelationshipLabel.IsHidden);
-                isLiked = content.UserRelationships?.Any(userContentRelationship => userContentRelationship.Label == UserContentRelationshipLabel.IsLiked);
-                isCollected = content.UserRelationships?.Any(userContentRelationship => userContentRelationship.Label == UserContentRelationshipLabel.IsCollected);
+                profileSummary = await contentProfile.ToProfileSummaryResultAsync(blobService);
 
-                if (contentUser?.Id == userId.Value)
+                if (contentProfile.AccountRelationships != null)
                 {
-                    isEditable = true;
-                }
-                else if (contentSpace?.UserRelationships?.Any(userSpaceRelationship => userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsOwned) ?? false)
-                {
-                    isEditable = true;
-                }
-                else
-                {
-                    isEditable = false;
+                    isEditable = contentProfile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned);
                 }
             }
 
-            OwnerSummaryResult? ownerSummary = null;
-
-            if (contentUser != null)
+            if (content.AccountRelationships != null)
             {
-                ownerSummary = await contentUser.ToOwnerSummaryResultAsync(blobService);
-            }
-            else if (contentSpace != null)
-            {
-                ownerSummary = await contentSpace.ToOwnerSummaryResultAsync(blobService);
+                isBookmarked = content.AccountRelationships.Any(accountContentRelationship => accountContentRelationship.Label == AccountContentRelationshipLabel.IsBookmarked);
+                isHidden = content.AccountRelationships.Any(accountContentRelationship => accountContentRelationship.Label == AccountContentRelationshipLabel.IsHidden);
+                isLiked = content.AccountRelationships.Any(accountContentRelationship => accountContentRelationship.Label == AccountContentRelationshipLabel.IsLiked);
+                isCollected = content.AccountRelationships.Any(accountContentRelationship => accountContentRelationship.Label == AccountContentRelationshipLabel.IsCollected);
             }
 
-            return (isBookmarked, isHidden, isLiked, isCollected, isEditable, ownerSummary);
+            return (isBookmarked, isHidden, isLiked, isCollected, isEditable, profileSummary);
         }
     }
 }
