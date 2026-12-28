@@ -15,7 +15,7 @@ namespace Anatini.Server.Works
 {
     [ApiController]
     [Route("api/users/{userHandle}/works")]
-    public class UserWorksController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IBlobService blobService) : AnatiniControllerBase(context, userManager, blobService)
+    public class UserWorksController(ApplicationDbContext context, UserManager<Account> accountManager, IBlobService blobService) : AnatiniControllerBase(context, accountManager, blobService)
     {
         [HttpPost]
         [Authorize(Policy = "IsTrusted")]
@@ -23,7 +23,7 @@ namespace Anatini.Server.Works
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostWork(string userHandle, [FromForm] CreateWork createWork) => await UsingUserSummaryDtoAsync(userHandle, async (workUser) =>
+        public async Task<IActionResult> PostWork(string userHandle, [FromForm] CreateWork createWork) => await UsingProfileSummaryDtoAsync<User>(userHandle, async (workUser) =>
         {
             var validationResult = HtmlContentService.ValidateAndNormalizeHtml(createWork.Body);
 
@@ -40,7 +40,7 @@ namespace Anatini.Server.Works
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetWork), new { userHandle = workUser.Handle, workHandle = work.Handle }, await WorkDto.FromEntity(work).ToWorkResultAsync(UserIdOrNull, BlobService, workUser: workUser));
+            return CreatedAtAction(nameof(GetWork), new { userHandle = workUser.Handle, workHandle = work.Handle }, await WorkDto.FromEntity(work).ToWorkResultAsync(BlobService, workProfile: workUser));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]
@@ -52,7 +52,7 @@ namespace Anatini.Server.Works
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PatchWork(string userHandle, string workHandle, [FromForm] UpdateWork updateWork) => await UsingUserContentAsync<Work>(userHandle, workHandle, async (work, workUser) =>
+        public async Task<IActionResult> PatchWork(string userHandle, string workHandle, [FromForm] UpdateWork updateWork) => await UsingProfileContentAsync<User, Work>(userHandle, workHandle, async (work, workUser) =>
         {
             if (updateWork.Title != null)
             {
@@ -105,7 +105,7 @@ namespace Anatini.Server.Works
 
             await Context.SaveChangesAsync();
 
-            return Ok(await WorkDto.FromEntity(work).ToWorkResultAsync(UserIdOrNull, BlobService, workUser: workUser));
+            return Ok(await WorkDto.FromEntity(work).ToWorkResultAsync(BlobService, workProfile: workUser));
         }, new ContextSettings { AccessRequired = true, AsNoTracking = false });
 
         [HttpGet("{workHandle}")]
@@ -115,28 +115,28 @@ namespace Anatini.Server.Works
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetWork(string userHandle, string workHandle) => await UsingUserContentDtoAsync<Work, WorkDto>(userHandle, workHandle, async (work, workUser) =>
+        public async Task<IActionResult> GetWork(string userHandle, string workHandle) => await UsingProfileContentDtoAsync<User, Work, WorkDto>(userHandle, workHandle, async (work, workUser) =>
         {
-            return Ok(await work.ToWorkResultAsync(UserIdOrNull, BlobService, workUser: workUser));
+            return Ok(await work.ToWorkResultAsync(BlobService, workProfile: workUser));
         });
 
         [HttpGet]
-        public async Task<IActionResult> GetWorks(string userHandle, [FromQuery] WorksQuery worksQuery) => await UsingUserSummaryDtoAsync(userHandle, async (workUser) =>
+        public async Task<IActionResult> GetWorks(string userHandle, [FromQuery] WorksQuery worksQuery) => await UsingProfileSummaryDtoAsync<User>(userHandle, async (workUser) =>
         {
             var worksQueryable = Context.Works.AsQueryable();
 
             worksQueryable = worksQueryable.AsNoTracking();
 
-            if (TryGetUserId(out Guid sourceUserId))
+            if (TryGetAccountId(out Guid accountId))
             {
                 worksQueryable = worksQueryable
-                    .Include(work => work.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
-                    .ApplyFilters(sourceUserId, worksQuery: worksQuery, worksUserId: workUser.Id);
+                    .Include(work => work.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId))
+                    .ApplyFilters(accountId, worksQuery: worksQuery, worksProfileId: workUser.Id);
             }
             else
             {
                 worksQueryable = worksQueryable
-                    .ApplyFilters(worksUserId: workUser.Id);
+                    .ApplyFilters(worksProfileId: workUser.Id);
             }
 
             if (worksQuery.LastTitle != null && worksQuery.LastWorkId.HasValue)
@@ -157,49 +157,49 @@ namespace Anatini.Server.Works
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(works.Select(work => work.ToWorkResultAsync(UserIdOrNull, BlobService, workUser: workUser))));
+            return Ok(await Task.WhenAll(works.Select(work => work.ToWorkResultAsync(BlobService, workProfile: workUser))));
         });
 
         [Authorize]
         [HttpPost("{workHandle}/bookmark")]
-        public async Task<IActionResult> PostWorkBookmark(string userHandle, string workHandle) => await UsingUserContentAsync<Work>(userHandle, workHandle, async (work, _) =>
+        public async Task<IActionResult> PostWorkBookmark(string userHandle, string workHandle) => await UsingProfileContentAsync<User, Work>(userHandle, workHandle, async (work, _) =>
         {
-            return await AddContentRelationship(work.Id, UserContentRelationshipLabel.IsBookmarked);
+            return await AddContentRelationship(work.Id, AccountContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpDelete("{workHandle}/bookmark")]
-        public async Task<IActionResult> DeleteWorkBookmark(string userHandle, string workHandle) => await UsingUserContentAsync<Work>(userHandle, workHandle, async (work, _) =>
+        public async Task<IActionResult> DeleteWorkBookmark(string userHandle, string workHandle) => await UsingProfileContentAsync<User, Work>(userHandle, workHandle, async (work, _) =>
         {
-            return await DeleteContentRelationship(work.Id, UserContentRelationshipLabel.IsBookmarked);
+            return await DeleteContentRelationship(work.Id, AccountContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpPost("{workHandle}/like")]
-        public async Task<IActionResult> PostWorkLike(string userHandle, string workHandle) => await UsingUserContentAsync<Work>(userHandle, workHandle, async (work, _) =>
+        public async Task<IActionResult> PostWorkLike(string userHandle, string workHandle) => await UsingProfileContentAsync<User, Work>(userHandle, workHandle, async (work, _) =>
         {
-            return await AddContentRelationship(work.Id, UserContentRelationshipLabel.IsLiked);
+            return await AddContentRelationship(work.Id, AccountContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpDelete("{workHandle}/like")]
-        public async Task<IActionResult> DeleteWorkLike(string userHandle, string workHandle) => await UsingUserContentAsync<Work>(userHandle, workHandle, async (work, _) =>
+        public async Task<IActionResult> DeleteWorkLike(string userHandle, string workHandle) => await UsingProfileContentAsync<User, Work>(userHandle, workHandle, async (work, _) =>
         {
-            return await DeleteContentRelationship(work.Id, UserContentRelationshipLabel.IsLiked);
+            return await DeleteContentRelationship(work.Id, AccountContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpPost("{workHandle}/hide")]
-        public async Task<IActionResult> PostWorkHide(string userHandle, string workHandle) => await UsingUserContentAsync<Work>(userHandle, workHandle, async (work, _) =>
+        public async Task<IActionResult> PostWorkHide(string userHandle, string workHandle) => await UsingProfileContentAsync<User, Work>(userHandle, workHandle, async (work, _) =>
         {
-            return await AddContentRelationship(work.Id, UserContentRelationshipLabel.IsHidden);
+            return await AddContentRelationship(work.Id, AccountContentRelationshipLabel.IsHidden);
         });
 
         [Authorize]
         [HttpDelete("{workHandle}/hide")]
-        public async Task<IActionResult> DeleteWorkHide(string userHandle, string workHandle) => await UsingUserContentAsync<Work>(userHandle, workHandle, async (work, _) =>
+        public async Task<IActionResult> DeleteWorkHide(string userHandle, string workHandle) => await UsingProfileContentAsync<User, Work>(userHandle, workHandle, async (work, _) =>
         {
-            return await DeleteContentRelationship(work.Id, UserContentRelationshipLabel.IsHidden);
+            return await DeleteContentRelationship(work.Id, AccountContentRelationshipLabel.IsHidden);
         });
     }
 }

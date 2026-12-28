@@ -40,7 +40,7 @@ namespace Anatini.Server.Works
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetWork), new { spaceHandle = workSpace.Handle, workHandle = work.Handle }, await WorkDto.FromEntity(work).ToWorkResultAsync(AccountIdOrNull, BlobService, workProfile: workSpace));
+            return CreatedAtAction(nameof(GetWork), new { spaceHandle = workSpace.Handle, workHandle = work.Handle }, await WorkDto.FromEntity(work).ToWorkResultAsync(BlobService, workProfile: workSpace));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]
@@ -105,7 +105,7 @@ namespace Anatini.Server.Works
 
             await Context.SaveChangesAsync();
 
-            return Ok(await WorkDto.FromEntity(work).ToWorkResultAsync(AccountIdOrNull, BlobService, workProfile: workSpace));
+            return Ok(await WorkDto.FromEntity(work).ToWorkResultAsync(BlobService, workProfile: workSpace));
         }, new ContextSettings { AccessRequired = true, AsNoTracking = false });
 
         [HttpGet("{workHandle}")]
@@ -117,7 +117,7 @@ namespace Anatini.Server.Works
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetWork(string spaceHandle, string workHandle) => await UsingProfileContentDtoAsync<Space, Work, WorkDto>(spaceHandle, workHandle, async (work, workSpace) =>
         {
-            return Ok(await work.ToWorkResultAsync(AccountIdOrNull, BlobService, workProfile: workSpace));
+            return Ok(await work.ToWorkResultAsync(BlobService, workProfile: workSpace));
         }, new ContextSettings { IncludeRelationships = true });
 
         [HttpGet]
@@ -132,7 +132,7 @@ namespace Anatini.Server.Works
             if (TryGetAccountId(out Guid accountId))
             {
                 worksQueryable = worksQueryable
-                    .Include(work => work.AccountRelationships.Where(userContentRelationship => userContentRelationship.SourceAccountId == accountId))
+                    .Include(work => work.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId))
                     .ApplyFilters(accountId, worksQuery: worksQuery, worksProfileId: workSpace.Id);
             }
             else
@@ -159,7 +159,7 @@ namespace Anatini.Server.Works
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(works.Select(work => work.ToWorkResultAsync(AccountIdOrNull, BlobService, workProfile: workSpace))));
+            return Ok(await Task.WhenAll(works.Select(work => work.ToWorkResultAsync(BlobService, workProfile: workSpace))));
         });
 
         [Authorize]
