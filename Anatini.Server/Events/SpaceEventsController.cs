@@ -71,7 +71,7 @@ namespace Anatini.Server.Events
             if (TryGetAccountId(out Guid accountId))
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(userContentRelationship => userContentRelationship.SourceAccountId == accountId));
+                    .Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId));
 
                 eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => (eventOccurrence.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
             }

@@ -32,7 +32,7 @@ namespace Anatini.Server.Events
             if (TryGetAccountId(out Guid accountId))
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(userContentRelationship => userContentRelationship.SourceAccountId == accountId))
+                    .Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId))
                     .ApplyFilters(accountId, eventOccurrencesQuery: eventOccurrencesQuery, eventOccurrencesProfileId: eventOccurrenceSpace.Id);
             }
             else
