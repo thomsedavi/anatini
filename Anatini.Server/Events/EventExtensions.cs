@@ -11,14 +11,14 @@ namespace Anatini.Server.Events
 {
     public static class EventExtensions
     {
-        public static async Task<EventResult> ToEventResultAsync(this EventDto @event, Guid? userId, ProfileSummaryDto? eventProfile = null)
+        public static async Task<EventResult> ToEventResultAsync(this EventDto @event, ProfileSummaryDto? eventProfile = null)
         {
             if (@event is EventWithProfileDto eventWithProfile)
             {
                 eventProfile ??= eventWithProfile.Profile;
             }
 
-            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, _) = await ContentHelper.GetUserContentDetails(@event, userId, eventProfile);
+            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, _) = await ContentHelper.GetContentDetails(@event, eventProfile);
 
             return new EventResult
             {
@@ -39,7 +39,7 @@ namespace Anatini.Server.Events
             };
         }
 
-        public static async Task<EventOccurrenceResult> ToEventOccurrenceResultAsync(this EventOccurrenceDto eventOccurrence, Guid? userId, IBlobService? blobService = null, ProfileSummaryDto? eventOccurrenceProfile = null)
+        public static async Task<EventOccurrenceResult> ToEventOccurrenceResultAsync(this EventOccurrenceDto eventOccurrence, IBlobService? blobService = null, ProfileSummaryDto? eventOccurrenceProfile = null)
         {
             var @event = eventOccurrence.Event ?? throw new InvalidOperationException();
 
@@ -48,7 +48,7 @@ namespace Anatini.Server.Events
                 eventOccurrenceProfile ??= eventOccurrenceWithProfile.Profile;
             }
 
-            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, profile) = await ContentHelper.GetUserContentDetails(eventOccurrence, userId, eventOccurrenceProfile, blobService);
+            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, profile) = await ContentHelper.GetContentDetails(eventOccurrence, eventOccurrenceProfile, blobService);
 
             return new EventOccurrenceResult
             {

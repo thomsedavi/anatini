@@ -1,8 +1,7 @@
 ﻿using Anatini.Server.Contents;
 using Anatini.Server.Context.Entities;
-using Anatini.Server.Dtos;
 using Anatini.Server.Dtos.Notes;
-using Anatini.Server.Dtos.Users;
+using Anatini.Server.Dtos.Profiles;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Results;
@@ -12,22 +11,21 @@ namespace Anatini.Server.Notes
 {
     public static class NoteExtensions
     {
-        public static async Task<NoteResult> ToNoteResultAsync(this NoteDto note, Guid? userId, IBlobService? blobService = null, UserSummaryDto? noteUser = null, SpaceSummaryDto? noteSpace = null)
+        public static async Task<NoteResult> ToNoteResultAsync(this NoteDto note, IBlobService? blobService = null, ProfileSummaryDto? noteProfile = null)
         {
             var publishedAtUtc = note.PublishedAtUtc ?? throw new InvalidOperationException();
 
-            if (note is NoteWithOwnersDto noteWithOwners)
+            if (note is NoteWithProfileDto noteWithProfile)
             {
-                noteUser ??= noteWithOwners.User;
-                noteSpace ??= noteWithOwners.Space;
+                noteProfile ??= noteWithProfile.Profile;
             }
 
-            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, owner) = await ContentHelper.GetUserContentDetails(note, userId, noteUser, noteSpace, blobService);
+            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, profileSummary) = await ContentHelper.GetContentDetails(note, noteProfile, blobService);
 
             return new NoteResult
             {
                 Id = note.Id,
-                Owner = owner,
+                Profile = profileSummary,
                 Handle = note.Handle,
                 Body = note.Body,
                 Visibility = note.Visibility.ToString(),
@@ -42,7 +40,7 @@ namespace Anatini.Server.Notes
             };
         }
 
-        public static IQueryable<Note> ApplyFilters(this IQueryable<Note> notesQueryable, Guid? sourceUserId = null, NotesQuery? notesQuery = null, Guid? notesUserId = null, Guid? notesSpaceId = null)
+        public static IQueryable<Note> ApplyFilters(this IQueryable<Note> notesQueryable, Guid? sourceUserId = null, NotesQuery? notesQuery = null, Guid? notesProfileId = null)
         {
             var utcNow = DateTime.UtcNow;
 
@@ -54,7 +52,7 @@ namespace Anatini.Server.Notes
                 if (notesQuery != null)
                 {
                     notesQueryable = notesQueryable
-                        .ApplyContentsFilters(sourceUserId.Value, notesQuery, notesUserId, notesSpaceId);
+                        .ApplyContentsFilters(sourceUserId.Value, notesQuery, notesProfileId);
                 }
             }
             else

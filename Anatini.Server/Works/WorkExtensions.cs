@@ -1,7 +1,6 @@
 ﻿using Anatini.Server.Contents;
 using Anatini.Server.Context.Entities;
-using Anatini.Server.Dtos;
-using Anatini.Server.Dtos.Users;
+using Anatini.Server.Dtos.Profiles;
 using Anatini.Server.Dtos.Works;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
@@ -12,20 +11,19 @@ namespace Anatini.Server.Works
 {
     public static class WorkExtensions
     {
-        public static async Task<WorkResult> ToWorkResultAsync(this WorkDto work, Guid? userId, IBlobService? blobService = null, UserSummaryDto? workUser = null, SpaceSummaryDto? workSpace = null)
+        public static async Task<WorkResult> ToWorkResultAsync(this WorkDto work, IBlobService? blobService = null, ProfileSummaryDto? workProfile = null)
         {
-            if (work is WorkWithOwnersDto workWithOwners)
+            if (work is WorkWithProfileDto workWithProfile)
             {
-                workUser ??= workWithOwners.User;
-                workSpace ??= workWithOwners.Space;
+                workProfile ??= workWithProfile.Profile;
             }
 
-            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, ownerSummary) = await ContentHelper.GetUserContentDetails(work, userId, workUser, workSpace, blobService);
+            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, profileSummary) = await ContentHelper.GetContentDetails(work, workProfile, blobService);
 
             return new WorkResult
             {
                 Id = work.Id,
-                Owner = ownerSummary,
+                Profile = profileSummary,
                 Handle = work.Handle,
                 Title = work.Title ?? throw new InvalidOperationException(),
                 Body = work.Body,
@@ -41,7 +39,7 @@ namespace Anatini.Server.Works
             };
         }
 
-        public static IQueryable<Work> ApplyFilters(this IQueryable<Work> worksQueryable, Guid? sourceUserId = null, WorksQuery? worksQuery = null, Guid? worksUserId = null, Guid? worksSpaceId = null)
+        public static IQueryable<Work> ApplyFilters(this IQueryable<Work> worksQueryable, Guid? sourceUserId = null, WorksQuery? worksQuery = null, Guid? worksProfileId = null)
         {
             var utcNow = DateTime.UtcNow;
 
@@ -53,7 +51,7 @@ namespace Anatini.Server.Works
                 if (worksQuery != null)
                 {
                     worksQueryable = worksQueryable
-                        .ApplyContentsFilters(sourceUserId.Value, worksQuery, worksUserId, worksSpaceId);
+                        .ApplyContentsFilters(sourceUserId.Value, worksQuery, worksProfileId);
                 }
             }
             else
