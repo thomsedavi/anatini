@@ -63,42 +63,42 @@ namespace Anatini.Server.Works
 
         [Authorize]
         [HttpPost("{workId:guid}/bookmark")]
-        public async Task<IActionResult> PostWorkBookmark(Guid workId) => await UsingContentAsync<Work>(workId, async (work) =>
+        public async Task<IActionResult> PostWorkBookmark(Guid workId) => await UsingWorkDtoAsync(workId, async (work) =>
         {
             return await AddContentRelationship(work.Id, AccountContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpDelete("{workId:guid}/bookmark")]
-        public async Task<IActionResult> DeleteWorkBookmark(Guid workId) => await UsingContentAsync<Work>(workId, async (work) =>
+        public async Task<IActionResult> DeleteWorkBookmark(Guid workId) => await UsingWorkDtoAsync(workId, async (work) =>
         {
             return await DeleteContentRelationship(work.Id, AccountContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpPost("{workId:guid}/like")]
-        public async Task<IActionResult> PostWorkLike(Guid workId) => await UsingContentAsync<Work>(workId, async (work) =>
+        public async Task<IActionResult> PostWorkLike(Guid workId) => await UsingWorkDtoAsync(workId, async (work) =>
         {
             return await AddContentRelationship(work.Id, AccountContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpDelete("{workId:guid}/like")]
-        public async Task<IActionResult> DeleteWorkLike(Guid workId) => await UsingContentAsync<Work>(workId, async (work) =>
+        public async Task<IActionResult> DeleteWorkLike(Guid workId) => await UsingWorkDtoAsync(workId, async (work) =>
         {
             return await DeleteContentRelationship(work.Id, AccountContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpPost("{workId:guid}/hide")]
-        public async Task<IActionResult> PostWorkHide(Guid workId) => await UsingContentAsync<Work>(workId, async (work) =>
+        public async Task<IActionResult> PostWorkHide(Guid workId) => await UsingWorkDtoAsync(workId, async (work) =>
         {
             return await AddContentRelationship(work.Id, AccountContentRelationshipLabel.IsHidden);
         });
 
         [Authorize]
         [HttpDelete("{workId:guid}/hide")]
-        public async Task<IActionResult> DeleteWorkHide(Guid workId) => await UsingContentAsync<Work>(workId, async (work) =>
+        public async Task<IActionResult> DeleteWorkHide(Guid workId) => await UsingWorkDtoAsync(workId, async (work) =>
         {
             return await DeleteContentRelationship(work.Id, AccountContentRelationshipLabel.IsHidden);
         });
