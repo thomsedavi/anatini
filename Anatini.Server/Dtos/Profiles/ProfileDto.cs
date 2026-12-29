@@ -11,8 +11,8 @@ namespace Anatini.Server.Dtos.Profiles
         public string? About { get; set; }
         public required Visibility Visibility { get; set; }
         public ImageDto? IconImage { get; set; }
+        public required ICollection<ProfileSettingDto> Settings { get; set; }
         public ICollection<AccountProfileRelationshipSummaryDto>? AccountRelationships { get; set; }
-        public virtual ICollection<ProfileSettingDto> Settings { get; set; } = [];
     }
 
     public class ProfileSettingDto
