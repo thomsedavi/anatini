@@ -84,21 +84,35 @@ namespace Anatini.Server.Authentication
                 return NotFound();
             }
 
-            var (identityResult, account) = await AccountManager.AddAccountAsync(signUpForm.Password, accountEmail);
+            await using var transaction = await Context.Database.BeginTransactionAsync();
 
-            if (!identityResult.Succeeded)
+            try
+            {
+                var (identityResult, account) = await AccountManager.AddAccountAsync(signUpForm.Password, accountEmail);
+
+                if (!identityResult.Succeeded)
+                {
+                    // TODO log errors
+                    await transaction.RollbackAsync();
+                    return Problem();
+                }
+
+                Context.AddUser(account.Id, signUpForm.Name, signUpForm.Visibility, NormalizeHandleOrNull(signUpForm.Handle));
+
+                await Context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                await signInManager.SignInAsync(account, isPersistent: signUpForm.IsPersistent ?? false);
+
+                return Ok(await GetAccountResponse());
+            }
+            catch
             {
                 // TODO log errors
-                return Problem();
+                await transaction.RollbackAsync();
+                throw;
             }
-
-            Context.AddUser(account.Id, signUpForm.Name, signUpForm.Visibility, NormalizeHandleOrNull(signUpForm.Handle));
-
-            await Context.SaveChangesAsync();
-
-            await signInManager.SignInAsync(account, isPersistent: signUpForm.IsPersistent ?? false);
-
-            return Ok(await GetAccountResponse());
         }
 
         [Authorize]
