@@ -5,6 +5,6 @@
         public bool? IsAuthenticated { get; set; }
         public bool? IsTrusted { get; set; }
         public Guid? AccountId { get; set; }
-        public IEnumerable<ProfileResult>? Profiles { get; set; }
+        public IEnumerable<ProfileSummaryResult>? Profiles { get; set; }
     }
 }
