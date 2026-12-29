@@ -6,7 +6,7 @@ namespace Anatini.Server.Context.Entities.Extensions
 {
     public static class EventContextExtensions
     {
-        public static Event AddUserEvent(this ApplicationDbContext context, Guid userId, CreateEvent createEvent, Status status, string body)
+        public static Event AddProfileEvent(this ApplicationDbContext context, Guid profileId, CreateEvent createEvent, Status status, string body)
         {
             var eventId = Guid.CreateVersion7();
             var utcNow = DateTime.UtcNow;
@@ -14,47 +14,19 @@ namespace Anatini.Server.Context.Entities.Extensions
             var @event = new Event
             {
                 Id = eventId,
-                UserId = userId,
-                Status = status,
+                ProfileId = profileId,
                 Type = ContentType.Event,
-                Visibility = createEvent.Visibility,
-                Title = createEvent.Title,
-                Body = body,
-                ConcurrencyStamp = Guid.NewGuid().ToString(),
-                StartsAtUtc = createEvent.StartsAtNz.ConvertNzToUtc(),
-                EndsAtUtc = createEvent.EndsAtNz?.ConvertNzToUtc(),
-                CreatedAtUtc = utcNow,
-                UpdatedAtUtc = utcNow,
                 Handle = createEvent.Handle ?? eventId.ToString(),
-                PublishedAtUtc = createEvent.PublishedAtNz?.ConvertNzToUtc().Truncate(),
-                TimeZoneId = "Pacific/Auckland"
-            };
-
-            context.Add(@event);
-
-            return @event;
-        }
-
-        public static Event AddSpaceEvent(this ApplicationDbContext context, Guid spaceId, CreateEvent createEvent, Status status, string body)
-        {
-            var eventId = Guid.CreateVersion7();
-            var utcNow = DateTime.UtcNow;
-
-            var @event = new Event
-            {
-                Id = eventId,
-                SpaceId = spaceId,
-                Status = status,
-                Type = ContentType.Event,
-                Visibility = createEvent.Visibility,
                 Title = createEvent.Title,
                 Body = body,
+                Status = status,
+                Visibility = createEvent.Visibility,
                 ConcurrencyStamp = Guid.NewGuid().ToString(),
                 StartsAtUtc = createEvent.StartsAtNz.ConvertNzToUtc(),
                 EndsAtUtc = createEvent.EndsAtNz?.ConvertNzToUtc(),
                 CreatedAtUtc = utcNow,
                 UpdatedAtUtc = utcNow,
-                Handle = eventId.ToString(),
+                PublishedAtUtc = createEvent.PublishedAtNz?.ConvertNzToUtc().Truncate(),
                 TimeZoneId = "Pacific/Auckland"
             };
 
@@ -75,8 +47,7 @@ namespace Anatini.Server.Context.Entities.Extensions
                     Handle = @event.StartsAtUtc.ConvertUtcToNz().GetDate(),
                     ParentId = @event.Id,
                     Type = ContentType.EventOccurrence,
-                    UserId = @event.UserId,
-                    SpaceId = @event.SpaceId,
+                    ProfileId = @event.ProfileId,
                     Title = @event.Title ?? throw new InvalidOperationException(),
                     StartsAtUtc = @event.StartsAtUtc,
                     EndsAtUtc = @event.EndsAtUtc ?? throw new InvalidOperationException(),
@@ -109,8 +80,7 @@ namespace Anatini.Server.Context.Entities.Extensions
                         Handle = occurrenceNz.Item1.GetDate(),
                         Type = ContentType.EventOccurrence,
                         ParentId = @event.Id,
-                        UserId = @event.UserId,
-                        SpaceId = @event.SpaceId,
+                        ProfileId = @event.ProfileId,
                         Title = @event.Title ?? throw new InvalidOperationException(),
                         StartsAtUtc = occurrenceNz.Item1.ConvertNzToUtc(),
                         EndsAtUtc = occurrenceNz.Item2.ConvertNzToUtc(),

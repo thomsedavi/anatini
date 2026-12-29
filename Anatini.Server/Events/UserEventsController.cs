@@ -33,7 +33,7 @@ namespace Anatini.Server.Events
                 return BadRequest(new { error = "Unknown error" });
             }
 
-            var @event = Context.AddUserEvent(profileSummary.Id, createEvent, createEvent.Status ?? Status.Published, validationResult.SanitizedHtml);
+            var @event = Context.AddProfileEvent(profileSummary.Id, createEvent, createEvent.Status ?? Status.Published, validationResult.SanitizedHtml);
 
             Context.AddEventOccurrences(@event, createEvent.Status ?? Status.Published);
 
