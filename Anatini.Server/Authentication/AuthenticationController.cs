@@ -166,9 +166,9 @@ namespace Anatini.Server.Authentication
                 IsAuthenticated = false
             };
 
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
-                var account = await Context.Accounts.FirstOrDefaultAsync(account => account.Id == accountId);
+                var account = await Context.Accounts.FirstOrDefaultAsync(account => account.Id == requesterAccountId);
 
                 if (account != null)
                 {
@@ -177,7 +177,7 @@ namespace Anatini.Server.Authentication
                     response.AccountId = account.Id;
 
                     var profiles = await Context.Profiles
-                        .Where(profile => profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
+                        .Where(profile => profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
                         .Select(ProfileSummaryDto.ProjectionWithRelationships)
                         .ToListAsync();
 

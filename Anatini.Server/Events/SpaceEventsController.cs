@@ -68,10 +68,10 @@ namespace Anatini.Server.Events
                 .Where(eventOccurrence => eventOccurrence.ParentId == @event.Id)
                 .Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId));
+                    .Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == requesterAccountId));
 
                 eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => (eventOccurrence.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
             }

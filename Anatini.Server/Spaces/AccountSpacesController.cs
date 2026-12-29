@@ -2,7 +2,7 @@
 using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
 using Anatini.Server.Dtos.Spaces;
-using Anatini.Server.Enums;
+using Anatini.Server.Expressions;
 using Anatini.Server.Images.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -20,9 +20,20 @@ namespace Anatini.Server.Spaces
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetSpaces(Guid accountId) => await UsingAccountDtoAsync(accountId, async (account) =>
         {
-            var spaces = await Context.Spaces
+            var spacesQuery = Context.Spaces
                 .AsNoTracking()
-                .Where(space => space.AccountRelationships.Any(userSpaceRelationship => userSpaceRelationship.SourceAccountId == account.Id && userSpaceRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
+                .Where(ProfileExpressions.ProfileIsOwnedByAccount<Space>(account.Id));
+
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
+            {
+                spacesQuery = spacesQuery.Where(ProfileExpressions.ProfileIsVisibleToAccount<Space>(requesterAccountId));
+            }
+            else
+            {
+                spacesQuery = spacesQuery.Where(ProfileExpressions.ProfileIsVisibleToPublic<Space>());
+            }
+
+            var spaces = await spacesQuery
                 .Select(IsAuthenticated ? SpaceDto.ProjectionWithRelationships : SpaceDto.Projection)
                 .ToListAsync();
 

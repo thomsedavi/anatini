@@ -29,13 +29,13 @@ namespace Anatini.Server.Events
                     .ThenInclude(profile => profile!.Images)
                 .Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId))
+                    .Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == requesterAccountId))
                     .Include(eventOccurrence => eventOccurrence.Profile)
-                        .ThenInclude(profile => profile!.AccountRelationships.Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId))
-                    .ApplyFilters(accountId, eventOccurrencesQuery: eventOccurrencesQuery);
+                        .ThenInclude(profile => profile!.AccountRelationships.Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId))
+                    .ApplyFilters(requesterAccountId, eventOccurrencesQuery: eventOccurrencesQuery);
             }
             else
             {

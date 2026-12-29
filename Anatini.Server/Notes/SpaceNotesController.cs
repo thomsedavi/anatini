@@ -27,11 +27,11 @@ namespace Anatini.Server.Notes
 
             notesQueryable = notesQueryable.AsNoTracking();
 
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
                 notesQueryable = notesQueryable
-                    .Include(note => note.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId))
-                    .ApplyFilters(accountId, notesQuery: notesQuery, notesProfileId: notesSpace.Id);
+                    .Include(note => note.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == requesterAccountId))
+                    .ApplyFilters(requesterAccountId, notesQuery: notesQuery, notesProfileId: notesSpace.Id);
             }
             else
             {

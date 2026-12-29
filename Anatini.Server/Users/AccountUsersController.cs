@@ -54,16 +54,16 @@ namespace Anatini.Server.Users
 
         private async Task<IActionResult> AddUserUserRelationship(ApplicationDbContext context, Guid targetUserId, AccountProfileRelationshipLabel label)
         {
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
-                if (label == AccountProfileRelationshipLabel.IsTrusted && await context.AccountProfileRelationships.AnyAsync(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId && accountProfileRelationship.TargetProfileId == targetUserId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
+                if (label == AccountProfileRelationshipLabel.IsTrusted && await context.AccountProfileRelationships.AnyAsync(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.TargetProfileId == targetUserId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
                 {
                     return BadRequest();
                 }
 
                 var accountProfileRelationship = new AccountProfileRelationship
                 {
-                    SourceAccountId = accountId,
+                    SourceAccountId = requesterAccountId,
                     TargetProfileId = targetUserId,
                     Label = label,
                     CreatedAtUtc = DateTime.UtcNow
@@ -89,14 +89,14 @@ namespace Anatini.Server.Users
 
         private async Task<IActionResult> DeleteUserUserRelationship(ApplicationDbContext context, Guid targetUserId, AccountProfileRelationshipLabel label)
         {
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
-                if (label == AccountProfileRelationshipLabel.IsTrusted && await context.AccountProfileRelationships.AnyAsync(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId && accountProfileRelationship.TargetProfileId == targetUserId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
+                if (label == AccountProfileRelationshipLabel.IsTrusted && await context.AccountProfileRelationships.AnyAsync(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.TargetProfileId == targetUserId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
                 {
                     return BadRequest();
                 }
 
-                var accountProfileRelationship = await context.AccountProfileRelationships.FirstOrDefaultAsync(accountProfileRelationship => accountProfileRelationship.TargetProfileId == targetUserId && accountProfileRelationship.SourceAccountId == accountId && accountProfileRelationship.Label == label);
+                var accountProfileRelationship = await context.AccountProfileRelationships.FirstOrDefaultAsync(accountProfileRelationship => accountProfileRelationship.TargetProfileId == targetUserId && accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == label);
 
                 if (accountProfileRelationship != null)
                 {

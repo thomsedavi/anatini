@@ -129,11 +129,11 @@ namespace Anatini.Server.Works
 
             worksQueryable = worksQueryable.AsNoTracking();
 
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
                 worksQueryable = worksQueryable
-                    .Include(work => work.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId))
-                    .ApplyFilters(accountId, worksQuery: worksQuery, worksProfileId: workSpace.Id);
+                    .Include(work => work.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == requesterAccountId))
+                    .ApplyFilters(requesterAccountId, worksQuery: worksQuery, worksProfileId: workSpace.Id);
             }
             else
             {

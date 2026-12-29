@@ -26,13 +26,13 @@ namespace Anatini.Server.Works
                 .Include(work => work.Profile)
                     .ThenInclude(profile => profile!.Images);
 
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
                 worksQueryable = worksQueryable
-                    .Include(work => work.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId))
+                    .Include(work => work.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == requesterAccountId))
                     .Include(work => work.Profile)
-                        .ThenInclude(profile => profile!.AccountRelationships.Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId))
-                    .ApplyFilters(accountId, worksQuery: worksQuery);
+                        .ThenInclude(profile => profile!.AccountRelationships.Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId))
+                    .ApplyFilters(requesterAccountId, worksQuery: worksQuery);
             }
             else
             {

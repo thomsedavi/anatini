@@ -40,11 +40,11 @@ namespace Anatini.Server.Notes
             };
         }
 
-        public static IQueryable<Note> ApplyFilters(this IQueryable<Note> notesQueryable, Guid? sourceUserId = null, NotesQuery? notesQuery = null, Guid? notesProfileId = null)
+        public static IQueryable<Note> ApplyFilters(this IQueryable<Note> notesQueryable, Guid? requesterAccountId = null, NotesQuery? notesQuery = null, Guid? notesProfileId = null)
         {
             var utcNow = DateTime.UtcNow;
 
-            if (sourceUserId.HasValue)
+            if (requesterAccountId.HasValue)
             {
                 notesQueryable = notesQueryable
                     .Where(note => (note.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
@@ -52,7 +52,7 @@ namespace Anatini.Server.Notes
                 if (notesQuery != null)
                 {
                     notesQueryable = notesQueryable
-                        .ApplyContentsFilters(sourceUserId.Value, notesQuery, notesProfileId);
+                        .ApplyContentsFilters(requesterAccountId.Value, notesQuery, notesProfileId);
                 }
             }
             else

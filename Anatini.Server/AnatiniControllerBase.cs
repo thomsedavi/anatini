@@ -33,10 +33,9 @@ namespace Anatini.Server
         public UserManager<Account> AccountManager => accountManager;
         public IBlobService BlobService => blobService;
         private IAuthorizationService AuthorizationService => HttpContext.RequestServices.GetRequiredService<IAuthorizationService>();
-        public Guid? AccountIdOrNull => TryGetAccountId(out Guid accountId) ? accountId : null;
 
         [NonAction]
-        public bool TryGetAccountId(out Guid accountId) => Guid.TryParse(Account.FindFirstValue(ClaimTypes.NameIdentifier), out accountId);
+        public bool TryGetRequesterAccountId(out Guid accountId) => Guid.TryParse(Account.FindFirstValue(ClaimTypes.NameIdentifier), out accountId);
         [NonAction]
         public string NormalizeHandle(string handle) => handle.ToLower();
         [NonAction]
@@ -80,11 +79,11 @@ namespace Anatini.Server
                 .Include(account => account.ProfileRelationships.Where(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
                     .ThenInclude(accountProfileRelationship => accountProfileRelationship.TargetProfile);
 
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
                 var account = await accountsQueryable
                     .Select(IsAuthenticated ? AccountDto.ProjectionWithRelationships : AccountDto.Projection)
-                    .FirstOrDefaultAsync(account => account.Id == accountId);
+                    .FirstOrDefaultAsync(account => account.Id == requesterAccountId);
 
                 if (account == null)
                 {
@@ -111,9 +110,9 @@ namespace Anatini.Server
                     profilesQueryable = profilesQueryable.Include(profile => profile.Images);
                 }
 
-                if (settings.IncludeRelationships && TryGetAccountId(out Guid accountId))
+                if (settings.IncludeRelationships && TryGetRequesterAccountId(out Guid requesterAccountId))
                 {
-                    profilesQueryable = profilesQueryable.Include(profile => profile.AccountRelationships.Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId));
+                    profilesQueryable = profilesQueryable.Include(profile => profile.AccountRelationships.Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId));
                 }
             }
 
@@ -169,9 +168,9 @@ namespace Anatini.Server
                     profilesQueryable = profilesQueryable.Include(profile => profile.Images);
                 }
 
-                if (settings.IncludeRelationships && TryGetAccountId(out Guid accountId))
+                if (settings.IncludeRelationships && TryGetRequesterAccountId(out Guid requesterAccountId))
                 {
-                    profilesQueryable = profilesQueryable.Include(profile => profile.AccountRelationships.Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId));
+                    profilesQueryable = profilesQueryable.Include(profile => profile.AccountRelationships.Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId));
                 }
             }
 
@@ -224,9 +223,9 @@ namespace Anatini.Server
                     profilesQueryable = profilesQueryable.Include(profile => profile.Images);
                 }
 
-                if (settings.IncludeRelationships && TryGetAccountId(out Guid accountId))
+                if (settings.IncludeRelationships && TryGetRequesterAccountId(out Guid requesterAccountId))
                 {
-                    profilesQueryable = profilesQueryable.Include(profile => profile.AccountRelationships.Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId));
+                    profilesQueryable = profilesQueryable.Include(profile => profile.AccountRelationships.Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId));
                 }
             }
 
@@ -313,11 +312,11 @@ namespace Anatini.Server
 
             contentsQueryable = contentsQueryable.AsNoTracking();
 
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
-                contentsQueryable = contentsQueryable.Include(content => content.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId));
+                contentsQueryable = contentsQueryable.Include(content => content.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == requesterAccountId));
 
-                contentsQueryable = contentsQueryable.Where(content => content.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned) || (content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow)));
+                contentsQueryable = contentsQueryable.Where(content => content.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned) || (content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow)));
             }
             else
             {
@@ -373,11 +372,11 @@ namespace Anatini.Server
                 }
             }
 
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
-                contentsQueryable = contentsQueryable.Include(content => content.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId));
+                contentsQueryable = contentsQueryable.Include(content => content.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == requesterAccountId));
 
-                contentsQueryable = contentsQueryable.Where(content => content.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned) || (content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow)));
+                contentsQueryable = contentsQueryable.Where(content => content.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned) || (content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow)));
             }
             else
             {
@@ -417,12 +416,12 @@ namespace Anatini.Server
                 .AsNoTracking()
                 .Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId));
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == requesterAccountId));
 
                 eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Where(eventOccurrence => eventOccurrence.Status == Status.Published || eventOccurrence.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned));
+                    .Where(eventOccurrence => eventOccurrence.Status == Status.Published || eventOccurrence.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned));
             }
             else
             {
@@ -484,11 +483,11 @@ namespace Anatini.Server
 
             eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId));
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == requesterAccountId));
 
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.Status == Status.Published || eventOccurrence.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned));
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.Status == Status.Published || eventOccurrence.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned));
             }
             else
             {
@@ -547,9 +546,9 @@ namespace Anatini.Server
 
             eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId));
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == requesterAccountId));
             }
             else
             {
@@ -662,11 +661,11 @@ namespace Anatini.Server
         [NonAction]
         public async Task<IActionResult> AddContentRelationship(Guid contentId, AccountContentRelationshipLabel label)
         {
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
                 var accountContentRelationship = new AccountContentRelationship
                 {
-                    SourceAccountId = accountId,
+                    SourceAccountId = requesterAccountId,
                     TargetContentId = contentId,
                     Label = label,
                     CreatedAtUtc = DateTime.UtcNow
@@ -693,9 +692,9 @@ namespace Anatini.Server
         [NonAction]
         public async Task<IActionResult> DeleteContentRelationship(Guid contentId, AccountContentRelationshipLabel label)
         {
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
-                var accountContentRelationship = await context.AccountContentRelationships.FirstOrDefaultAsync(accountContentRelationship => accountContentRelationship.TargetContentId == contentId && accountContentRelationship.SourceAccountId == accountId && accountContentRelationship.Label == label);
+                var accountContentRelationship = await context.AccountContentRelationships.FirstOrDefaultAsync(accountContentRelationship => accountContentRelationship.TargetContentId == contentId && accountContentRelationship.SourceAccountId == requesterAccountId && accountContentRelationship.Label == label);
 
                 if (accountContentRelationship != null)
                 {
@@ -714,11 +713,11 @@ namespace Anatini.Server
         [NonAction]
         public async Task<IActionResult> AddProfileRelationship(Guid profileId, AccountProfileRelationshipLabel label)
         {
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
                 var accountProfileRelationship = new AccountProfileRelationship
                 {
-                    SourceAccountId = accountId,
+                    SourceAccountId = requesterAccountId,
                     TargetProfileId = profileId,
                     Label = label,
                     CreatedAtUtc = DateTime.UtcNow
@@ -745,9 +744,9 @@ namespace Anatini.Server
         [NonAction]
         public async Task<IActionResult> DeleteProfileRelationship(Guid profileId, AccountProfileRelationshipLabel label)
         {
-            if (TryGetAccountId(out Guid accountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId))
             {
-                var accountProfileRelationship = await context.AccountProfileRelationships.FirstOrDefaultAsync(accountProfileRelationship => accountProfileRelationship.TargetProfileId == profileId && accountProfileRelationship.SourceAccountId == accountId && accountProfileRelationship.Label == label);
+                var accountProfileRelationship = await context.AccountProfileRelationships.FirstOrDefaultAsync(accountProfileRelationship => accountProfileRelationship.TargetProfileId == profileId && accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == label);
 
                 if (accountProfileRelationship != null)
                 {
