@@ -26,6 +26,379 @@ namespace Anatini.Server.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Anatini.Server.Context.Entities.Account", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasColumnOrder(0);
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("access_failed_count")
+                        .HasColumnOrder(9);
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("text")
+                        .HasColumnName("concurrency_stamp")
+                        .HasColumnOrder(10);
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc")
+                        .HasColumnOrder(15);
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("email")
+                        .HasColumnOrder(1);
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("email_confirmed")
+                        .HasColumnOrder(11);
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("lockout_enabled")
+                        .HasColumnOrder(8);
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lockout_end")
+                        .HasColumnOrder(7);
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("normalized_email")
+                        .HasColumnOrder(13);
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("normalized_user_name")
+                        .HasColumnOrder(14);
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("text")
+                        .HasColumnName("password_hash")
+                        .HasColumnOrder(4);
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("phone_number")
+                        .HasColumnOrder(2);
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("phone_number_confirmed")
+                        .HasColumnOrder(12);
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("text")
+                        .HasColumnName("security_stamp")
+                        .HasColumnOrder(5);
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("two_factor_enabled")
+                        .HasColumnOrder(6);
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc")
+                        .HasColumnOrder(16);
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("user_name")
+                        .HasColumnOrder(3);
+
+                    b.HasKey("Id")
+                        .HasName("pk_accounts");
+
+                    b.HasIndex("NormalizedEmail")
+                        .IsUnique()
+                        .HasDatabaseName("ix_accounts_normalized_email");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("ix_accounts_normalized_user_name");
+
+                    b.ToTable("accounts", (string)null);
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountClaim", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id")
+                        .HasColumnOrder(0);
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id")
+                        .HasColumnOrder(1);
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("text")
+                        .HasColumnName("claim_type")
+                        .HasColumnOrder(2);
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("text")
+                        .HasColumnName("claim_value")
+                        .HasColumnOrder(3);
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_account_claims");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_account_claims_account_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_account_claims_user_id");
+
+                    b.ToTable("account_claims", (string)null);
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountContentRelationship", b =>
+                {
+                    b.Property<Guid>("SourceAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_account_id")
+                        .HasColumnOrder(0);
+
+                    b.Property<Guid>("TargetContentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_content_id")
+                        .HasColumnOrder(1);
+
+                    b.Property<int>("Label")
+                        .HasColumnType("integer")
+                        .HasColumnName("label")
+                        .HasColumnOrder(2);
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc")
+                        .HasColumnOrder(3);
+
+                    b.HasKey("SourceAccountId", "TargetContentId", "Label")
+                        .HasName("pk_account_content_relationships");
+
+                    b.HasIndex("TargetContentId", "Label", "SourceAccountId")
+                        .HasDatabaseName("ix_account_content_relationships_target_content_id_label_sourc");
+
+                    b.ToTable("account_content_relationships", (string)null);
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountEmail", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasColumnOrder(0);
+
+                    b.Property<Guid?>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id")
+                        .HasColumnOrder(1);
+
+                    b.Property<string>("ConfirmationCode")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("confirmation_code")
+                        .HasColumnOrder(3);
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc")
+                        .HasColumnOrder(6);
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("email")
+                        .HasColumnOrder(2);
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("email_confirmed")
+                        .HasColumnOrder(4);
+
+                    b.Property<string>("NormalizedEmail")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("normalized_email")
+                        .HasColumnOrder(5);
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc")
+                        .HasColumnOrder(7);
+
+                    b.HasKey("Id")
+                        .HasName("pk_account_emails");
+
+                    b.HasIndex("NormalizedEmail")
+                        .IsUnique()
+                        .HasDatabaseName("ix_account_emails_normalized_email");
+
+                    b.HasIndex("AccountId", "CreatedAtUtc")
+                        .HasDatabaseName("ix_account_emails_null_account_id_created_at_utc")
+                        .HasFilter("account_id IS NULL");
+
+                    b.ToTable("account_emails", (string)null);
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountLogin", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("text")
+                        .HasColumnName("login_provider")
+                        .HasColumnOrder(0);
+
+                    b.Property<string>("ProviderKey")
+                        .HasColumnType("text")
+                        .HasColumnName("provider_key")
+                        .HasColumnOrder(1);
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id")
+                        .HasColumnOrder(3);
+
+                    b.Property<string>("ProviderDisplayName")
+                        .HasColumnType("text")
+                        .HasColumnName("provider_display_name")
+                        .HasColumnOrder(2);
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("LoginProvider", "ProviderKey")
+                        .HasName("pk_account_logins");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_account_logins_account_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_account_logins_user_id");
+
+                    b.ToTable("account_logins", (string)null);
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountProfileRelationship", b =>
+                {
+                    b.Property<Guid>("SourceAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_account_id")
+                        .HasColumnOrder(0);
+
+                    b.Property<Guid>("TargetProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_profile_id")
+                        .HasColumnOrder(1);
+
+                    b.Property<int>("Label")
+                        .HasColumnType("integer")
+                        .HasColumnName("label")
+                        .HasColumnOrder(2);
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc")
+                        .HasColumnOrder(3);
+
+                    b.HasKey("SourceAccountId", "TargetProfileId", "Label")
+                        .HasName("pk_account_profile_relationships");
+
+                    b.HasIndex("TargetProfileId", "Label", "SourceAccountId")
+                        .HasDatabaseName("ix_account_profile_relationships_target_profile_id_label_sourc");
+
+                    b.ToTable("account_profile_relationships", (string)null);
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountRole", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id")
+                        .HasColumnOrder(0);
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("role_id")
+                        .HasColumnOrder(1);
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("AccountId", "RoleId")
+                        .HasName("pk_user_roles");
+
+                    b.HasIndex("RoleId")
+                        .HasDatabaseName("ix_user_roles_role_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_user_roles_user_id");
+
+                    b.ToTable("user_roles", (string)null);
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountToken", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id")
+                        .HasColumnOrder(0);
+
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("text")
+                        .HasColumnName("login_provider")
+                        .HasColumnOrder(1);
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text")
+                        .HasColumnName("name")
+                        .HasColumnOrder(2);
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("text")
+                        .HasColumnName("value")
+                        .HasColumnOrder(3);
+
+                    b.HasKey("AccountId", "LoginProvider", "Name")
+                        .HasName("pk_account_tokens");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_account_tokens_user_id");
+
+                    b.ToTable("account_tokens", (string)null);
+                });
+
             modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationRole", b =>
                 {
                     b.Property<Guid>("Id")
@@ -96,497 +469,6 @@ namespace Anatini.Server.Migrations
                     b.ToTable("role_claims", (string)null);
                 });
 
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUser", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id")
-                        .HasColumnOrder(0);
-
-                    b.Property<string>("About")
-                        .HasColumnType("text")
-                        .HasColumnName("about")
-                        .HasColumnOrder(7);
-
-                    b.Property<int>("AccessFailedCount")
-                        .HasColumnType("integer")
-                        .HasColumnName("access_failed_count")
-                        .HasColumnOrder(13);
-
-                    b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
-                        .HasColumnType("text")
-                        .HasColumnName("concurrency_stamp")
-                        .HasColumnOrder(14);
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc")
-                        .HasColumnOrder(19);
-
-                    b.Property<string>("Email")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)")
-                        .HasColumnName("email")
-                        .HasColumnOrder(2);
-
-                    b.Property<bool>("EmailConfirmed")
-                        .HasColumnType("boolean")
-                        .HasColumnName("email_confirmed")
-                        .HasColumnOrder(15);
-
-                    b.Property<string>("Handle")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("handle")
-                        .HasColumnOrder(1);
-
-                    b.Property<bool>("LockoutEnabled")
-                        .HasColumnType("boolean")
-                        .HasColumnName("lockout_enabled")
-                        .HasColumnOrder(12);
-
-                    b.Property<DateTimeOffset?>("LockoutEnd")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("lockout_end")
-                        .HasColumnOrder(11);
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("name")
-                        .HasColumnOrder(5);
-
-                    b.Property<string>("NormalizedEmail")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("normalized_email")
-                        .HasColumnOrder(17);
-
-                    b.Property<string>("NormalizedUserName")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("normalized_user_name")
-                        .HasColumnOrder(18);
-
-                    b.Property<string>("PasswordHash")
-                        .HasColumnType("text")
-                        .HasColumnName("password_hash")
-                        .HasColumnOrder(8);
-
-                    b.Property<string>("PhoneNumber")
-                        .HasColumnType("text")
-                        .HasColumnName("phone_number")
-                        .HasColumnOrder(3);
-
-                    b.Property<bool>("PhoneNumberConfirmed")
-                        .HasColumnType("boolean")
-                        .HasColumnName("phone_number_confirmed")
-                        .HasColumnOrder(16);
-
-                    b.Property<string>("SecurityStamp")
-                        .HasColumnType("text")
-                        .HasColumnName("security_stamp")
-                        .HasColumnOrder(9);
-
-                    b.Property<bool>("TwoFactorEnabled")
-                        .HasColumnType("boolean")
-                        .HasColumnName("two_factor_enabled")
-                        .HasColumnOrder(10);
-
-                    b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at_utc")
-                        .HasColumnOrder(20);
-
-                    b.Property<string>("UserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)")
-                        .HasColumnName("user_name")
-                        .HasColumnOrder(4);
-
-                    b.Property<int>("Visibility")
-                        .HasColumnType("integer")
-                        .HasColumnName("visibility")
-                        .HasColumnOrder(6);
-
-                    b.HasKey("Id")
-                        .HasName("pk_users");
-
-                    b.HasIndex("Handle")
-                        .IsUnique()
-                        .HasDatabaseName("ix_users_handle");
-
-                    b.HasIndex("NormalizedEmail")
-                        .IsUnique()
-                        .HasDatabaseName("ix_users_normalized_email");
-
-                    b.HasIndex("NormalizedUserName")
-                        .IsUnique()
-                        .HasDatabaseName("ix_users_normalized_user_name");
-
-                    b.ToTable("users", (string)null);
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserClaim", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasColumnName("id")
-                        .HasColumnOrder(0);
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ClaimType")
-                        .HasColumnType("text")
-                        .HasColumnName("claim_type")
-                        .HasColumnOrder(2);
-
-                    b.Property<string>("ClaimValue")
-                        .HasColumnType("text")
-                        .HasColumnName("claim_value")
-                        .HasColumnOrder(3);
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id")
-                        .HasColumnOrder(1);
-
-                    b.HasKey("Id")
-                        .HasName("pk_user_claims");
-
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_user_claims_user_id");
-
-                    b.ToTable("user_claims", (string)null);
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserContentRelationship", b =>
-                {
-                    b.Property<Guid>("SourceUserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("source_user_id")
-                        .HasColumnOrder(0);
-
-                    b.Property<Guid>("TargetContentId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("target_content_id")
-                        .HasColumnOrder(1);
-
-                    b.Property<int>("Label")
-                        .HasColumnType("integer")
-                        .HasColumnName("label")
-                        .HasColumnOrder(2);
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc")
-                        .HasColumnOrder(3);
-
-                    b.HasKey("SourceUserId", "TargetContentId", "Label")
-                        .HasName("pk_user_content_relationships");
-
-                    b.HasIndex("TargetContentId", "Label", "SourceUserId")
-                        .HasDatabaseName("ix_user_content_relationships_target_content_id_label_source_u");
-
-                    b.ToTable("user_content_relationships", (string)null);
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserEmail", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id")
-                        .HasColumnOrder(0);
-
-                    b.Property<string>("ConfirmationCode")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("confirmation_code")
-                        .HasColumnOrder(3);
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc")
-                        .HasColumnOrder(6);
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("email")
-                        .HasColumnOrder(2);
-
-                    b.Property<bool>("EmailConfirmed")
-                        .HasColumnType("boolean")
-                        .HasColumnName("email_confirmed")
-                        .HasColumnOrder(4);
-
-                    b.Property<string>("NormalizedEmail")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("normalized_email")
-                        .HasColumnOrder(5);
-
-                    b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at_utc")
-                        .HasColumnOrder(7);
-
-                    b.Property<Guid?>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id")
-                        .HasColumnOrder(1);
-
-                    b.HasKey("Id")
-                        .HasName("pk_user_emails");
-
-                    b.HasIndex("NormalizedEmail")
-                        .IsUnique()
-                        .HasDatabaseName("ix_user_emails_normalized_email");
-
-                    b.HasIndex("UserId", "CreatedAtUtc")
-                        .HasDatabaseName("ix_user_emails_null_user_id_created_at_utc")
-                        .HasFilter("user_id IS NULL");
-
-                    b.ToTable("user_emails", (string)null);
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserHandle", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id")
-                        .HasColumnOrder(0);
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc")
-                        .HasColumnOrder(3);
-
-                    b.Property<string>("Handle")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("handle")
-                        .HasColumnOrder(2);
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id")
-                        .HasColumnOrder(1);
-
-                    b.HasKey("Id")
-                        .HasName("pk_user_handles");
-
-                    b.HasIndex("Handle")
-                        .IsUnique()
-                        .HasDatabaseName("ix_user_handles_handle");
-
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_user_handles_user_id");
-
-                    b.ToTable("user_handles", (string)null);
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserImage", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id")
-                        .HasColumnOrder(0);
-
-                    b.Property<string>("Handle")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("handle")
-                        .HasColumnOrder(1);
-
-                    b.Property<string>("AltText")
-                        .HasMaxLength(511)
-                        .HasColumnType("character varying(511)")
-                        .HasColumnName("alt_text")
-                        .HasColumnOrder(4);
-
-                    b.Property<string>("BlobContainerName")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("blob_container_name")
-                        .HasColumnOrder(3);
-
-                    b.Property<string>("BlobName")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("blob_name")
-                        .HasColumnOrder(2);
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc")
-                        .HasColumnOrder(5);
-
-                    b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at_utc")
-                        .HasColumnOrder(6);
-
-                    b.HasKey("UserId", "Handle")
-                        .HasName("pk_user_images");
-
-                    b.ToTable("user_images", (string)null);
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserLogin", b =>
-                {
-                    b.Property<string>("LoginProvider")
-                        .HasColumnType("text")
-                        .HasColumnName("login_provider")
-                        .HasColumnOrder(0);
-
-                    b.Property<string>("ProviderKey")
-                        .HasColumnType("text")
-                        .HasColumnName("provider_key")
-                        .HasColumnOrder(1);
-
-                    b.Property<string>("ProviderDisplayName")
-                        .HasColumnType("text")
-                        .HasColumnName("provider_display_name")
-                        .HasColumnOrder(2);
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id")
-                        .HasColumnOrder(3);
-
-                    b.HasKey("LoginProvider", "ProviderKey")
-                        .HasName("pk_user_logins");
-
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_user_logins_user_id");
-
-                    b.ToTable("user_logins", (string)null);
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserRole", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id")
-                        .HasColumnOrder(0);
-
-                    b.Property<Guid>("RoleId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("role_id")
-                        .HasColumnOrder(1);
-
-                    b.HasKey("UserId", "RoleId")
-                        .HasName("pk_user_roles");
-
-                    b.HasIndex("RoleId")
-                        .HasDatabaseName("ix_user_roles_role_id");
-
-                    b.ToTable("user_roles", (string)null);
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserSpaceRelationship", b =>
-                {
-                    b.Property<Guid>("SourceUserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("source_user_id")
-                        .HasColumnOrder(0);
-
-                    b.Property<Guid>("TargetSpaceId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("target_space_id")
-                        .HasColumnOrder(1);
-
-                    b.Property<int>("Label")
-                        .HasColumnType("integer")
-                        .HasColumnName("label")
-                        .HasColumnOrder(2);
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc")
-                        .HasColumnOrder(3);
-
-                    b.HasKey("SourceUserId", "TargetSpaceId", "Label")
-                        .HasName("pk_user_space_relationships");
-
-                    b.HasIndex("TargetSpaceId", "Label", "SourceUserId")
-                        .HasDatabaseName("ix_user_space_relationships_target_space_id_label_source_user_");
-
-                    b.ToTable("user_space_relationships", (string)null);
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserToken", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id")
-                        .HasColumnOrder(0);
-
-                    b.Property<string>("LoginProvider")
-                        .HasColumnType("text")
-                        .HasColumnName("login_provider")
-                        .HasColumnOrder(1);
-
-                    b.Property<string>("Name")
-                        .HasColumnType("text")
-                        .HasColumnName("name")
-                        .HasColumnOrder(2);
-
-                    b.Property<string>("Value")
-                        .HasColumnType("text")
-                        .HasColumnName("value")
-                        .HasColumnOrder(3);
-
-                    b.HasKey("UserId", "LoginProvider", "Name")
-                        .HasName("pk_user_tokens");
-
-                    b.ToTable("user_tokens", (string)null);
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserUserRelationship", b =>
-                {
-                    b.Property<Guid>("SourceUserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("source_user_id")
-                        .HasColumnOrder(0);
-
-                    b.Property<Guid>("TargetUserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("target_user_id")
-                        .HasColumnOrder(1);
-
-                    b.Property<int>("Label")
-                        .HasColumnType("integer")
-                        .HasColumnName("label")
-                        .HasColumnOrder(2);
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc")
-                        .HasColumnOrder(3);
-
-                    b.HasKey("SourceUserId", "TargetUserId", "Label")
-                        .HasName("pk_user_user_relationships");
-
-                    b.HasIndex("TargetUserId", "Label", "SourceUserId")
-                        .HasDatabaseName("ix_user_user_relationships_target_user_id_label_source_user_id");
-
-                    b.ToTable("user_user_relationships", (string)null);
-                });
-
             modelBuilder.Entity("Anatini.Server.Context.Entities.Content", b =>
                 {
                     b.Property<Guid>("Id")
@@ -595,103 +477,105 @@ namespace Anatini.Server.Migrations
                         .HasColumnName("id")
                         .HasColumnOrder(0);
 
+                    b.Property<Guid?>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
                     b.Property<Guid?>("ActiveChildId")
                         .HasColumnType("uuid")
                         .HasColumnName("active_child_id")
-                        .HasColumnOrder(2);
+                        .HasColumnOrder(3);
 
                     b.Property<string>("Body")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("body")
-                        .HasColumnOrder(8);
+                        .HasColumnOrder(7);
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("concurrency_stamp")
-                        .HasColumnOrder(14);
+                        .HasColumnOrder(13);
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc")
-                        .HasColumnOrder(16);
+                        .HasColumnOrder(15);
 
                     b.Property<string>("Handle")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
                         .HasColumnName("handle")
-                        .HasColumnOrder(6);
+                        .HasColumnOrder(5);
 
                     b.Property<Guid?>("ParentId")
                         .HasColumnType("uuid")
                         .HasColumnName("parent_id")
+                        .HasColumnOrder(2);
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id")
                         .HasColumnOrder(1);
 
                     b.Property<DateTime?>("PublishedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at_utc")
-                        .HasColumnOrder(11);
+                        .HasColumnOrder(10);
 
                     b.Property<NpgsqlTsVector>("SearchVector")
                         .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("tsvector")
                         .HasColumnName("search_vector")
-                        .HasColumnOrder(15)
+                        .HasColumnOrder(14)
                         .HasAnnotation("Npgsql:TsVectorConfig", "english")
                         .HasAnnotation("Npgsql:TsVectorProperties", new[] { "Title", "Body" });
-
-                    b.Property<Guid?>("SpaceId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("space_id")
-                        .HasColumnOrder(4);
 
                     b.Property<int>("Status")
                         .HasColumnType("integer")
                         .HasColumnName("status")
-                        .HasColumnOrder(9);
+                        .HasColumnOrder(8);
 
                     b.Property<string>("TimeZoneId")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("time_zone_id")
-                        .HasColumnOrder(12);
+                        .HasColumnOrder(11);
 
                     b.Property<string>("Title")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
                         .HasColumnName("title")
-                        .HasColumnOrder(7);
+                        .HasColumnOrder(6);
 
                     b.Property<int>("Type")
                         .HasColumnType("integer")
                         .HasColumnName("type")
-                        .HasColumnOrder(5);
+                        .HasColumnOrder(4);
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc")
-                        .HasColumnOrder(17);
-
-                    b.Property<Guid?>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id")
-                        .HasColumnOrder(3);
+                        .HasColumnOrder(16);
 
                     b.Property<int?>("Version")
                         .HasColumnType("integer")
                         .HasColumnName("version")
-                        .HasColumnOrder(13);
+                        .HasColumnOrder(12);
 
                     b.Property<int>("Visibility")
                         .HasColumnType("integer")
                         .HasColumnName("visibility")
-                        .HasColumnOrder(10);
+                        .HasColumnOrder(9);
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_contents_account_id");
 
                     b.HasIndex("ParentId")
                         .HasDatabaseName("ix_contents_parent_id");
@@ -709,81 +593,44 @@ namespace Anatini.Server.Migrations
                         .HasDatabaseName("ix_published_works_title")
                         .HasFilter("type = 8 AND status = 2");
 
-                    b.HasIndex(new[] { "SpaceId", "ParentId", "Handle" }, "ix_article_versions_space_id_parent_id_handle")
+                    b.HasIndex(new[] { "ProfileId", "ParentId", "Handle" }, "ix_article_versions_profile_id_parent_id_handle")
                         .IsUnique()
-                        .HasDatabaseName("ix_article_versions_space_id_parent_id_handle")
-                        .HasFilter("type = 4 AND space_id IS NOT NULL");
+                        .HasDatabaseName("ix_article_versions_profile_id_parent_id_handle")
+                        .HasFilter("type = 4");
 
-                    b.HasIndex(new[] { "UserId", "ParentId", "Handle" }, "ix_article_versions_user_id_parent_id_handle")
+                    b.HasIndex(new[] { "ProfileId", "Handle" }, "ix_articles_profile_id_handle")
                         .IsUnique()
-                        .HasDatabaseName("ix_article_versions_user_id_parent_id_handle")
-                        .HasFilter("type = 4 AND user_id IS NOT NULL");
+                        .HasDatabaseName("ix_articles_profile_id_handle")
+                        .HasFilter("type = 2");
 
-                    b.HasIndex(new[] { "SpaceId", "Handle" }, "ix_articles_space_id_handle")
+                    b.HasIndex(new[] { "ProfileId", "ParentId", "Handle" }, "ix_event_occurrences_profile_id_parent_id_handle")
                         .IsUnique()
-                        .HasDatabaseName("ix_articles_space_id_handle")
-                        .HasFilter("type = 2 AND space_id IS NOT NULL");
+                        .HasDatabaseName("ix_event_occurrences_profile_id_parent_id_handle")
+                        .HasFilter("type = 64");
 
-                    b.HasIndex(new[] { "UserId", "Handle" }, "ix_articles_user_id_handle")
+                    b.HasIndex(new[] { "ProfileId", "Handle" }, "ix_events_profile_id_handle")
                         .IsUnique()
-                        .HasDatabaseName("ix_articles_user_id_handle")
-                        .HasFilter("type = 2 AND user_id IS NOT NULL");
+                        .HasDatabaseName("ix_events_profile_id_handle")
+                        .HasFilter("type = 32");
 
-                    b.HasIndex(new[] { "SpaceId", "ParentId", "Handle" }, "ix_event_occurrences_space_id_parent_id_handle")
+                    b.HasIndex(new[] { "ProfileId", "Handle" }, "ix_notes_profile_id_handle")
                         .IsUnique()
-                        .HasDatabaseName("ix_event_occurrences_space_id_parent_id_handle")
-                        .HasFilter("type = 64 AND space_id IS NOT NULL");
+                        .HasDatabaseName("ix_notes_profile_id_handle")
+                        .HasFilter("type = 1");
 
-                    b.HasIndex(new[] { "UserId", "ParentId", "Handle" }, "ix_event_occurrences_user_id_parent_id_handle")
+                    b.HasIndex(new[] { "ProfileId", "ParentId", "Handle" }, "ix_work_versions_profile_id_parent_id_handle")
                         .IsUnique()
-                        .HasDatabaseName("ix_event_occurrences_user_id_parent_id_handle")
-                        .HasFilter("type = 64 AND user_id IS NOT NULL");
+                        .HasDatabaseName("ix_work_versions_profile_id_parent_id_handle")
+                        .HasFilter("type = 16");
 
-                    b.HasIndex(new[] { "SpaceId", "Handle" }, "ix_events_space_id_handle")
+                    b.HasIndex(new[] { "ProfileId", "Handle" }, "ix_works_profile_id_handle")
                         .IsUnique()
-                        .HasDatabaseName("ix_events_space_id_handle")
-                        .HasFilter("type = 32 AND space_id IS NOT NULL");
-
-                    b.HasIndex(new[] { "UserId", "Handle" }, "ix_events_user_id_handle")
-                        .IsUnique()
-                        .HasDatabaseName("ix_events_user_id_handle")
-                        .HasFilter("type = 32 AND user_id IS NOT NULL");
-
-                    b.HasIndex(new[] { "SpaceId", "Handle" }, "ix_notes_space_id_handle")
-                        .IsUnique()
-                        .HasDatabaseName("ix_notes_space_id_handle")
-                        .HasFilter("type = 1 AND space_id IS NOT NULL");
-
-                    b.HasIndex(new[] { "UserId", "Handle" }, "ix_notes_user_id_handle")
-                        .IsUnique()
-                        .HasDatabaseName("ix_notes_user_id_handle")
-                        .HasFilter("type = 1 AND user_id IS NOT NULL");
-
-                    b.HasIndex(new[] { "SpaceId", "ParentId", "Handle" }, "ix_work_versions_space_id_parent_id_handle")
-                        .IsUnique()
-                        .HasDatabaseName("ix_work_versions_space_id_parent_id_handle")
-                        .HasFilter("type = 16 AND space_id IS NOT NULL");
-
-                    b.HasIndex(new[] { "UserId", "ParentId", "Handle" }, "ix_work_versions_user_id_parent_id_handle")
-                        .IsUnique()
-                        .HasDatabaseName("ix_work_versions_user_id_parent_id_handle")
-                        .HasFilter("type = 16 AND user_id IS NOT NULL");
-
-                    b.HasIndex(new[] { "SpaceId", "Handle" }, "ix_works_space_id_handle")
-                        .IsUnique()
-                        .HasDatabaseName("ix_works_space_id_handle")
-                        .HasFilter("type = 8 AND space_id IS NOT NULL");
-
-                    b.HasIndex(new[] { "UserId", "Handle" }, "ix_works_user_id_handle")
-                        .IsUnique()
-                        .HasDatabaseName("ix_works_user_id_handle")
-                        .HasFilter("type = 8 AND user_id IS NOT NULL");
+                        .HasDatabaseName("ix_works_profile_id_handle")
+                        .HasFilter("type = 8");
 
                     b.ToTable("contents", null, t =>
                         {
                             t.HasCheckConstraint("ck_contents_article_versions_check", "type <> 4 OR parent_id IS NOT NULL");
-
-                            t.HasCheckConstraint("ck_contents_check", "(user_id IS NULL AND space_id IS NOT NULL) OR (space_id IS NULL AND user_id IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_contents_event_occurrences_check", "type <> 64 OR parent_id IS NOT NULL");
 
@@ -899,6 +746,11 @@ namespace Anatini.Server.Migrations
                         .HasColumnName("id")
                         .HasColumnOrder(0);
 
+                    b.Property<Guid?>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id")
+                        .HasColumnOrder(1);
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc")
@@ -921,9 +773,9 @@ namespace Anatini.Server.Migrations
                         .HasColumnName("meta_data")
                         .HasColumnOrder(6);
 
-                    b.Property<Guid?>("SpaceId")
+                    b.Property<Guid?>("ProfileId")
                         .HasColumnType("uuid")
-                        .HasColumnName("space_id")
+                        .HasColumnName("profile_id")
                         .HasColumnOrder(2);
 
                     b.Property<string>("UserAgent")
@@ -933,13 +785,11 @@ namespace Anatini.Server.Migrations
                         .HasColumnName("user_agent")
                         .HasColumnOrder(5);
 
-                    b.Property<Guid?>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id")
-                        .HasColumnOrder(1);
-
                     b.HasKey("Id")
                         .HasName("pk_logs");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_logs_account_id");
 
                     b.HasIndex("CreatedAtUtc")
                         .HasDatabaseName("ix_logs_created_at_utc");
@@ -947,16 +797,13 @@ namespace Anatini.Server.Migrations
                     b.HasIndex("EventType")
                         .HasDatabaseName("ix_logs_event_type");
 
-                    b.HasIndex("SpaceId")
-                        .HasDatabaseName("ix_logs_space_id");
-
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_logs_user_id");
+                    b.HasIndex("ProfileId")
+                        .HasDatabaseName("ix_logs_profile_id");
 
                     b.ToTable("logs", (string)null);
                 });
 
-            modelBuilder.Entity("Anatini.Server.Context.Entities.Space", b =>
+            modelBuilder.Entity("Anatini.Server.Context.Entities.Profile", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -973,43 +820,49 @@ namespace Anatini.Server.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc")
-                        .HasColumnOrder(5);
+                        .HasColumnOrder(6);
 
                     b.Property<string>("Handle")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
                         .HasColumnName("handle")
-                        .HasColumnOrder(1);
+                        .HasColumnOrder(2);
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
                         .HasColumnName("name")
-                        .HasColumnOrder(2);
+                        .HasColumnOrder(3);
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer")
+                        .HasColumnName("type")
+                        .HasColumnOrder(1);
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc")
-                        .HasColumnOrder(6);
+                        .HasColumnOrder(7);
 
                     b.Property<int>("Visibility")
                         .HasColumnType("integer")
                         .HasColumnName("visibility")
-                        .HasColumnOrder(3);
+                        .HasColumnOrder(5);
 
-                    b.HasKey("Id")
-                        .HasName("pk_spaces");
+                    b.HasKey("Id");
 
                     b.HasIndex("Handle")
                         .IsUnique()
-                        .HasDatabaseName("ix_spaces_handle");
+                        .HasDatabaseName("ix_profiles_handle");
 
-                    b.ToTable("spaces", (string)null);
+                    b.ToTable("profiles", (string)null);
+
+                    b.UseTptMappingStrategy();
                 });
 
-            modelBuilder.Entity("Anatini.Server.Context.Entities.SpaceHandle", b =>
+            modelBuilder.Entity("Anatini.Server.Context.Entities.ProfileHandle", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1020,38 +873,43 @@ namespace Anatini.Server.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc")
-                        .HasColumnOrder(3);
+                        .HasColumnOrder(4);
 
                     b.Property<string>("Handle")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
                         .HasColumnName("handle")
-                        .HasColumnOrder(2);
+                        .HasColumnOrder(3);
 
-                    b.Property<Guid>("SpaceId")
+                    b.Property<Guid>("ProfileId")
                         .HasColumnType("uuid")
-                        .HasColumnName("space_id")
+                        .HasColumnName("profile_id")
                         .HasColumnOrder(1);
 
+                    b.Property<int>("Type")
+                        .HasColumnType("integer")
+                        .HasColumnName("type")
+                        .HasColumnOrder(2);
+
                     b.HasKey("Id")
-                        .HasName("pk_space_handles");
+                        .HasName("pk_profile_handles");
 
-                    b.HasIndex("Handle")
+                    b.HasIndex("ProfileId")
+                        .HasDatabaseName("ix_profile_handles_profile_id");
+
+                    b.HasIndex("Type", "Handle")
                         .IsUnique()
-                        .HasDatabaseName("ix_space_handles_handle");
+                        .HasDatabaseName("ix_profile_handles_type_handle");
 
-                    b.HasIndex("SpaceId")
-                        .HasDatabaseName("ix_space_handles_space_id");
-
-                    b.ToTable("space_handles", (string)null);
+                    b.ToTable("profile_handles", (string)null);
                 });
 
-            modelBuilder.Entity("Anatini.Server.Context.Entities.SpaceImage", b =>
+            modelBuilder.Entity("Anatini.Server.Context.Entities.ProfileImage", b =>
                 {
-                    b.Property<Guid>("SpaceId")
+                    b.Property<Guid>("ProfileId")
                         .HasColumnType("uuid")
-                        .HasColumnName("space_id")
+                        .HasColumnName("profile_id")
                         .HasColumnOrder(0);
 
                     b.Property<string>("Handle")
@@ -1090,17 +948,17 @@ namespace Anatini.Server.Migrations
                         .HasColumnName("updated_at_utc")
                         .HasColumnOrder(6);
 
-                    b.HasKey("SpaceId", "Handle")
-                        .HasName("pk_space_images");
+                    b.HasKey("ProfileId", "Handle")
+                        .HasName("pk_profile_images");
 
-                    b.ToTable("space_images", (string)null);
+                    b.ToTable("profile_images", (string)null);
                 });
 
-            modelBuilder.Entity("Anatini.Server.Context.Entities.SpaceSetting", b =>
+            modelBuilder.Entity("Anatini.Server.Context.Entities.ProfileSetting", b =>
                 {
-                    b.Property<Guid>("SpaceId")
+                    b.Property<Guid>("ProfileId")
                         .HasColumnType("uuid")
-                        .HasColumnName("space_id")
+                        .HasColumnName("profile_id")
                         .HasColumnOrder(0);
 
                     b.Property<string>("Key")
@@ -1116,10 +974,10 @@ namespace Anatini.Server.Migrations
                         .HasColumnName("value")
                         .HasColumnOrder(2);
 
-                    b.HasKey("SpaceId", "Key")
-                        .HasName("pk_space_settings");
+                    b.HasKey("ProfileId", "Key")
+                        .HasName("pk_profile_settings");
 
-                    b.ToTable("space_settings", (string)null);
+                    b.ToTable("profile_settings", (string)null);
                 });
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.Article", b =>
@@ -1129,8 +987,6 @@ namespace Anatini.Server.Migrations
                     b.ToTable("articles", null, t =>
                         {
                             t.HasCheckConstraint("ck_contents_article_versions_check", "type <> 4 OR parent_id IS NOT NULL");
-
-                            t.HasCheckConstraint("ck_contents_check", "(user_id IS NULL AND space_id IS NOT NULL) OR (space_id IS NULL AND user_id IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_contents_event_occurrences_check", "type <> 64 OR parent_id IS NOT NULL");
 
@@ -1145,8 +1001,6 @@ namespace Anatini.Server.Migrations
                     b.ToTable("article_versions", null, t =>
                         {
                             t.HasCheckConstraint("ck_contents_article_versions_check", "type <> 4 OR parent_id IS NOT NULL");
-
-                            t.HasCheckConstraint("ck_contents_check", "(user_id IS NULL AND space_id IS NOT NULL) OR (space_id IS NULL AND user_id IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_contents_event_occurrences_check", "type <> 64 OR parent_id IS NOT NULL");
 
@@ -1187,8 +1041,6 @@ namespace Anatini.Server.Migrations
                         {
                             t.HasCheckConstraint("ck_contents_article_versions_check", "type <> 4 OR parent_id IS NOT NULL");
 
-                            t.HasCheckConstraint("ck_contents_check", "(user_id IS NULL AND space_id IS NOT NULL) OR (space_id IS NULL AND user_id IS NOT NULL)");
-
                             t.HasCheckConstraint("ck_contents_event_occurrences_check", "type <> 64 OR parent_id IS NOT NULL");
 
                             t.HasCheckConstraint("ck_contents_work_versions_check", "type <> 16 OR parent_id IS NOT NULL");
@@ -1216,8 +1068,6 @@ namespace Anatini.Server.Migrations
                         {
                             t.HasCheckConstraint("ck_contents_article_versions_check", "type <> 4 OR parent_id IS NOT NULL");
 
-                            t.HasCheckConstraint("ck_contents_check", "(user_id IS NULL AND space_id IS NOT NULL) OR (space_id IS NULL AND user_id IS NOT NULL)");
-
                             t.HasCheckConstraint("ck_contents_event_occurrences_check", "type <> 64 OR parent_id IS NOT NULL");
 
                             t.HasCheckConstraint("ck_contents_work_versions_check", "type <> 16 OR parent_id IS NOT NULL");
@@ -1231,8 +1081,6 @@ namespace Anatini.Server.Migrations
                     b.ToTable("notes", null, t =>
                         {
                             t.HasCheckConstraint("ck_contents_article_versions_check", "type <> 4 OR parent_id IS NOT NULL");
-
-                            t.HasCheckConstraint("ck_contents_check", "(user_id IS NULL AND space_id IS NOT NULL) OR (space_id IS NULL AND user_id IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_contents_event_occurrences_check", "type <> 64 OR parent_id IS NOT NULL");
 
@@ -1248,8 +1096,6 @@ namespace Anatini.Server.Migrations
                         {
                             t.HasCheckConstraint("ck_contents_article_versions_check", "type <> 4 OR parent_id IS NOT NULL");
 
-                            t.HasCheckConstraint("ck_contents_check", "(user_id IS NULL AND space_id IS NOT NULL) OR (space_id IS NULL AND user_id IS NOT NULL)");
-
                             t.HasCheckConstraint("ck_contents_event_occurrences_check", "type <> 64 OR parent_id IS NOT NULL");
 
                             t.HasCheckConstraint("ck_contents_work_versions_check", "type <> 16 OR parent_id IS NOT NULL");
@@ -1264,12 +1110,162 @@ namespace Anatini.Server.Migrations
                         {
                             t.HasCheckConstraint("ck_contents_article_versions_check", "type <> 4 OR parent_id IS NOT NULL");
 
-                            t.HasCheckConstraint("ck_contents_check", "(user_id IS NULL AND space_id IS NOT NULL) OR (space_id IS NULL AND user_id IS NOT NULL)");
-
                             t.HasCheckConstraint("ck_contents_event_occurrences_check", "type <> 64 OR parent_id IS NOT NULL");
 
                             t.HasCheckConstraint("ck_contents_work_versions_check", "type <> 16 OR parent_id IS NOT NULL");
                         });
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.Space", b =>
+                {
+                    b.HasBaseType("Anatini.Server.Context.Entities.Profile");
+
+                    b.ToTable("spaces", (string)null);
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.User", b =>
+                {
+                    b.HasBaseType("Anatini.Server.Context.Entities.Profile");
+
+                    b.ToTable("users", (string)null);
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountClaim", b =>
+                {
+                    b.HasOne("Anatini.Server.Context.Entities.Account", "Account")
+                        .WithMany("Claims")
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_claims_accounts_account_id");
+
+                    b.HasOne("Anatini.Server.Context.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_claims_accounts_user_id");
+
+                    b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountContentRelationship", b =>
+                {
+                    b.HasOne("Anatini.Server.Context.Entities.Account", "SourceAccount")
+                        .WithMany("ContentRelationships")
+                        .HasForeignKey("SourceAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_content_relationships_users_source_account_id");
+
+                    b.HasOne("Anatini.Server.Context.Entities.Content", "TargetContent")
+                        .WithMany("AccountRelationships")
+                        .HasForeignKey("TargetContentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_content_relationships_contents_target_content_id");
+
+                    b.Navigation("SourceAccount");
+
+                    b.Navigation("TargetContent");
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountEmail", b =>
+                {
+                    b.HasOne("Anatini.Server.Context.Entities.Account", "Account")
+                        .WithMany("Emails")
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_account_emails_users_account_id");
+
+                    b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountLogin", b =>
+                {
+                    b.HasOne("Anatini.Server.Context.Entities.Account", "Account")
+                        .WithMany("Logins")
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_logins_accounts_account_id");
+
+                    b.HasOne("Anatini.Server.Context.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_logins_accounts_user_id");
+
+                    b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountProfileRelationship", b =>
+                {
+                    b.HasOne("Anatini.Server.Context.Entities.Account", "SourceAccount")
+                        .WithMany("ProfileRelationships")
+                        .HasForeignKey("SourceAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_profile_relationships_users_source_account_id");
+
+                    b.HasOne("Anatini.Server.Context.Entities.Profile", "TargetProfile")
+                        .WithMany("AccountRelationships")
+                        .HasForeignKey("TargetProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_profile_relationships_profiles_target_profile_id");
+
+                    b.Navigation("SourceAccount");
+
+                    b.Navigation("TargetProfile");
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountRole", b =>
+                {
+                    b.HasOne("Anatini.Server.Context.Entities.Account", "Account")
+                        .WithMany("Roles")
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_roles_accounts_account_id");
+
+                    b.HasOne("Anatini.Server.Context.Entities.ApplicationRole", "Role")
+                        .WithMany("AccountRoles")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_roles_asp_net_roles_role_id");
+
+                    b.HasOne("Anatini.Server.Context.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_roles_accounts_user_id");
+
+                    b.Navigation("Account");
+
+                    b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountToken", b =>
+                {
+                    b.HasOne("Anatini.Server.Context.Entities.Account", "Account")
+                        .WithMany("Tokens")
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_tokens_accounts_account_id");
+
+                    b.HasOne("Anatini.Server.Context.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_tokens_accounts_user_id");
+
+                    b.Navigation("Account");
                 });
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationRoleClaim", b =>
@@ -1284,186 +1280,29 @@ namespace Anatini.Server.Migrations
                     b.Navigation("Role");
                 });
 
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserClaim", b =>
-                {
-                    b.HasOne("Anatini.Server.Context.Entities.ApplicationUser", "User")
-                        .WithMany("Claims")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_claims_users_user_id");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserContentRelationship", b =>
-                {
-                    b.HasOne("Anatini.Server.Context.Entities.ApplicationUser", "SourceUser")
-                        .WithMany("ContentRelationships")
-                        .HasForeignKey("SourceUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_content_relationships_users_source_user_id");
-
-                    b.HasOne("Anatini.Server.Context.Entities.Content", "TargetContent")
-                        .WithMany("UserRelationships")
-                        .HasForeignKey("TargetContentId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_content_relationships_contents_target_content_id");
-
-                    b.Navigation("SourceUser");
-
-                    b.Navigation("TargetContent");
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserEmail", b =>
-                {
-                    b.HasOne("Anatini.Server.Context.Entities.ApplicationUser", "User")
-                        .WithMany("Emails")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .HasConstraintName("fk_user_emails_users_user_id");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserHandle", b =>
-                {
-                    b.HasOne("Anatini.Server.Context.Entities.ApplicationUser", "User")
-                        .WithMany("Handles")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_handles_users_user_id");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserImage", b =>
-                {
-                    b.HasOne("Anatini.Server.Context.Entities.ApplicationUser", "User")
-                        .WithMany("Images")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_images_users_user_id");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserLogin", b =>
-                {
-                    b.HasOne("Anatini.Server.Context.Entities.ApplicationUser", "User")
-                        .WithMany("Logins")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_logins_users_user_id");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserRole", b =>
-                {
-                    b.HasOne("Anatini.Server.Context.Entities.ApplicationRole", "Role")
-                        .WithMany("UserRoles")
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_roles_asp_net_roles_role_id");
-
-                    b.HasOne("Anatini.Server.Context.Entities.ApplicationUser", "User")
-                        .WithMany("Roles")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_roles_users_user_id");
-
-                    b.Navigation("Role");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserSpaceRelationship", b =>
-                {
-                    b.HasOne("Anatini.Server.Context.Entities.ApplicationUser", "SourceUser")
-                        .WithMany("SpaceRelationships")
-                        .HasForeignKey("SourceUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_space_relationships_users_source_user_id");
-
-                    b.HasOne("Anatini.Server.Context.Entities.Space", "TargetSpace")
-                        .WithMany("UserRelationships")
-                        .HasForeignKey("TargetSpaceId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_space_relationships_spaces_target_space_id");
-
-                    b.Navigation("SourceUser");
-
-                    b.Navigation("TargetSpace");
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserToken", b =>
-                {
-                    b.HasOne("Anatini.Server.Context.Entities.ApplicationUser", "User")
-                        .WithMany("Tokens")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_tokens_users_user_id");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUserUserRelationship", b =>
-                {
-                    b.HasOne("Anatini.Server.Context.Entities.ApplicationUser", "SourceUser")
-                        .WithMany("GivenUserRelationships")
-                        .HasForeignKey("SourceUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_user_relationships_users_source_user_id");
-
-                    b.HasOne("Anatini.Server.Context.Entities.ApplicationUser", "TargetUser")
-                        .WithMany("ReceivedUserRelationships")
-                        .HasForeignKey("TargetUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_user_relationships_users_target_user_id");
-
-                    b.Navigation("SourceUser");
-
-                    b.Navigation("TargetUser");
-                });
-
             modelBuilder.Entity("Anatini.Server.Context.Entities.Content", b =>
                 {
+                    b.HasOne("Anatini.Server.Context.Entities.Account", null)
+                        .WithMany("Contents")
+                        .HasForeignKey("AccountId")
+                        .HasConstraintName("fk_contents_users_account_id");
+
                     b.HasOne("Anatini.Server.Context.Entities.Content", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_contents_contents_parent_id");
 
-                    b.HasOne("Anatini.Server.Context.Entities.Space", "Space")
+                    b.HasOne("Anatini.Server.Context.Entities.Profile", "Profile")
                         .WithMany("Contents")
-                        .HasForeignKey("SpaceId")
+                        .HasForeignKey("ProfileId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_contents_spaces_space_id");
-
-                    b.HasOne("Anatini.Server.Context.Entities.ApplicationUser", "User")
-                        .WithMany("Contents")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_contents_users_user_id");
+                        .IsRequired()
+                        .HasConstraintName("fk_contents_profiles_profile_id");
 
                     b.Navigation("Parent");
 
-                    b.Navigation("Space");
-
-                    b.Navigation("User");
+                    b.Navigation("Profile");
                 });
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.ContentImage", b =>
@@ -1492,57 +1331,57 @@ namespace Anatini.Server.Migrations
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.Log", b =>
                 {
-                    b.HasOne("Anatini.Server.Context.Entities.Space", "Space")
+                    b.HasOne("Anatini.Server.Context.Entities.Account", "Account")
                         .WithMany("Logs")
-                        .HasForeignKey("SpaceId")
+                        .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_logs_spaces_space_id");
+                        .HasConstraintName("fk_logs_users_account_id");
 
-                    b.HasOne("Anatini.Server.Context.Entities.ApplicationUser", "User")
+                    b.HasOne("Anatini.Server.Context.Entities.Profile", "Profile")
                         .WithMany("Logs")
-                        .HasForeignKey("UserId")
+                        .HasForeignKey("ProfileId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_logs_users_user_id");
+                        .HasConstraintName("fk_logs_profiles_profile_id");
 
-                    b.Navigation("Space");
+                    b.Navigation("Account");
 
-                    b.Navigation("User");
+                    b.Navigation("Profile");
                 });
 
-            modelBuilder.Entity("Anatini.Server.Context.Entities.SpaceHandle", b =>
+            modelBuilder.Entity("Anatini.Server.Context.Entities.ProfileHandle", b =>
                 {
-                    b.HasOne("Anatini.Server.Context.Entities.Space", "Space")
+                    b.HasOne("Anatini.Server.Context.Entities.Profile", "Profile")
                         .WithMany("Handles")
-                        .HasForeignKey("SpaceId")
+                        .HasForeignKey("ProfileId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_space_handles_spaces_space_id");
+                        .HasConstraintName("fk_profile_handles_profiles_profile_id");
 
-                    b.Navigation("Space");
+                    b.Navigation("Profile");
                 });
 
-            modelBuilder.Entity("Anatini.Server.Context.Entities.SpaceImage", b =>
+            modelBuilder.Entity("Anatini.Server.Context.Entities.ProfileImage", b =>
                 {
-                    b.HasOne("Anatini.Server.Context.Entities.Space", "Space")
+                    b.HasOne("Anatini.Server.Context.Entities.Profile", "Profile")
                         .WithMany("Images")
-                        .HasForeignKey("SpaceId")
+                        .HasForeignKey("ProfileId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_space_images_spaces_space_id");
+                        .HasConstraintName("fk_profile_images_profiles_profile_id");
 
-                    b.Navigation("Space");
+                    b.Navigation("Profile");
                 });
 
-            modelBuilder.Entity("Anatini.Server.Context.Entities.SpaceSetting", b =>
+            modelBuilder.Entity("Anatini.Server.Context.Entities.ProfileSetting", b =>
                 {
-                    b.HasOne("Anatini.Server.Context.Entities.Space", "Space")
+                    b.HasOne("Anatini.Server.Context.Entities.Profile", "Profile")
                         .WithMany("Settings")
-                        .HasForeignKey("SpaceId")
+                        .HasForeignKey("ProfileId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_space_settings_spaces_space_id");
+                        .HasConstraintName("fk_profile_settings_profiles_profile_id");
 
-                    b.Navigation("Space");
+                    b.Navigation("Profile");
                 });
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.Article", b =>
@@ -1615,14 +1454,27 @@ namespace Anatini.Server.Migrations
                         .HasConstraintName("fk_work_versions_contents_id");
                 });
 
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationRole", b =>
+            modelBuilder.Entity("Anatini.Server.Context.Entities.Space", b =>
                 {
-                    b.Navigation("RoleClaims");
-
-                    b.Navigation("UserRoles");
+                    b.HasOne("Anatini.Server.Context.Entities.Profile", null)
+                        .WithOne()
+                        .HasForeignKey("Anatini.Server.Context.Entities.Space", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_spaces_profiles_id");
                 });
 
-            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationUser", b =>
+            modelBuilder.Entity("Anatini.Server.Context.Entities.User", b =>
+                {
+                    b.HasOne("Anatini.Server.Context.Entities.Profile", null)
+                        .WithOne()
+                        .HasForeignKey("Anatini.Server.Context.Entities.User", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_users_profiles_id");
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.Account", b =>
                 {
                     b.Navigation("Claims");
 
@@ -1632,36 +1484,37 @@ namespace Anatini.Server.Migrations
 
                     b.Navigation("Emails");
 
-                    b.Navigation("GivenUserRelationships");
-
-                    b.Navigation("Handles");
-
-                    b.Navigation("Images");
-
                     b.Navigation("Logins");
 
                     b.Navigation("Logs");
 
-                    b.Navigation("ReceivedUserRelationships");
+                    b.Navigation("ProfileRelationships");
 
                     b.Navigation("Roles");
-
-                    b.Navigation("SpaceRelationships");
 
                     b.Navigation("Tokens");
                 });
 
+            modelBuilder.Entity("Anatini.Server.Context.Entities.ApplicationRole", b =>
+                {
+                    b.Navigation("AccountRoles");
+
+                    b.Navigation("RoleClaims");
+                });
+
             modelBuilder.Entity("Anatini.Server.Context.Entities.Content", b =>
                 {
+                    b.Navigation("AccountRelationships");
+
                     b.Navigation("Children");
 
                     b.Navigation("Images");
-
-                    b.Navigation("UserRelationships");
                 });
 
-            modelBuilder.Entity("Anatini.Server.Context.Entities.Space", b =>
+            modelBuilder.Entity("Anatini.Server.Context.Entities.Profile", b =>
                 {
+                    b.Navigation("AccountRelationships");
+
                     b.Navigation("Contents");
 
                     b.Navigation("Handles");
@@ -1671,8 +1524,6 @@ namespace Anatini.Server.Migrations
                     b.Navigation("Logs");
 
                     b.Navigation("Settings");
-
-                    b.Navigation("UserRelationships");
                 });
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.Event", b =>
