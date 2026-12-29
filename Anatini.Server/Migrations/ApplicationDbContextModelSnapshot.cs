@@ -350,15 +350,15 @@ namespace Anatini.Server.Migrations
                         .HasColumnName("user_id");
 
                     b.HasKey("AccountId", "RoleId")
-                        .HasName("pk_user_roles");
+                        .HasName("pk_account_roles");
 
                     b.HasIndex("RoleId")
-                        .HasDatabaseName("ix_user_roles_role_id");
+                        .HasDatabaseName("ix_account_roles_role_id");
 
                     b.HasIndex("UserId")
-                        .HasDatabaseName("ix_user_roles_user_id");
+                        .HasDatabaseName("ix_account_roles_user_id");
 
-                    b.ToTable("user_roles", (string)null);
+                    b.ToTable("account_roles", (string)null);
                 });
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.AccountToken", b =>
@@ -1225,21 +1225,21 @@ namespace Anatini.Server.Migrations
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_user_roles_accounts_account_id");
+                        .HasConstraintName("fk_account_roles_accounts_account_id");
 
                     b.HasOne("Anatini.Server.Context.Entities.ApplicationRole", "Role")
                         .WithMany("AccountRoles")
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_user_roles_asp_net_roles_role_id");
+                        .HasConstraintName("fk_account_roles_asp_net_roles_role_id");
 
                     b.HasOne("Anatini.Server.Context.Entities.Account", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_user_roles_accounts_user_id");
+                        .HasConstraintName("fk_account_roles_accounts_user_id");
 
                     b.Navigation("Account");
 

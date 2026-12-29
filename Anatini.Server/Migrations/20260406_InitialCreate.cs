@@ -382,6 +382,37 @@ namespace Anatini.Server.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "account_roles",
+                columns: table => new
+                {
+                    account_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    role_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    user_id = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_account_roles", x => new { x.account_id, x.role_id });
+                    table.ForeignKey(
+                        name: "fk_account_roles_accounts_account_id",
+                        column: x => x.account_id,
+                        principalTable: "accounts",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_account_roles_accounts_user_id",
+                        column: x => x.user_id,
+                        principalTable: "accounts",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_account_roles_asp_net_roles_role_id",
+                        column: x => x.role_id,
+                        principalTable: "roles",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "role_claims",
                 columns: table => new
                 {
@@ -396,37 +427,6 @@ namespace Anatini.Server.Migrations
                     table.PrimaryKey("pk_role_claims", x => x.id);
                     table.ForeignKey(
                         name: "fk_role_claims_asp_net_roles_role_id",
-                        column: x => x.role_id,
-                        principalTable: "roles",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "user_roles",
-                columns: table => new
-                {
-                    account_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    role_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_user_roles", x => new { x.account_id, x.role_id });
-                    table.ForeignKey(
-                        name: "fk_user_roles_accounts_account_id",
-                        column: x => x.account_id,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_user_roles_accounts_user_id",
-                        column: x => x.user_id,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_user_roles_asp_net_roles_role_id",
                         column: x => x.role_id,
                         principalTable: "roles",
                         principalColumn: "id",
@@ -675,6 +675,16 @@ namespace Anatini.Server.Migrations
                 columns: new[] { "target_profile_id", "label", "source_account_id" });
 
             migrationBuilder.CreateIndex(
+                name: "ix_account_roles_role_id",
+                table: "account_roles",
+                column: "role_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_account_roles_user_id",
+                table: "account_roles",
+                column: "user_id");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_account_tokens_user_id",
                 table: "account_tokens",
                 column: "user_id");
@@ -820,16 +830,6 @@ namespace Anatini.Server.Migrations
                 table: "roles",
                 column: "normalized_name",
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "ix_user_roles_role_id",
-                table: "user_roles",
-                column: "role_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_user_roles_user_id",
-                table: "user_roles",
-                column: "user_id");
         }
 
         /// <inheritdoc />
@@ -849,6 +849,9 @@ namespace Anatini.Server.Migrations
 
             migrationBuilder.DropTable(
                 name: "account_profile_relationships");
+
+            migrationBuilder.DropTable(
+                name: "account_roles");
 
             migrationBuilder.DropTable(
                 name: "account_tokens");
@@ -888,9 +891,6 @@ namespace Anatini.Server.Migrations
 
             migrationBuilder.DropTable(
                 name: "spaces");
-
-            migrationBuilder.DropTable(
-                name: "user_roles");
 
             migrationBuilder.DropTable(
                 name: "users");

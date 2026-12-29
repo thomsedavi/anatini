@@ -7,7 +7,7 @@ namespace Anatini.Server.Context.Entities.BuilderExtensions
     {
         public static void Configure(this EntityTypeBuilder<AccountRole> userRoleBuilder)
         {
-            userRoleBuilder.ToTable("user_roles");
+            userRoleBuilder.ToTable("account_roles");
 
             userRoleBuilder.HasKey(userRole => new { userRole.AccountId, userRole.RoleId });
 
