@@ -3,9 +3,9 @@ using Anatini.Server.Common;
 using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
 using Anatini.Server.Context.Entities.Extensions;
+using Anatini.Server.Dtos.Spaces;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
-using Anatini.Server.Spaces.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -31,7 +31,7 @@ namespace Anatini.Server.Spaces
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetSpace), new { spaceHandle = space.Handle }, await space.ToSpaceResultAsync(AccountIdOrNull, BlobService));
+            return CreatedAtAction(nameof(GetSpace), new { spaceHandle = space.Handle }, await SpaceDto.FromEntity(space).ToSpaceResultAsync(BlobService));
         });
 
 
@@ -40,9 +40,9 @@ namespace Anatini.Server.Spaces
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetSpace(string spaceHandle) => await UsingSpaceAsync(spaceHandle, async (space) =>
+        public async Task<IActionResult> GetSpace(string spaceHandle) => await UsingProfileDtoAsync<Space, SpaceDto>(spaceHandle, async (space) =>
         {
-            return Ok(await space.ToSpaceResultAsync(IsAuthenticated, BlobService));
+            return Ok(await space.ToSpaceResultAsync(BlobService));
         });
 
         [Authorize]
@@ -53,9 +53,9 @@ namespace Anatini.Server.Spaces
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetSpaceEdit(string spaceHandle) => await UsingSpaceAsync(spaceHandle, async (space) =>
+        public async Task<IActionResult> GetSpaceEdit(string spaceHandle) => await UsingProfileDtoAsync<Space, SpaceDto>(spaceHandle, async (space) =>
         {
-            return Ok(await space.ToSpaceResultAsync(IsAuthenticated, BlobService));
+            return Ok(await space.ToSpaceResultAsync(BlobService));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]
@@ -66,7 +66,7 @@ namespace Anatini.Server.Spaces
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PatchSpace(string spaceHandle, [FromForm] UpdateSpace updateSpace) => await UsingSpaceAsync(spaceHandle, async (space) =>
+        public async Task<IActionResult> PatchSpace(string spaceHandle, [FromForm] UpdateSpace updateSpace) => await UsingProfileAsync<Space>(spaceHandle, async (space) =>
         {
             return NoContent();
         });
@@ -84,7 +84,7 @@ namespace Anatini.Server.Spaces
         [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
         [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostImage(string spaceHandle, [FromForm] CreateImage createImage) => await UsingSpaceAsync(spaceHandle, async (space) =>
+        public async Task<IActionResult> PostImage(string spaceHandle, [FromForm] CreateImage createImage) => await UsingProfileDtoAsync<Space, SpaceDto>(spaceHandle, async (space) =>
         {
             if (ImageValidationError(createImage, out ActionResult? issue))
             {
@@ -98,7 +98,7 @@ namespace Anatini.Server.Spaces
 
             await BlobService.UploadAsync(createImage.File, blobContainerName, blobName);
 
-            Context.AddSpaceImage(space.Id, normalizedHandle, blobContainerName, blobName, createImage.AltText);
+            Context.AddProfileImage(space.Id, normalizedHandle, blobContainerName, blobName, createImage.AltText);
             await Context.SaveChangesAsync();
 
             return CreatedAtAction(nameof(GetImage), new { spaceId = space.Id, imageId = normalizedHandle }, new { SpaceId = space.Id, ImageId = normalizedHandle });
@@ -106,37 +106,37 @@ namespace Anatini.Server.Spaces
 
         [Authorize]
         [HttpGet("{spaceHandle}/images/{imageHandle}")]
-        public async Task<IActionResult> GetImage(string spaceHandle, string imageHandle) => await UsingSpaceAsync(spaceHandle, async (space) =>
+        public async Task<IActionResult> GetImage(string spaceHandle, string imageHandle) => await UsingProfileDtoAsync<Space, SpaceDto>(spaceHandle, async (space) =>
         {
-            return await Task.FromResult(Ok($"TODO Image Result for {imageHandle}"));
+            return Ok($"TODO Image Result for {imageHandle}");
         });
 
         [Authorize]
         [HttpPost("{spaceHandle}/follow")]
-        public async Task<IActionResult> PostSpaceFollow(string spaceHandle) => await UsingSpaceAsync(spaceHandle, async (space) =>
+        public async Task<IActionResult> PostSpaceFollow(string spaceHandle) => await UsingProfileDtoAsync<Space, SpaceDto>(spaceHandle, async (space) =>
         {
-            return await AddSpaceRelationship(space.Id, UserSpaceRelationshipLabel.IsFollowed);
+            return await AddProfileRelationship(space.Id, AccountProfileRelationshipLabel.IsFollowed);
         });
 
         [Authorize]
         [HttpDelete("{spaceHandle}/follow")]
-        public async Task<IActionResult> DeleteSpaceFollow(string spaceHandle) => await UsingSpaceAsync(spaceHandle, async (space) =>
+        public async Task<IActionResult> DeleteSpaceFollow(string spaceHandle) => await UsingProfileDtoAsync<Space, SpaceDto>(spaceHandle, async (space) =>
         {
-            return await DeleteSpaceRelationship(space.Id, UserSpaceRelationshipLabel.IsFollowed);
+            return await DeleteProfileRelationship(space.Id, AccountProfileRelationshipLabel.IsFollowed);
         });
 
         [Authorize]
         [HttpPost("{spaceHandle}/hide")]
-        public async Task<IActionResult> PostSpaceHide(string spaceHandle) => await UsingSpaceAsync(spaceHandle, async (space) =>
+        public async Task<IActionResult> PostSpaceHide(string spaceHandle) => await UsingProfileDtoAsync<Space, SpaceDto>(spaceHandle, async (space) =>
         {
-            return await AddSpaceRelationship(space.Id, UserSpaceRelationshipLabel.IsHidden);
+            return await AddProfileRelationship(space.Id, AccountProfileRelationshipLabel.IsHidden);
         });
 
         [Authorize]
         [HttpDelete("{spaceHandle}/hide")]
-        public async Task<IActionResult> DeleteSpaceHide(string spaceHandle) => await UsingSpaceAsync(spaceHandle, async (space) =>
+        public async Task<IActionResult> DeleteSpaceHide(string spaceHandle) => await UsingProfileDtoAsync<Space, SpaceDto>(spaceHandle, async (space) =>
         {
-            return await DeleteSpaceRelationship(space.Id, UserSpaceRelationshipLabel.IsHidden);
+            return await DeleteProfileRelationship(space.Id, AccountProfileRelationshipLabel.IsHidden);
         });
     }
 }
