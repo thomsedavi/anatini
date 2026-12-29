@@ -136,6 +136,17 @@ namespace Anatini.Server
                 return NotFound();
             }
 
+            if (settings?.AccessRequired ?? false)
+            {
+                if (await CanWriteProfileAsync(profileResult.Id))
+                {
+                    return await profileFunction(profileResult);
+                }
+
+                return CannotReadResponse();
+            }
+
+
             if (await CanReadAsync(profileResult.Visibility))
             {
                 return await profileFunction(profileResult);
@@ -192,7 +203,7 @@ namespace Anatini.Server
 
             if (settings?.AccessRequired ?? false)
             {
-                if (await CanWriteProfileAsync(profileResult))
+                if (await CanWriteProfileAsync(profileResult.Id))
                 {
                     return await profileFunction(profileResult);
                 }
@@ -249,6 +260,17 @@ namespace Anatini.Server
                 return NotFound();
             }
 
+            if (settings?.AccessRequired ?? false)
+            {
+                if (await CanWriteProfileAsync(profileResult.Id))
+                {
+                    return await profileFunction(profileResult);
+                }
+
+                return CannotReadResponse();
+            }
+
+
             if (await CanReadAsync(profileResult.Visibility))
             {
                 return await profileFunction(profileResult);
@@ -281,14 +303,7 @@ namespace Anatini.Server
 
             if (settings?.AccessRequired ?? false)
             {
-                var profileResult = await context.Profiles.FirstOrDefaultAsync(profile => profile.Id == contentResult.ProfileId);
-
-                if (profileResult == null)
-                {
-                    return Problem();
-                }
-
-                if (await CanWriteProfileAsync(profileResult))
+                if (await CanWriteProfileAsync(contentResult.ProfileId))
                 {
                     return await contentFunction(contentResult);
                 }
@@ -341,6 +356,16 @@ namespace Anatini.Server
             if (contentResult == null)
             {
                 return NotFound();
+            }
+
+            if (settings?.AccessRequired ?? false)
+            {
+                if (await CanWriteProfileAsync(profileSummary.Id))
+                {
+                    return await contentFunction(contentResult, profileSummary);
+                }
+
+                return CannotReadResponse();
             }
 
             if (await CanReadAsync(contentResult.Visibility))
@@ -397,6 +422,16 @@ namespace Anatini.Server
             if (contentResult == null)
             {
                 return NotFound();
+            }
+
+            if (settings?.AccessRequired ?? false)
+            {
+                if (await CanWriteProfileAsync(profileSummary.Id))
+                {
+                    return await contentFunction(contentResult, profileSummary);
+                }
+
+                return CannotReadResponse();
             }
 
             if (await CanReadAsync(contentResult.Visibility))
@@ -462,6 +497,16 @@ namespace Anatini.Server
                 return NotFound();
             }
 
+            if (settings?.AccessRequired ?? false)
+            {
+                if (await CanWriteProfileAsync(profileSummary.Id))
+                {
+                    return await eventOccurrenceFunction(eventOccurrenceResult, profileSummary);
+                }
+
+                return CannotReadResponse();
+            }
+
             if (await CanReadAsync(eventOccurrenceResult.Visibility))
             {
                 return await eventOccurrenceFunction(eventOccurrenceResult, profileSummary);
@@ -522,6 +567,16 @@ namespace Anatini.Server
             if (eventOccurrenceResult == null)
             {
                 return NotFound();
+            }
+
+            if (settings?.AccessRequired ?? false)
+            {
+                if (await CanWriteProfileAsync(profile.Id))
+                {
+                    return await eventOccurrenceFunction(eventOccurrenceResult, profile);
+                }
+
+                return CannotReadResponse();
             }
 
             if (await CanReadAsync(eventOccurrenceResult.Visibility))
@@ -585,6 +640,16 @@ namespace Anatini.Server
             if (eventOccurrenceResult == null)
             {
                 return NotFound();
+            }
+
+            if (settings?.AccessRequired ?? false)
+            {
+                if (await CanWriteProfileAsync(profile.Id))
+                {
+                    return await eventOccurrenceFunction(eventOccurrenceResult);
+                }
+
+                return CannotReadResponse();
             }
 
             if (await CanReadAsync(eventOccurrenceResult.Visibility))
@@ -652,9 +717,9 @@ namespace Anatini.Server
         }
 
         [NonAction]
-        private async Task<bool> CanWriteProfileAsync(Profile profile)
+        private async Task<bool> CanWriteProfileAsync(Guid profileId)
         {
-            var authorizationResult = await AuthorizationService.AuthorizeAsync(Account, profile, "CanWriteProfile");
+            var authorizationResult = await AuthorizationService.AuthorizeAsync(Account, profileId, "CanWriteProfile");
             return authorizationResult.Succeeded;
         }
 
