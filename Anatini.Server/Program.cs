@@ -107,8 +107,7 @@ builder.Services.AddScoped<IPasswordHasher<Account>, PasswordHasher<Account>>();
 builder.Services.AddScoped<IBlobService, BlobService>();
 builder.Services.AddScoped<IAuthorizationHandler, TrustedUserHandler>();
 builder.Services.AddScoped<IAuthorizationHandler, ReadHandler>();
-builder.Services.AddScoped<IAuthorizationHandler, WriteUserHandler>();
-builder.Services.AddScoped<IAuthorizationHandler, WriteSpaceHandler>();
+builder.Services.AddScoped<IAuthorizationHandler, WriteProfileHandler>();
 
 var app = builder.Build();
 

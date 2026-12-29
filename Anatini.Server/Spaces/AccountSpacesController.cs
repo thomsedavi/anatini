@@ -11,14 +11,14 @@ using Microsoft.EntityFrameworkCore;
 namespace Anatini.Server.Spaces
 {
     [ApiController]
-    [Route("api/account/spaces")]
+    [Route("api/accounts/{accountId:guid}/spaces")]
     public class AccountSpacesController(ApplicationDbContext context, UserManager<Account> accountManager, IBlobService blobService) : AnatiniControllerBase(context, accountManager, blobService)
     {
         [HttpGet]
         [Produces(MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetSpaces() => await UsingAccountDtoAsync(async (account) =>
+        public async Task<IActionResult> GetSpaces(Guid accountId) => await UsingAccountDtoAsync(accountId, async (account) =>
         {
             var spaces = await Context.Spaces
                 .AsNoTracking()
