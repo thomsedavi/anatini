@@ -815,9 +815,9 @@ namespace Anatini.Server.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "ix_profiles_handle",
+                name: "ix_profiles_type_handle",
                 table: "profiles",
-                column: "handle",
+                columns: new[] { "type", "handle" },
                 unique: true);
 
             migrationBuilder.CreateIndex(

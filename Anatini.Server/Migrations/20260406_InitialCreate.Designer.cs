@@ -853,9 +853,9 @@ namespace Anatini.Server.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Handle")
+                    b.HasIndex("Type", "Handle")
                         .IsUnique()
-                        .HasDatabaseName("ix_profiles_handle");
+                        .HasDatabaseName("ix_profiles_type_handle");
 
                     b.ToTable("profiles", (string)null);
 

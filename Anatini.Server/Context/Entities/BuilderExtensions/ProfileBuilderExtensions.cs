@@ -20,7 +20,7 @@ namespace Anatini.Server.Context.Entities.BuilderExtensions
             profileBuilder.Property(profile => profile.CreatedAtUtc).Has(order: 6);
             profileBuilder.Property(profile => profile.UpdatedAtUtc).Has(order: 7);
 
-            profileBuilder.HasIndex(profile => profile.Handle).IsUnique();
+            profileBuilder.HasIndex(profile => new { profile.Type, profile.Handle }).IsUnique();
         }
     }
 }
