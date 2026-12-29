@@ -16,6 +16,7 @@ namespace Anatini.Server.Dtos.Events
             eventOccurrence => new EventOccurrenceDto
             {
                 Id = eventOccurrence.Id,
+                ProfileId = eventOccurrence.ProfileId,
                 Handle = eventOccurrence.Handle,
                 Title = eventOccurrence.Title,
                 Body = eventOccurrence.Body,
@@ -38,6 +39,7 @@ namespace Anatini.Server.Dtos.Events
             eventOccurrence => new EventOccurrenceDto
             {
                 Id = eventOccurrence.Id,
+                ProfileId = eventOccurrence.ProfileId,
                 Handle = eventOccurrence.Handle,
                 Title = eventOccurrence.Title,
                 Body = eventOccurrence.Body,

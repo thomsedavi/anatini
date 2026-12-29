@@ -12,6 +12,7 @@ namespace Anatini.Server.Dtos.Works
             work => new WorkDto
             {
                 Id = work.Id,
+                ProfileId = work.ProfileId,
                 Handle = work.Handle,
                 Title = work.Title,
                 Body = work.Body,
@@ -24,6 +25,7 @@ namespace Anatini.Server.Dtos.Works
             work => new WorkDto
             {
                 Id = work.Id,
+                ProfileId = work.ProfileId,
                 Handle = work.Handle,
                 Title = work.Title,
                 Body = work.Body,

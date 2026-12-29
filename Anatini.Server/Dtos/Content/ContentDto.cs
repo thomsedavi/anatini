@@ -6,6 +6,7 @@ namespace Anatini.Server.Dtos.Content
     public abstract class ContentDto
     {
         public required Guid Id { get; set; }
+        public required Guid ProfileId { get; set; }
         public required string Handle { get; set; }
         public string? Title { get; set; }
         public required string Body { get; set; }

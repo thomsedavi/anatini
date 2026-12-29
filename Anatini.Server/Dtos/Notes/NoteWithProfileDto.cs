@@ -14,6 +14,7 @@ namespace Anatini.Server.Dtos.Notes
             note => new NoteWithProfileDto
             {
                 Id = note.Id,
+                ProfileId = note.ProfileId,
                 Handle = note.Handle,
                 Body = note.Body,
                 Status = note.Status,
@@ -44,6 +45,7 @@ namespace Anatini.Server.Dtos.Notes
             note => new NoteWithProfileDto
             {
                 Id = note.Id,
+                ProfileId = note.ProfileId,
                 Handle = note.Handle,
                 Body = note.Body,
                 Status = note.Status,

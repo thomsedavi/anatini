@@ -16,6 +16,7 @@ namespace Anatini.Server.Dtos.Events
             @event => new EventDto
             {
                 Id = @event.Id,
+                ProfileId = @event.ProfileId,
                 Handle = @event.Handle,
                 Title = @event.Title,
                 Body = @event.Body,
@@ -31,6 +32,7 @@ namespace Anatini.Server.Dtos.Events
             @event => new EventDto
             {
                 Id = @event.Id,
+                ProfileId = @event.ProfileId,
                 Handle = @event.Handle,
                 Title = @event.Title,
                 Body = @event.Body,
