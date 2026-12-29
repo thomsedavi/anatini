@@ -29,7 +29,7 @@ namespace Anatini.Server.Context.Extensions
                 else
                 {
                     bool hasReceivedTrust = await context.AccountProfileRelationships
-                        .Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsTrusted)
+                        .Where(trustedRelationship => trustedRelationship.Label == AccountProfileRelationshipLabel.IsTrusted && trustedRelationship.TargetProfile.AccountRelationships.Any(ownedRelationship => ownedRelationship.SourceAccountId == accountId && ownedRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
                         .GroupBy(accountProfileTrust => accountProfileTrust.TargetProfileId)
                         .AnyAsync(profileTrustGroup => profileTrustGroup.Count() >= 2);
 
