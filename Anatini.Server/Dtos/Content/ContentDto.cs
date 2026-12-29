@@ -1,7 +1,7 @@
 ﻿using Anatini.Server.Dtos.Accounts;
 using Anatini.Server.Enums;
 
-namespace Anatini.Server.Dtos
+namespace Anatini.Server.Dtos.Content
 {
     public abstract class ContentDto
     {

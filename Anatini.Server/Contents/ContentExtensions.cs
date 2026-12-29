@@ -49,20 +49,20 @@ namespace Anatini.Server.Contents
                 contentsQueryable = contentsQueryable.Where(content => !content.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountContentRelationshipLabel.IsCollected));
             }
 
-            if (contentsQuery.OwnerFollowed == "only")
+            if (contentsQuery.ProfileFollowed == "only")
             {
                 contentsQueryable = contentsQueryable.Where(content => content.Profile != null && content.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsFollowed));
             }
-            else if (contentsQuery.OwnerFollowed == "hide")
+            else if (contentsQuery.ProfileFollowed == "hide")
             {
                 contentsQueryable = contentsQueryable.Where(content => content.Profile != null && !content.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsFollowed));
             }
 
-            if (contentsQuery.OwnerHidden == "only")
+            if (contentsQuery.ProfileHidden == "only")
             {
                 contentsQueryable = contentsQueryable.Where(content => content.Profile != null && content.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsHidden));
             }
-            else if (contentsQuery.OwnerHidden != "show")
+            else if (contentsQuery.ProfileHidden != "show")
             {
                 contentsQueryable = contentsQueryable.Where(content => content.Profile != null && !content.Profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsHidden));
             }

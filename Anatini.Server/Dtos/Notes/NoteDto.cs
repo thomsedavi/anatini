@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Anatini.Server.Context.Entities;
 using Anatini.Server.Dtos.Accounts;
+using Anatini.Server.Dtos.Content;
 using Anatini.Server.Expressions;
 
 namespace Anatini.Server.Dtos.Notes

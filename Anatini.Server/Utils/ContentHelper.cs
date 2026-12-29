@@ -1,10 +1,9 @@
-﻿using Anatini.Server.Dtos;
+﻿using Anatini.Server.Dtos.Content;
 using Anatini.Server.Dtos.Profiles;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
+using Anatini.Server.Profiles.Extensions;
 using Anatini.Server.Results;
-using Anatini.Server.Spaces.Extensions;
-using Anatini.Server.Users.Extensions;
 
 namespace Anatini.Server.Utils
 {
@@ -12,7 +11,7 @@ namespace Anatini.Server.Utils
     {
         public static async Task<(bool? isBookmarked, bool? isHidden, bool? isLiked, bool? isCollected, bool? isEditable, ProfileSummaryResult? profileSummary)> GetContentDetails(ContentDto content, ProfileSummaryDto? contentProfile, IBlobService? blobService = null)
         {
-            ProfileSummaryResult? profileSummary = null;
+            ProfileSummaryResult? profileSummaryResult = null;
             bool? isEditable = null;
             bool? isBookmarked = null;
             bool? isHidden = null;
@@ -21,7 +20,7 @@ namespace Anatini.Server.Utils
 
             if (contentProfile != null)
             {
-                profileSummary = await contentProfile.ToProfileSummaryResultAsync(blobService);
+                profileSummaryResult = await contentProfile.ToProfileSummaryResultAsync(blobService);
 
                 if (contentProfile.AccountRelationships != null)
                 {
@@ -37,7 +36,7 @@ namespace Anatini.Server.Utils
                 isCollected = content.AccountRelationships.Any(accountContentRelationship => accountContentRelationship.Label == AccountContentRelationshipLabel.IsCollected);
             }
 
-            return (isBookmarked, isHidden, isLiked, isCollected, isEditable, profileSummary);
+            return (isBookmarked, isHidden, isLiked, isCollected, isEditable, profileSummaryResult);
         }
     }
 }

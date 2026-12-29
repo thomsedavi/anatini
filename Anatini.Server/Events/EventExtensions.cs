@@ -48,7 +48,7 @@ namespace Anatini.Server.Events
                 eventOccurrenceProfile ??= eventOccurrenceWithProfile.Profile;
             }
 
-            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, profile) = await ContentHelper.GetContentDetails(eventOccurrence, eventOccurrenceProfile, blobService);
+            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, profileSummary) = await ContentHelper.GetContentDetails(eventOccurrence, eventOccurrenceProfile, blobService);
 
             return new EventOccurrenceResult
             {
@@ -59,7 +59,7 @@ namespace Anatini.Server.Events
                     Handle = @event.Handle,
                     HasRecurrenceRule = @event.RecurrenceRule != null
                 },
-                Profile = profile,
+                Profile = profileSummary,
                 Handle = eventOccurrence.Handle,
                 StartsAtNz = eventOccurrence.StartsAtUtc.ConvertUtcToNz(),
                 EndsAtNz = eventOccurrence.EndsAtUtc.ConvertUtcToNz(),

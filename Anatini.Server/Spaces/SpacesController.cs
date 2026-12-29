@@ -14,7 +14,7 @@ namespace Anatini.Server.Spaces
 {
     [ApiController]
     [Route("api/spaces")]
-    public class SpacesController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IBlobService blobService) : AnatiniControllerBase(context, userManager, blobService)
+    public class SpacesController(ApplicationDbContext context, UserManager<Account> accountManager, IBlobService blobService) : AnatiniControllerBase(context, accountManager, blobService)
     {
         [HttpPost]
         [Authorize(Policy = "IsTrusted")]
@@ -31,7 +31,7 @@ namespace Anatini.Server.Spaces
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetSpace), new { spaceHandle = space.Handle }, await space.ToSpaceResultAsync(IsAuthenticated, BlobService));
+            return CreatedAtAction(nameof(GetSpace), new { spaceHandle = space.Handle }, await space.ToSpaceResultAsync(AccountIdOrNull, BlobService));
         });
 
 
