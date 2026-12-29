@@ -3,10 +3,11 @@ using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
 using Anatini.Server.Context.Entities.Extensions;
 using Anatini.Server.Context.Extensions;
+using Anatini.Server.Dtos.Profiles;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
+using Anatini.Server.Profiles.Extensions;
 using Anatini.Server.Results;
-using Anatini.Server.Spaces.Extensions;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -83,13 +84,17 @@ namespace Anatini.Server.Authentication
                 return NotFound();
             }
 
-            var (identityResult, account) = await AccountManager.AddAccountAsync(NormalizeHandle(signUpForm.Handle), signUpForm.Name, signUpForm.Password, signUpForm.Visibility, accountEmail);
+            var (identityResult, account) = await AccountManager.AddAccountAsync(signUpForm.Password, accountEmail);
 
             if (!identityResult.Succeeded)
             {
                 // TODO log errors
                 return Problem();
             }
+
+            Context.AddUser(account.Id, signUpForm.Name, signUpForm.Visibility, NormalizeHandleOrNull(signUpForm.Handle));
+
+            await Context.SaveChangesAsync();
 
             await signInManager.SignInAsync(account, isPersistent: signUpForm.IsPersistent ?? false);
 
@@ -171,11 +176,14 @@ namespace Anatini.Server.Authentication
                     response.IsTrusted = await Context.IsTrusted(Account);
                     response.AccountId = account.Id;
 
-                    var profiles = await Context.Profiles.Where(profile => profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned)).ToListAsync();
+                    var profiles = await Context.Profiles
+                        .Where(profile => profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == accountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
+                        .Select(ProfileSummaryDto.ProjectionWithRelationships)
+                        .ToListAsync();
 
                     if (profiles.Count != 0)
                     {
-                        response.Profiles = await Task.WhenAll(profiles.Select(profile => profile.ToProfileResultAsync(IsAuthenticated)));
+                        response.Profiles = await Task.WhenAll(profiles.Select(profile => profile.ToProfileSummaryResultAsync()));
                     }
                 }
             }
