@@ -2,13 +2,13 @@
 
 namespace Anatini.Server.Context.Entities.Extensions
 {
-    public static class UserEmailContextExtensions
+    public static class AccountEmailContextExtensions
     {
-        public static ApplicationUserEmail AddUserEmail(this ApplicationDbContext context, string email, string normalizedEmail)
+        public static AccountEmail AddAccountEmail(this ApplicationDbContext context, string email, string normalizedEmail)
         {
             var utcNow = DateTime.UtcNow;
 
-            var userEmail = new ApplicationUserEmail
+            var accountEmail = new AccountEmail
             {
                 Id = Guid.CreateVersion7(),
                 Email = email,
@@ -19,9 +19,9 @@ namespace Anatini.Server.Context.Entities.Extensions
                 UpdatedAtUtc = utcNow
             };
 
-            context.Add(userEmail);
+            context.Add(accountEmail);
 
-            return userEmail;
+            return accountEmail;
         }
     }
 }
