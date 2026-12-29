@@ -1,14 +1,14 @@
 ﻿namespace Anatini.Server.Context.Entities.Extensions
 {
-    public static class UserImageContextExtensions
+    public static class ProfileImageContextExtensions
     {
-        public static ApplicationUserImage AddUserImage(this ApplicationDbContext context, Guid userId, string handle, string blobContainerName, string blobName, string? altText = null)
+        public static ProfileImage AddProfileImage(this ApplicationDbContext context, Guid profileId, string handle, string blobContainerName, string blobName, string? altText = null)
         {
             var utcNow = DateTime.UtcNow;
 
-            var userImage = new ApplicationUserImage
+            var profileImage = new ProfileImage
             {
-                UserId = userId,
+                ProfileId = profileId,
                 Handle = handle,
                 BlobContainerName = blobContainerName,
                 BlobName = blobName,
@@ -17,9 +17,9 @@
                 UpdatedAtUtc = utcNow
             };
 
-            context.Add(userImage);
-            
-            return userImage;
+            context.Add(profileImage);
+
+            return profileImage;
         }
     }
 }
