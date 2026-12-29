@@ -36,7 +36,7 @@ namespace Anatini.Server.Notes
                 return BadRequest(new { error = "Unknown error" });
             }
 
-            var note = Context.AddUserNoteAsync(validationResult.SanitizedHtml, createNote.Visibility, profileSummary.Id, createNote.Status ?? Status.Published, DateTime.UtcNow, NormalizeHandleOrNull(createNote.Handle), createNote.PublishedAtNz);
+            var note = Context.AddProfileNoteAsync(validationResult.SanitizedHtml, createNote.Visibility, profileSummary.Id, createNote.Status ?? Status.Published, DateTime.UtcNow, NormalizeHandleOrNull(createNote.Handle), createNote.PublishedAtNz);
 
             await Context.SaveChangesAsync();
 

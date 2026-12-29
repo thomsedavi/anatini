@@ -58,7 +58,7 @@ namespace Anatini.Server.Works
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(works.Select(work => work.ToWorkResultAsync(AccountIdOrNull, BlobService))));
+            return Ok(await Task.WhenAll(works.Select(work => work.ToWorkResultAsync(BlobService))));
         }
 
         [Authorize]
