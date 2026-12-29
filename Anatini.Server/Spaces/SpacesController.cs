@@ -43,7 +43,7 @@ namespace Anatini.Server.Spaces
         public async Task<IActionResult> GetSpace(string spaceHandle) => await UsingSpaceDtoAsync(spaceHandle, async (space) =>
         {
             return Ok(await space.ToSpaceResultAsync(BlobService));
-        });
+        }, new ContextSettings { IncludeImages = true });
 
         [Authorize]
         [HttpGet("{spaceHandle}/edit")]

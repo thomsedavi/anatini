@@ -1,7 +1,6 @@
 ﻿using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
 using Anatini.Server.Images.Services;
-using Anatini.Server.Users.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +9,7 @@ namespace Anatini.Server.Users
 {
     [ApiController]
     [Route("api/users")]
-    public class UsersController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IBlobService blobService) : AnatiniControllerBase(context, userManager, blobService)
+    public class UsersController(ApplicationDbContext context, UserManager<Account> userManager, IBlobService blobService) : AnatiniControllerBase(context, userManager, blobService)
     {
         [HttpGet("{userHandle}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -23,7 +22,7 @@ namespace Anatini.Server.Users
 
         [Authorize]
         [HttpGet("{userHandle}/images/{imageHandle}")]
-        public async Task<IActionResult> GetImage(string userHandle, string imageHandle) => await UsingUserAsync(userHandle, async (user) =>
+        public async Task<IActionResult> GetImage(string userHandle, string imageHandle) => await UsingUserDtoAsync(userHandle, async (user) =>
         {
             return await Task.FromResult(Ok($"TODO Image Result for {imageHandle}"));
         });
