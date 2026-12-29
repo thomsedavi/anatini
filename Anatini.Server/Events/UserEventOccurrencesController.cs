@@ -19,7 +19,7 @@ namespace Anatini.Server.Events
         [Produces(MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetEventOccurrences(string userHandle, [FromQuery] EventOccurrencesQuery eventOccurrencesQuery) => await UsingProfileSummaryDtoAsync<User>(userHandle, async (eventOccurrenceUser) =>
+        public async Task<IActionResult> GetEventOccurrences(string userHandle, [FromQuery] EventOccurrencesQuery eventOccurrencesQuery) => await UsingProfileSummaryDtoAsync<User>(userHandle, async (profileSummary) =>
         {
             var utcNow = DateTime.UtcNow;
 
@@ -33,12 +33,12 @@ namespace Anatini.Server.Events
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
                     .Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId))
-                    .ApplyFilters(accountId, eventOccurrencesQuery: eventOccurrencesQuery, eventOccurrencesProfileId: eventOccurrenceUser.Id);
+                    .ApplyFilters(accountId, eventOccurrencesQuery: eventOccurrencesQuery, eventOccurrencesProfileId: profileSummary.Id);
             }
             else
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .ApplyFilters(eventOccurrencesQuery: eventOccurrencesQuery, eventOccurrencesProfileId: eventOccurrenceUser.Id);
+                    .ApplyFilters(eventOccurrencesQuery: eventOccurrencesQuery, eventOccurrencesProfileId: profileSummary.Id);
             }
 
             eventOccurrencesQueryable = eventOccurrencesQueryable
@@ -56,7 +56,7 @@ namespace Anatini.Server.Events
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(eventOccurrences.Select(eventOccurrence => eventOccurrence.ToEventOccurrenceResultAsync(AccountIdOrNull, BlobService, eventOccurrenceProfile: eventOccurrenceUser))));
+            return Ok(await Task.WhenAll(eventOccurrences.Select(eventOccurrence => eventOccurrence.ToEventOccurrenceResultAsync(BlobService, profileSummary))));
         });
 
         [Authorize]

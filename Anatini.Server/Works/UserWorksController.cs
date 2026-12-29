@@ -23,7 +23,7 @@ namespace Anatini.Server.Works
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostWork(string userHandle, [FromForm] CreateWork createWork) => await UsingProfileSummaryDtoAsync<User>(userHandle, async (workUser) =>
+        public async Task<IActionResult> PostWork(string userHandle, [FromForm] CreateWork createWork) => await UsingProfileSummaryDtoAsync<User>(userHandle, async (profileSummary) =>
         {
             var validationResult = HtmlContentService.ValidateAndNormalizeHtml(createWork.Body);
 
@@ -36,11 +36,11 @@ namespace Anatini.Server.Works
                 return BadRequest(new { error = "Unknown error" });
             }
 
-            var work = Context.AddUserWorkAsync(createWork.Title, validationResult.SanitizedHtml, createWork.Visibility, workUser.Id, createWork.Status ?? Status.Published, DateTime.UtcNow, NormalizeHandleOrNull(createWork.Handle));
+            var work = Context.AddUserWorkAsync(createWork.Title, validationResult.SanitizedHtml, createWork.Visibility, profileSummary.Id, createWork.Status ?? Status.Published, DateTime.UtcNow, NormalizeHandleOrNull(createWork.Handle));
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetWork), new { userHandle = workUser.Handle, workHandle = work.Handle }, await WorkDto.FromEntity(work).ToWorkResultAsync(BlobService, workProfile: workUser));
+            return CreatedAtAction(nameof(GetWork), new { userHandle = profileSummary.Handle, workHandle = work.Handle }, await WorkDto.FromEntity(work).ToWorkResultAsync(BlobService, workProfileSummary: profileSummary));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]
@@ -105,7 +105,7 @@ namespace Anatini.Server.Works
 
             await Context.SaveChangesAsync();
 
-            return Ok(await WorkDto.FromEntity(work).ToWorkResultAsync(BlobService, workProfile: workUser));
+            return Ok(await WorkDto.FromEntity(work).ToWorkResultAsync(BlobService, workProfileSummary: workUser));
         }, new ContextSettings { AccessRequired = true, AsNoTracking = false });
 
         [HttpGet("{workHandle}")]
@@ -115,13 +115,13 @@ namespace Anatini.Server.Works
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetWork(string userHandle, string workHandle) => await UsingProfileContentDtoAsync<User, Work, WorkDto>(userHandle, workHandle, async (work, workUser) =>
+        public async Task<IActionResult> GetWork(string userHandle, string workHandle) => await UsingProfileWorkDtoAsync<User>(userHandle, workHandle, async (work, workUser) =>
         {
-            return Ok(await work.ToWorkResultAsync(BlobService, workProfile: workUser));
+            return Ok(await work.ToWorkResultAsync(BlobService, workProfileSummary: workUser));
         });
 
         [HttpGet]
-        public async Task<IActionResult> GetWorks(string userHandle, [FromQuery] WorksQuery worksQuery) => await UsingProfileSummaryDtoAsync<User>(userHandle, async (workUser) =>
+        public async Task<IActionResult> GetWorks(string userHandle, [FromQuery] WorksQuery worksQuery) => await UsingProfileSummaryDtoAsync<User>(userHandle, async (profileSummary) =>
         {
             var worksQueryable = Context.Works.AsQueryable();
 
@@ -131,12 +131,12 @@ namespace Anatini.Server.Works
             {
                 worksQueryable = worksQueryable
                     .Include(work => work.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId))
-                    .ApplyFilters(accountId, worksQuery: worksQuery, worksProfileId: workUser.Id);
+                    .ApplyFilters(accountId, worksQuery: worksQuery, worksProfileId: profileSummary.Id);
             }
             else
             {
                 worksQueryable = worksQueryable
-                    .ApplyFilters(worksProfileId: workUser.Id);
+                    .ApplyFilters(worksProfileId: profileSummary.Id);
             }
 
             if (worksQuery.LastTitle != null && worksQuery.LastWorkId.HasValue)
@@ -157,7 +157,7 @@ namespace Anatini.Server.Works
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(works.Select(work => work.ToWorkResultAsync(BlobService, workProfile: workUser))));
+            return Ok(await Task.WhenAll(works.Select(work => work.ToWorkResultAsync(BlobService, workProfileSummary: profileSummary))));
         });
 
         [Authorize]

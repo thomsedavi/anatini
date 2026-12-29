@@ -11,16 +11,16 @@ namespace Anatini.Server.Notes
 {
     public static class NoteExtensions
     {
-        public static async Task<NoteResult> ToNoteResultAsync(this NoteDto note, IBlobService? blobService = null, ProfileSummaryDto? noteProfile = null)
+        public static async Task<NoteResult> ToNoteResultAsync(this NoteDto note, IBlobService? blobService = null, ProfileSummaryDto? noteProfileSummary = null)
         {
             var publishedAtUtc = note.PublishedAtUtc ?? throw new InvalidOperationException();
 
             if (note is NoteWithProfileDto noteWithProfile)
             {
-                noteProfile ??= noteWithProfile.Profile;
+                noteProfileSummary ??= noteWithProfile.Profile;
             }
 
-            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, profileSummary) = await ContentHelper.GetContentDetails(note, noteProfile, blobService);
+            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, profileSummary) = await ContentHelper.GetContentDetails(note, noteProfileSummary, blobService);
 
             return new NoteResult
             {

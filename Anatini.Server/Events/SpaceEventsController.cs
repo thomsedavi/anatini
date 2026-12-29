@@ -20,7 +20,7 @@ namespace Anatini.Server.Events
         [Authorize(Policy = "IsTrusted")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostEvent(string spaceHandle, [FromForm] CreateEvent createEvent) => await UsingProfileDtoAsync<Space>(spaceHandle, async (space) =>
+        public async Task<IActionResult> PostEvent(string spaceHandle, [FromForm] CreateEvent createEvent) => await UsingProfileSummaryDtoAsync<Space>(spaceHandle, async (profileSummary) =>
         {
             var validationResult = HtmlContentService.ValidateAndNormalizeHtml(createEvent.Body);
 
@@ -33,13 +33,13 @@ namespace Anatini.Server.Events
                 return BadRequest(new { error = "Unknown error" });
             }
 
-            var @event = Context.AddSpaceEvent(space.Id, createEvent, createEvent.Status ?? Status.Published, validationResult.SanitizedHtml);
+            var @event = Context.AddSpaceEvent(profileSummary.Id, createEvent, createEvent.Status ?? Status.Published, validationResult.SanitizedHtml);
 
             Context.AddEventOccurrences(@event, createEvent.Status ?? Status.Published);
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetEvent), new {spaceHandle = space.Handle, eventHandle = @event.Handle }, await EventDto.FromEntity(@event).ToEventResultAsync(AccountIdOrNull, eventProfile: space));
+            return CreatedAtAction(nameof(GetEvent), new {spaceHandle = profileSummary.Handle, eventHandle = @event.Handle }, await EventDto.FromEntity(@event).ToEventResultAsync(eventProfileSummary: profileSummary));
         }, new ContextSettings { AccessRequired = true });
 
         [HttpGet("{eventHandle}")]
@@ -48,9 +48,9 @@ namespace Anatini.Server.Events
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetEvent(string spaceHandle, string eventHandle) => await UsingProfileContentDtoAsync<Space, Event, EventDto>(spaceHandle, eventHandle, async (@event, eventSpace) =>
+        public async Task<IActionResult> GetEvent(string spaceHandle, string eventHandle) => await UsingProfileEventDtoAsync<Space>(spaceHandle, eventHandle, async (@event, profileSummary) =>
         {
-            return Ok(await @event.ToEventResultAsync(AccountIdOrNull, eventProfile: eventSpace));
+            return Ok(await @event.ToEventResultAsync(eventProfileSummary: profileSummary));
         });
 
         [HttpGet("{eventHandle}/occurrences")]
@@ -59,7 +59,7 @@ namespace Anatini.Server.Events
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetEventOccurrences(string spaceHandle, string eventHandle, DateTime? lastStartsAtUtc, int pageSize = 20) => await UsingProfileContentAsync<Space, Event>(spaceHandle, eventHandle, async (@event, eventOccurrenceSpace) =>
+        public async Task<IActionResult> GetEventOccurrences(string spaceHandle, string eventHandle, DateTime? lastStartsAtUtc, int pageSize = 20) => await UsingProfileContentAsync<Space, Event>(spaceHandle, eventHandle, async (@event, eventOccurrenceProfileSummary) =>
         {
             var eventOccurrencesQueryable = Context.EventOccurrences.AsQueryable();
 
@@ -96,7 +96,7 @@ namespace Anatini.Server.Events
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(eventOccurrences.Select(eventOccurrence => eventOccurrence.ToEventOccurrenceResultAsync(AccountIdOrNull, eventOccurrenceProfile: eventOccurrenceSpace))));
+            return Ok(await Task.WhenAll(eventOccurrences.Select(eventOccurrence => eventOccurrence.ToEventOccurrenceResultAsync(eventOccurrenceProfileSummary: eventOccurrenceProfileSummary))));
         });
 
         [Authorize]

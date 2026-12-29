@@ -11,14 +11,14 @@ namespace Anatini.Server.Works
 {
     public static class WorkExtensions
     {
-        public static async Task<WorkResult> ToWorkResultAsync(this WorkDto work, IBlobService? blobService = null, ProfileSummaryDto? workProfile = null)
+        public static async Task<WorkResult> ToWorkResultAsync(this WorkDto work, IBlobService? blobService = null, ProfileSummaryDto? workProfileSummary = null)
         {
             if (work is WorkWithProfileDto workWithProfile)
             {
-                workProfile ??= workWithProfile.Profile;
+                workProfileSummary ??= workWithProfile.Profile;
             }
 
-            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, profileSummary) = await ContentHelper.GetContentDetails(work, workProfile, blobService);
+            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, profileSummary) = await ContentHelper.GetContentDetails(work, workProfileSummary, blobService);
 
             return new WorkResult
             {

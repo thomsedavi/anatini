@@ -9,7 +9,7 @@ namespace Anatini.Server.Utils
 {
     public static class ContentHelper
     {
-        public static async Task<(bool? isBookmarked, bool? isHidden, bool? isLiked, bool? isCollected, bool? isEditable, ProfileSummaryResult? profileSummary)> GetContentDetails(ContentDto content, ProfileSummaryDto? contentProfile, IBlobService? blobService = null)
+        public static async Task<(bool? isBookmarked, bool? isHidden, bool? isLiked, bool? isCollected, bool? isEditable, ProfileSummaryResult? profileSummary)> GetContentDetails(ContentDto content, ProfileSummaryDto? contentProfileSummary, IBlobService? blobService = null)
         {
             ProfileSummaryResult? profileSummaryResult = null;
             bool? isEditable = null;
@@ -18,13 +18,13 @@ namespace Anatini.Server.Utils
             bool? isLiked = null;
             bool? isCollected = null;
 
-            if (contentProfile != null)
+            if (contentProfileSummary != null)
             {
-                profileSummaryResult = await contentProfile.ToProfileSummaryResultAsync(blobService);
+                profileSummaryResult = await contentProfileSummary.ToProfileSummaryResultAsync(blobService);
 
-                if (contentProfile.AccountRelationships != null)
+                if (contentProfileSummary.AccountRelationships != null)
                 {
-                    isEditable = contentProfile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned);
+                    isEditable = contentProfileSummary.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned);
                 }
             }
 

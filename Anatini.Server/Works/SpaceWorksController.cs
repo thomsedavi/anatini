@@ -23,7 +23,7 @@ namespace Anatini.Server.Works
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostWork(string spaceHandle, [FromForm] CreateWork createWork) => await UsingProfileDtoAsync<Space>(spaceHandle, async (workSpace) =>
+        public async Task<IActionResult> PostWork(string spaceHandle, [FromForm] CreateWork createWork) => await UsingProfileSummaryDtoAsync<Space>(spaceHandle, async (profileSummary) =>
         {
            var validationResult = HtmlContentService.ValidateAndNormalizeHtml(createWork.Body);
 
@@ -36,11 +36,11 @@ namespace Anatini.Server.Works
                return BadRequest(new { error = "Unknown error" });
            }
 
-            var work = Context.AddSpaceWorkAsync(createWork.Title, validationResult.SanitizedHtml, createWork.Visibility, workSpace.Id, createWork.Status ?? Status.Published, DateTime.UtcNow, NormalizeHandleOrNull(createWork.Handle));
+            var work = Context.AddSpaceWorkAsync(createWork.Title, validationResult.SanitizedHtml, createWork.Visibility, profileSummary.Id, createWork.Status ?? Status.Published, DateTime.UtcNow, NormalizeHandleOrNull(createWork.Handle));
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetWork), new { spaceHandle = workSpace.Handle, workHandle = work.Handle }, await WorkDto.FromEntity(work).ToWorkResultAsync(BlobService, workProfile: workSpace));
+            return CreatedAtAction(nameof(GetWork), new { spaceHandle = profileSummary.Handle, workHandle = work.Handle }, await WorkDto.FromEntity(work).ToWorkResultAsync(BlobService, workProfileSummary: profileSummary));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]
@@ -105,7 +105,7 @@ namespace Anatini.Server.Works
 
             await Context.SaveChangesAsync();
 
-            return Ok(await WorkDto.FromEntity(work).ToWorkResultAsync(BlobService, workProfile: workSpace));
+            return Ok(await WorkDto.FromEntity(work).ToWorkResultAsync(BlobService, workProfileSummary: workSpace));
         }, new ContextSettings { AccessRequired = true, AsNoTracking = false });
 
         [HttpGet("{workHandle}")]
@@ -115,13 +115,13 @@ namespace Anatini.Server.Works
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetWork(string spaceHandle, string workHandle) => await UsingProfileContentDtoAsync<Space, Work, WorkDto>(spaceHandle, workHandle, async (work, workSpace) =>
+        public async Task<IActionResult> GetWork(string spaceHandle, string workHandle) => await UsingProfileWorkDtoAsync<Space>(spaceHandle, workHandle, async (work, workSpace) =>
         {
-            return Ok(await work.ToWorkResultAsync(BlobService, workProfile: workSpace));
+            return Ok(await work.ToWorkResultAsync(BlobService, workProfileSummary: workSpace));
         }, new ContextSettings { IncludeRelationships = true });
 
         [HttpGet]
-        public async Task<IActionResult> GetWorks(string spaceHandle, [FromQuery] WorksQuery worksQuery) => await UsingProfileDtoAsync<Space>(spaceHandle, async (workSpace) =>
+        public async Task<IActionResult> GetWorks(string spaceHandle, [FromQuery] WorksQuery worksQuery) => await UsingProfileSummaryDtoAsync<Space>(spaceHandle, async (workSpace) =>
         {
             var utcNow = DateTime.UtcNow;
 
@@ -159,7 +159,7 @@ namespace Anatini.Server.Works
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(works.Select(work => work.ToWorkResultAsync(BlobService, workProfile: workSpace))));
+            return Ok(await Task.WhenAll(works.Select(work => work.ToWorkResultAsync(BlobService, workProfileSummary: workSpace))));
         });
 
         [Authorize]

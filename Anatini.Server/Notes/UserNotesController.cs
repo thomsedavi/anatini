@@ -23,7 +23,7 @@ namespace Anatini.Server.Notes
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostNote(string userHandle, [FromForm] CreateNote createNote) => await UsingProfileSummaryDtoAsync<User>(userHandle, async (noteUser) =>
+        public async Task<IActionResult> PostNote(string userHandle, [FromForm] CreateNote createNote) => await UsingProfileSummaryDtoAsync<User>(userHandle, async (profileSummary) =>
         {
             var validationResult = HtmlContentService.ValidateAndNormalizeHtml(createNote.Body);
 
@@ -36,11 +36,11 @@ namespace Anatini.Server.Notes
                 return BadRequest(new { error = "Unknown error" });
             }
 
-            var note = Context.AddUserNoteAsync(validationResult.SanitizedHtml, createNote.Visibility, noteUser.Id, createNote.Status ?? Status.Published, DateTime.UtcNow, NormalizeHandleOrNull(createNote.Handle), createNote.PublishedAtNz);
+            var note = Context.AddUserNoteAsync(validationResult.SanitizedHtml, createNote.Visibility, profileSummary.Id, createNote.Status ?? Status.Published, DateTime.UtcNow, NormalizeHandleOrNull(createNote.Handle), createNote.PublishedAtNz);
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetNote), new { userHandle = noteUser.Handle, noteHandle = note.Handle }, await NoteDto.FromEntity(note).ToNoteResultAsync(AccountIdOrNull, BlobService, noteProfile: noteUser));
+            return CreatedAtAction(nameof(GetNote), new { userHandle = profileSummary.Handle, noteHandle = note.Handle }, await NoteDto.FromEntity(note).ToNoteResultAsync(BlobService, noteProfileSummary: profileSummary));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]
@@ -48,7 +48,7 @@ namespace Anatini.Server.Notes
         [Produces(MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetNotes(string userHandle, [FromQuery] NotesQuery notesQuery) => await UsingProfileSummaryDtoAsync<User>(userHandle, async (notesUser) =>
+        public async Task<IActionResult> GetNotes(string userHandle, [FromQuery] NotesQuery notesQuery) => await UsingProfileSummaryDtoAsync<User>(userHandle, async (profileSummary) =>
         {
             var notesQueryable = Context.Notes.AsQueryable();
 
@@ -60,12 +60,12 @@ namespace Anatini.Server.Notes
                     .Include(note => note.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == accountId));
 
                 notesQueryable = notesQueryable
-                    .ApplyFilters(accountId, notesQuery: notesQuery, notesProfileId: notesUser.Id);
+                    .ApplyFilters(accountId, notesQuery: notesQuery, notesProfileId: profileSummary.Id);
             }
             else
             {
                 notesQueryable = notesQueryable
-                    .ApplyFilters(notesProfileId: notesUser.Id);
+                    .ApplyFilters(notesProfileId: profileSummary.Id);
             }
 
             if (notesQuery.LastPublishedAtNz.HasValue && notesQuery.LastNoteId.HasValue)
@@ -86,7 +86,7 @@ namespace Anatini.Server.Notes
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteResultAsync(AccountIdOrNull, BlobService, noteProfile: notesUser))));
+            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteResultAsync(BlobService, noteProfileSummary: profileSummary))));
         });
 
         [Authorize]
@@ -132,9 +132,9 @@ namespace Anatini.Server.Notes
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetNote(string userHandle, string noteHandle) => await UsingProfileContentDtoAsync<User, Note, NoteDto>(userHandle, noteHandle, async (note, noteUser) =>
+        public async Task<IActionResult> GetNote(string userHandle, string noteHandle) => await UsingProfileNoteDtoAsync<User>(userHandle, noteHandle, async (note, noteUser) =>
         {
-            return Ok(await note.ToNoteResultAsync(AccountIdOrNull, BlobService, noteProfile: noteUser));
+            return Ok(await note.ToNoteResultAsync(BlobService, noteProfileSummary: noteUser));
         });
 
         [Authorize]

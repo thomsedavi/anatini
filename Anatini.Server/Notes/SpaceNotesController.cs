@@ -21,7 +21,7 @@ namespace Anatini.Server.Notes
         [Produces(MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetNotes(string spaceHandle, [FromQuery] NotesQuery notesQuery) => await UsingProfileDtoAsync<Space>(spaceHandle, async (notesSpace) =>
+        public async Task<IActionResult> GetNotes(string spaceHandle, [FromQuery] NotesQuery notesQuery) => await UsingProfileSummaryDtoAsync<Space>(spaceHandle, async (notesSpace) =>
         {
             var notesQueryable = Context.Notes.AsQueryable();
 
@@ -57,7 +57,7 @@ namespace Anatini.Server.Notes
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteResultAsync(AccountIdOrNull, BlobService, noteProfile: notesSpace))));
+            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteResultAsync(BlobService, noteProfileSummary: notesSpace))));
         });
 
         [Authorize]
@@ -66,7 +66,7 @@ namespace Anatini.Server.Notes
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostNote(string spaceHandle, [FromForm] CreateNote createNote) => await UsingProfileDtoAsync<Space>(spaceHandle, async (noteSpace) =>
+        public async Task<IActionResult> PostNote(string spaceHandle, [FromForm] CreateNote createNote) => await UsingProfileSummaryDtoAsync<Space>(spaceHandle, async (noteSpace) =>
         {
             var validationResult = HtmlContentService.ValidateAndNormalizeHtml(createNote.Body);
 
@@ -83,7 +83,7 @@ namespace Anatini.Server.Notes
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetNote), new { spaceId = noteSpace.Id, noteId = note.Id }, await NoteDto.FromEntity(note).ToNoteResultAsync(AccountIdOrNull, BlobService, noteProfile: noteSpace));
+            return CreatedAtAction(nameof(GetNote), new { spaceId = noteSpace.Id, noteId = note.Id }, await NoteDto.FromEntity(note).ToNoteResultAsync(BlobService, noteProfileSummary: noteSpace));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]
@@ -122,7 +122,7 @@ namespace Anatini.Server.Notes
 
             await Context.SaveChangesAsync();
 
-            return Ok(await NoteDto.FromEntity(note).ToNoteResultAsync(AccountIdOrNull, BlobService, noteProfile: noteSpace));
+            return Ok(await NoteDto.FromEntity(note).ToNoteResultAsync(BlobService, noteProfileSummary: noteSpace));
         }, new ContextSettings { AccessRequired = true, AsNoTracking = false });
 
         [HttpGet("{noteHandle}")]
@@ -132,9 +132,9 @@ namespace Anatini.Server.Notes
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetNote(string spaceHandle, string noteHandle) => await UsingProfileContentDtoAsync<Space, Note, NoteDto>(spaceHandle, noteHandle, async (note, noteSpace) =>
+        public async Task<IActionResult> GetNote(string spaceHandle, string noteHandle) => await UsingProfileNoteDtoAsync<Space>(spaceHandle, noteHandle, async (note, noteSpace) =>
         {
-            return Ok(await note.ToNoteResultAsync(AccountIdOrNull, BlobService, noteProfile: noteSpace));
+            return Ok(await note.ToNoteResultAsync(BlobService, noteProfileSummary: noteSpace));
         }, new ContextSettings { IncludeRelationships = true });
 
 
