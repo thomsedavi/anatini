@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import type { APIResponse, Space, InputError, Status, StatusActions } from '@/common/types';
+  import type { APIResponse, InputError, Space, Status, StatusActions } from '@/common/types';
   import { nextTick, ref, watch } from 'vue';
   import { parseParams, tidy, type Params } from '@/common/utils';
   import { apiFetchAuthenticated } from '@/common/apiFetch';

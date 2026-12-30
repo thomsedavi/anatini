@@ -2,7 +2,7 @@
   import { nextTick, onMounted, ref, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
-  import type { APIResponse, Space, InputError, Note, Status, StatusActions, Tab } from '@/common/types';
+  import type { APIResponse, InputError, Note, Space, Status, StatusActions, Tab } from '@/common/types';
   import { getTabIndex, parseParams, type Params } from '@/common/utils';
   import TabButton from '@/components/ui/TabButton.vue';
 

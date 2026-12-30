@@ -54,13 +54,13 @@
 
     const statusActions: StatusActions = {
       204: () => {
-        store.account = { isAuthenticated: false, isTrusted: null, spaces: null, userId: null, userHandle: null };
+        store.account = { isAuthenticated: false, isTrusted: null, profiles: null, accountId: null };
       },
       400: () => {
-        store.account = { isAuthenticated: false, isTrusted: null, spaces: null, userId: null, userHandle: null };
+        store.account = { isAuthenticated: false, isTrusted: null, profiles: null, accountId: null };
       },
       401: () => {
-        store.account = { isAuthenticated: false, isTrusted: null, spaces: null, userId: null, userHandle: null };
+        store.account = { isAuthenticated: false, isTrusted: null, profiles: null, accountId: null };
       }
     };
 

@@ -1,14 +1,15 @@
 ﻿namespace Anatini.Server.Results
 {
-    public class ProfileResult
+    public abstract class ProfileResult
     {
         public required Guid Id { get; set; }
-        public required string Type { get; set; }
         public required string Handle { get; set; }
         public required string Name { get; set; }
-        public required string Visibility { get; set; }
         public string? About { get; set; }
+        public required string Visibility { get; set; }
         public ImageResult? IconImage { get; set; }
+        public bool? IsFollowed { get; set; }
+        public bool? IsHidden { get; set; }
         public bool? IsEditable { get; set; }
         public required Dictionary<string, string> Settings { get; set; }
     }
