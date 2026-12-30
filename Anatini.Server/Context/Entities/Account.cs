@@ -16,8 +16,7 @@ namespace Anatini.Server.Context.Entities
         public virtual ICollection<AccountLogin> Logins { get; set; } = [];
         public virtual ICollection<AccountClaim> Claims { get; set; } = [];
         public virtual ICollection<Content> Contents { get; set; } = [];
-        public virtual ICollection<AccountProfileRelationship> ProfileRelationships { get; set; } = [];
-        public virtual ICollection<AccountContentRelationship> ContentRelationships { get; set; } = [];
+        public virtual ICollection<AccountProfileRelationship> GivenProfileRelationships { get; set; } = [];
     }
 
     public class AccountEmail
@@ -43,17 +42,6 @@ namespace Anatini.Server.Context.Entities
 
         public virtual Account SourceAccount { get; set; } = null!;
         public virtual Profile TargetProfile { get; set; } = null!;
-    }
-
-    public class AccountContentRelationship
-    {
-        public required Guid SourceAccountId { get; set; }
-        public required Guid TargetContentId { get; set; }
-        public required AccountContentRelationshipLabel Label { get; set; }
-        public required DateTime CreatedAtUtc { get; set; }
-
-        public virtual Account SourceAccount { get; set; } = null!;
-        public virtual Content TargetContent { get; set; } = null!;
     }
 
     public class ApplicationRole : IdentityRole<Guid>

@@ -27,7 +27,7 @@ namespace Anatini.Server.Context.Entities
         public virtual Content? Parent { get; set; }
         public virtual ICollection<Content> Children { get; set; } = [];
         public virtual ICollection<ContentImage> Images { get; set; } = [];
-        public virtual ICollection<AccountContentRelationship> AccountRelationships { get; set; } = [];
+        public virtual ICollection<ProfileContentRelationship> ReceivedProfileRelationships { get; set; } = [];
     }
 
     public class Note : Content

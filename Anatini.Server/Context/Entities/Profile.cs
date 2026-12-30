@@ -13,7 +13,10 @@ namespace Anatini.Server.Context.Entities
         public required DateTime CreatedAtUtc { get; set; }
         public required DateTime UpdatedAtUtc { get; set; }
 
-        public virtual ICollection<AccountProfileRelationship> AccountRelationships { get; set; } = [];
+        public virtual ICollection<AccountProfileRelationship> ReceivedAccountRelationships { get; set; } = [];
+        public virtual ICollection<ProfileContentRelationship> GivenContentRelationships { get; set; } = [];
+        public virtual ICollection<ProfileProfileRelationship> GivenProfileRelationships { get; set; } = [];
+        public virtual ICollection<ProfileProfileRelationship> ReceivedProfileRelationships { get; set; } = [];
         public virtual ICollection<Log> Logs { get; set; } = [];
         public virtual ICollection<ProfileHandle> Handles { get; set; } = [];
         public virtual ICollection<ProfileImage> Images { get; set; } = [];
@@ -61,4 +64,27 @@ namespace Anatini.Server.Context.Entities
 
         public virtual Profile Profile { get; set; } = null!;
     }
+
+    public class ProfileProfileRelationship
+    {
+        public required Guid SourceProfileId { get; set; }
+        public required Guid TargetProfileId { get; set; }
+        public required ProfileProfileRelationshipLabel Label { get; set; }
+        public required DateTime CreatedAtUtc { get; set; }
+
+        public virtual Account SourceProfile { get; set; } = null!;
+        public virtual Profile TargetProfile { get; set; } = null!;
+    }
+
+    public class ProfileContentRelationship
+    {
+        public required Guid SourceProfileId { get; set; }
+        public required Guid TargetContentId { get; set; }
+        public required ProfileContentRelationshipLabel Label { get; set; }
+        public required DateTime CreatedAtUtc { get; set; }
+
+        public virtual Account SourceProfile { get; set; } = null!;
+        public virtual Content TargetContent { get; set; } = null!;
+    }
+
 }
