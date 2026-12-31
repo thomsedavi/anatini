@@ -63,8 +63,8 @@ namespace Anatini.Server.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
-                    name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
-                    normalized_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
+                    name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    normalized_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     concurrency_stamp = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
@@ -110,7 +110,7 @@ namespace Anatini.Server.Migrations
                 {
                     table.PrimaryKey("pk_account_emails", x => x.id);
                     table.ForeignKey(
-                        name: "fk_account_emails_users_account_id",
+                        name: "fk_account_emails_accounts_account_id",
                         column: x => x.account_id,
                         principalTable: "accounts",
                         principalColumn: "id",
@@ -124,8 +124,7 @@ namespace Anatini.Server.Migrations
                     login_provider = table.Column<string>(type: "text", nullable: false),
                     provider_key = table.Column<string>(type: "text", nullable: false),
                     provider_display_name = table.Column<string>(type: "text", nullable: true),
-                    account_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false)
+                    account_id = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -133,12 +132,6 @@ namespace Anatini.Server.Migrations
                     table.ForeignKey(
                         name: "fk_account_logins_accounts_account_id",
                         column: x => x.account_id,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_account_logins_accounts_user_id",
-                        column: x => x.user_id,
                         principalTable: "accounts",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
@@ -151,8 +144,7 @@ namespace Anatini.Server.Migrations
                     account_id = table.Column<Guid>(type: "uuid", nullable: false),
                     login_provider = table.Column<string>(type: "text", nullable: false),
                     name = table.Column<string>(type: "text", nullable: false),
-                    value = table.Column<string>(type: "text", nullable: true),
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false)
+                    value = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -160,12 +152,6 @@ namespace Anatini.Server.Migrations
                     table.ForeignKey(
                         name: "fk_account_tokens_accounts_account_id",
                         column: x => x.account_id,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_account_tokens_accounts_user_id",
-                        column: x => x.user_id,
                         principalTable: "accounts",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
@@ -190,7 +176,7 @@ namespace Anatini.Server.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "fk_account_profile_relationships_users_source_account_id",
+                        name: "fk_account_profile_relationships_accounts_source_account_id",
                         column: x => x.source_account_id,
                         principalTable: "accounts",
                         principalColumn: "id",
@@ -219,8 +205,7 @@ namespace Anatini.Server.Migrations
                         .Annotation("Npgsql:TsVectorConfig", "english")
                         .Annotation("Npgsql:TsVectorProperties", new[] { "title", "body" }),
                     created_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    updated_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    account_id = table.Column<Guid>(type: "uuid", nullable: true)
+                    updated_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -240,11 +225,6 @@ namespace Anatini.Server.Migrations
                         principalTable: "profiles",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "fk_contents_users_account_id",
-                        column: x => x.account_id,
-                        principalTable: "accounts",
-                        principalColumn: "id");
                 });
 
             migrationBuilder.CreateTable(
@@ -270,7 +250,7 @@ namespace Anatini.Server.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "fk_logs_users_account_id",
+                        name: "fk_logs_accounts_account_id",
                         column: x => x.account_id,
                         principalTable: "accounts",
                         principalColumn: "id",
@@ -405,8 +385,7 @@ namespace Anatini.Server.Migrations
                 columns: table => new
                 {
                     account_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    role_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false)
+                    role_id = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -414,12 +393,6 @@ namespace Anatini.Server.Migrations
                     table.ForeignKey(
                         name: "fk_account_roles_accounts_account_id",
                         column: x => x.account_id,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_account_roles_accounts_user_id",
-                        column: x => x.user_id,
                         principalTable: "accounts",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
@@ -657,6 +630,11 @@ namespace Anatini.Server.Migrations
                 column: "account_id");
 
             migrationBuilder.CreateIndex(
+                name: "fk_account_emails_accounts_account_id",
+                table: "account_emails",
+                column: "account_id");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_account_emails_normalized_email",
                 table: "account_emails",
                 column: "normalized_email",
@@ -672,11 +650,6 @@ namespace Anatini.Server.Migrations
                 name: "ix_account_logins_account_id",
                 table: "account_logins",
                 column: "account_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_account_logins_user_id",
-                table: "account_logins",
-                column: "user_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_account_profile_relationships_target_profile_id_label_sourc",
@@ -723,11 +696,6 @@ namespace Anatini.Server.Migrations
                 columns: new[] { "profile_id", "handle" },
                 unique: true,
                 filter: "type = 2");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_contents_account_id",
-                table: "contents",
-                column: "account_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_contents_parent_id",
@@ -927,6 +895,9 @@ namespace Anatini.Server.Migrations
                 name: "events");
 
             migrationBuilder.DropTable(
+                name: "accounts");
+
+            migrationBuilder.DropTable(
                 name: "roles");
 
             migrationBuilder.DropTable(
@@ -934,9 +905,6 @@ namespace Anatini.Server.Migrations
 
             migrationBuilder.DropTable(
                 name: "profiles");
-
-            migrationBuilder.DropTable(
-                name: "accounts");
         }
     }
 }
