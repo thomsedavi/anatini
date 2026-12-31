@@ -190,8 +190,27 @@ namespace Anatini.Server.Authentication
                     response.IsTrusted = await Context.IsTrusted(Account);
                     response.AccountId = account.Id;
 
+                    var profilesQueryable = Context.Profiles.AsQueryable();
+
+                    if (TryGetRequesterProfileId(out Guid requesterProfileId))
+                    {
+                        profilesQueryable = profilesQueryable
+                            .Where(profile => profile.Id == requesterProfileId);
+                    }
+                    else
+                    {
+                        profilesQueryable = profilesQueryable
+                            .Where(profile => profile.Type == ProfileType.User && profile.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned));
+                    }
+
+                    var activeProfile = await profilesQueryable
+                            .Select(ProfileSummaryDto.ProjectionWithRelationships)
+                            .FirstAsync();
+
+                    response.ActiveProfile = await activeProfile.ToProfileSummaryResultAsync();
+
                     var profiles = await Context.Profiles
-                        .Where(profile => profile.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
+                        .Where(profile => profile.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
                         .Select(ProfileSummaryDto.ProjectionWithRelationships)
                         .ToListAsync();
 
