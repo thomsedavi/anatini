@@ -18,38 +18,38 @@ namespace Anatini.Server.Users
         [HttpPost("trust")]
         public async Task<IActionResult> PostUserTrust(string userHandle) => await UsingUserDtoAsync(userHandle, async (user) =>
         {
-            return await AddUserUserRelationship(Context, user.Id, AccountProfileRelationshipLabel.IsTrusted);
+            return await AddUserUserRelationship(Context, user.Id, ProfileProfileRelationshipLabel.IsTrusted);
         });
 
         [Authorize(Policy = "IsTrusted")]
         [HttpDelete("trust")]
         public async Task<IActionResult> DeleteUserTrust(string userHandle) => await UsingUserDtoAsync(userHandle, async (user) =>
         {
-            return await DeleteUserUserRelationship(Context, user.Id, AccountProfileRelationshipLabel.IsTrusted);
+            return await DeleteUserUserRelationship(Context, user.Id, ProfileProfileRelationshipLabel.IsTrusted);
         });
 
         [HttpPost("follow")]
         public async Task<IActionResult> PostUserFollow(string userHandle) => await UsingUserDtoAsync(userHandle, async (user) =>
         {
-            return await AddUserUserRelationship(Context, user.Id, AccountProfileRelationshipLabel.IsFollowed);
+            return await AddUserUserRelationship(Context, user.Id, ProfileProfileRelationshipLabel.IsFollowed);
         }, new ContextSettings { IncludeRelationships = false });
 
         [HttpDelete("follow")]
         public async Task<IActionResult> DeleteUserFollow(string userHandle) => await UsingUserDtoAsync(userHandle, async (user) =>
         {
-            return await DeleteUserUserRelationship(Context, user.Id, AccountProfileRelationshipLabel.IsFollowed);
+            return await DeleteUserUserRelationship(Context, user.Id, ProfileProfileRelationshipLabel.IsFollowed);
         });
 
         [HttpPost("hide")]
         public async Task<IActionResult> PostUserHide(string userHandle) => await UsingUserDtoAsync(userHandle, async (user) =>
         {
-            return await AddUserUserRelationship(Context, user.Id, AccountProfileRelationshipLabel.IsHidden);
+            return await AddUserUserRelationship(Context, user.Id, ProfileProfileRelationshipLabel.IsHidden);
         }, new ContextSettings { IncludeRelationships = false });
 
         [HttpDelete("hide")]
         public async Task<IActionResult> DeleteUserHide(string userHandle) => await UsingUserDtoAsync(userHandle, async (user) =>
         {
-            return await DeleteUserUserRelationship(Context, user.Id, AccountProfileRelationshipLabel.IsHidden);
+            return await DeleteUserUserRelationship(Context, user.Id, ProfileProfileRelationshipLabel.IsHidden);
         });
 
         private async Task<IActionResult> AddUserUserRelationship(ApplicationDbContext context, Guid targetUserId, AccountProfileRelationshipLabel label)

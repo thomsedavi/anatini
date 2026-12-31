@@ -13,6 +13,7 @@ namespace Anatini.Server.Dtos.Profiles
         public required string Handle { get; set; }
         public required string Name { get; set; }
         public required Visibility Visibility { get; set; }
+        public bool? IsTrusted { get; set; }
         public ImageDto? IconImage { get; set; }
         public ICollection<AccountProfileRelationshipSummaryDto>? ReceivedAccountRelationships { get; set; }
         public ICollection<ProfileProfileRelationshipSummaryDto>? ReceivedProfileRelationships { get; set; }

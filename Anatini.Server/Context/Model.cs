@@ -19,6 +19,7 @@ namespace Anatini.Server.Context
         public DbSet<Profile> Profiles { get; set; }
         public DbSet<ProfileHandle> ProfileHandles { get; set; }
         public DbSet<ProfileImage> ProfileImages { get; set; }
+        public DbSet<ProfileClaim> ProfileClaims { get; set; }
 
         public DbSet<User> UserProfiles { get; set; }
         public DbSet<Space> Spaces { get; set; }
@@ -57,6 +58,7 @@ namespace Anatini.Server.Context
             modelBuilder.Entity<ProfileHandle>().Configure();
             modelBuilder.Entity<ProfileImage>().Configure();
             modelBuilder.Entity<ProfileSetting>().Configure();
+            modelBuilder.Entity<ProfileClaim>().Configure();
 
             modelBuilder.Entity<User>().Configure();
             modelBuilder.Entity<Space>().Configure();

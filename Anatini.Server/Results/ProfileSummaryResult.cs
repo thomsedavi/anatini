@@ -8,6 +8,7 @@
         public required string Name { get; set; }
         public required string Visibility { get; set; }
         public ImageResult? IconImage { get; set; }
+        public bool? IsTrusted { get; set; }
         public bool? IsFollowed { get; set; }
         public bool? IsHidden { get; set; }
     }
