@@ -1,7 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Anatini.Server.Context.Entities;
-using Anatini.Server.Dtos.Accounts;
 using Anatini.Server.Dtos.Content;
+using Anatini.Server.Dtos.Profiles;
 using Anatini.Server.Expressions;
 
 namespace Anatini.Server.Dtos.Events
@@ -56,10 +56,10 @@ namespace Anatini.Server.Dtos.Events
                         RecurrenceRule = ((Event)eventOccurrence.Parent).RecurrenceRule
                     }
                     : null,
-                AccountRelationships = eventOccurrence.AccountRelationships
-                    .Select(accountContentRelationship => new AccountContentRelationshipSummaryDto
+                ReceivedProfileRelationships = eventOccurrence.ReceivedProfileRelationships
+                    .Select(profileContentRelationship => new ProfileContentRelationshipSummaryDto
                     {
-                        Label = accountContentRelationship.Label
+                        Label = profileContentRelationship.Label
                     })
                     .ToList()
             };

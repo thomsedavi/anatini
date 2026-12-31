@@ -58,10 +58,16 @@ namespace Anatini.Server.Dtos.Spaces
                         Value = setting.Value
                     })
                     .ToList(),
-                AccountRelationships = space.AccountRelationships
+                ReceivedAccountRelationships = space.ReceivedAccountRelationships
                     .Select(accountProfileRelationship => new AccountProfileRelationshipSummaryDto
                     {
                         Label = accountProfileRelationship.Label
+                    })
+                    .ToList(),
+                ReceivedProfileRelationships = space.ReceivedProfileRelationships
+                    .Select(profileProfileRelationship => new ProfileProfileRelationshipSummaryDto
+                    {
+                        Label = profileProfileRelationship.Label
                     })
                     .ToList()
             };

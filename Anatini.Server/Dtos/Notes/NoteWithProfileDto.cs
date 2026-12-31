@@ -68,18 +68,24 @@ namespace Anatini.Server.Dtos.Notes
                                 AltText = image.AltText
                             })
                             .FirstOrDefault(),
-                        AccountRelationships = note.Profile.AccountRelationships
+                        ReceivedAccountRelationships = note.Profile.ReceivedAccountRelationships
                            .Select(accountProfileRelationship => new AccountProfileRelationshipSummaryDto
                            {
                                Label = accountProfileRelationship.Label
                            })
+                           .ToList(),
+                        ReceivedProfileRelationships = note.Profile.ReceivedProfileRelationships
+                           .Select(profileProfileRelationship => new ProfileProfileRelationshipSummaryDto
+                           {
+                               Label = profileProfileRelationship.Label
+                           })
                            .ToList()
                     }
                     : null,
-                AccountRelationships = note.AccountRelationships
-                    .Select(accountContentRelationship => new AccountContentRelationshipSummaryDto
+                ReceivedProfileRelationships = note.ReceivedProfileRelationships
+                    .Select(profileContentRelationship => new ProfileContentRelationshipSummaryDto
                     {
-                        Label = accountContentRelationship.Label
+                        Label = profileContentRelationship.Label
                     })
                     .ToList()
             };

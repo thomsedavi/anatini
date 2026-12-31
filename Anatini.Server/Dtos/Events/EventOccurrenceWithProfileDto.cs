@@ -90,18 +90,24 @@ namespace Anatini.Server.Dtos.Events
                                 AltText = image.AltText
                             })
                             .FirstOrDefault(),
-                        AccountRelationships = eventOccurrence.Profile.AccountRelationships
+                        ReceivedAccountRelationships = eventOccurrence.Profile.ReceivedAccountRelationships
                            .Select(accountProfileRelationship => new AccountProfileRelationshipSummaryDto
                            {
                                Label = accountProfileRelationship.Label
                            })
+                           .ToList(),
+                        ReceivedProfileRelationships = eventOccurrence.Profile.ReceivedProfileRelationships
+                           .Select(profileProfileRelationship => new ProfileProfileRelationshipSummaryDto
+                           {
+                               Label = profileProfileRelationship.Label
+                           })
                            .ToList()
                     }
                     : null,
-                AccountRelationships = eventOccurrence.AccountRelationships
-                    .Select(accountContentRelationship => new AccountContentRelationshipSummaryDto
+                ReceivedProfileRelationships = eventOccurrence.ReceivedProfileRelationships
+                    .Select(profileContentRelationship => new ProfileContentRelationshipSummaryDto
                     {
-                        Label = accountContentRelationship.Label
+                        Label = profileContentRelationship.Label
                     })
                     .ToList()
             };
