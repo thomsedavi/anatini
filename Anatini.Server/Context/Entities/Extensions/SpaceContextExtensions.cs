@@ -34,7 +34,7 @@ namespace Anatini.Server.Context.Entities.Extensions
                 Handle = handle ?? spaceId.ToString(),
                 Visibility = visibility,
                 Handles = [spaceHandle],
-                AccountRelationships = [accountSpaceRelationship],
+                ReceivedAccountRelationships = [accountSpaceRelationship],
                 CreatedAtUtc = utcNow,
                 UpdatedAtUtc = utcNow
             };
