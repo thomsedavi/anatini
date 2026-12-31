@@ -21,12 +21,16 @@ namespace Anatini.Server.Users
                 Settings = user.Settings.ToDictionary(setting => setting.Key, setting => setting.Value)
             };
 
-            if (user.AccountRelationships != null)
+            if (user.ReceivedAccountRelationships != null)
             {
-                userResult.IsTrusted = user.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsTrusted);
-                userResult.IsFollowed = user.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsFollowed);
-                userResult.IsHidden = user.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsHidden);
-                userResult.IsEditable = user.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned);
+                userResult.IsEditable = user.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned);
+            }
+
+            if (user.ReceivedProfileRelationships != null)
+            {
+                userResult.IsTrusted = user.ReceivedProfileRelationships.Any(profileProfileRelationship => profileProfileRelationship.Label == ProfileProfileRelationshipLabel.IsTrusted);
+                userResult.IsFollowed = user.ReceivedProfileRelationships.Any(profileProfileRelationship => profileProfileRelationship.Label == ProfileProfileRelationshipLabel.IsFollowed);
+                userResult.IsHidden = user.ReceivedProfileRelationships.Any(profileProfileRelationship => profileProfileRelationship.Label == ProfileProfileRelationshipLabel.IsHidden);
             }
 
             return userResult;

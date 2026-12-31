@@ -14,7 +14,8 @@ namespace Anatini.Server.Dtos.Profiles
         public required string Name { get; set; }
         public required Visibility Visibility { get; set; }
         public ImageDto? IconImage { get; set; }
-        public ICollection<AccountProfileRelationshipSummaryDto>? AccountRelationships { get; set; }
+        public ICollection<AccountProfileRelationshipSummaryDto>? ReceivedAccountRelationships { get; set; }
+        public ICollection<ProfileProfileRelationshipSummaryDto>? ReceivedProfileRelationships { get; set; }
 
         public static Expression<Func<Profile, ProfileSummaryDto>> Projection =>
             profile => new ProfileSummaryDto
@@ -52,10 +53,16 @@ namespace Anatini.Server.Dtos.Profiles
                         AltText = image.AltText
                     })
                     .FirstOrDefault(),
-                AccountRelationships = profile.AccountRelationships
+                ReceivedAccountRelationships = profile.ReceivedAccountRelationships
                     .Select(accountProfileRelationship => new AccountProfileRelationshipSummaryDto
                     {
                         Label = accountProfileRelationship.Label
+                    })
+                    .ToList(),
+                ReceivedProfileRelationships = profile.ReceivedProfileRelationships
+                    .Select(profileProfileRelationship => new ProfileProfileRelationshipSummaryDto
+                    {
+                        Label = profileProfileRelationship.Label
                     })
                     .ToList()
             };

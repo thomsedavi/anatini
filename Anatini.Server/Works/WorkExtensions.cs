@@ -39,11 +39,11 @@ namespace Anatini.Server.Works
             };
         }
 
-        public static IQueryable<Work> ApplyFilters(this IQueryable<Work> worksQueryable, Guid? requesterAccountId = null, WorksQuery? worksQuery = null, Guid? worksProfileId = null)
+        public static IQueryable<Work> ApplyFilters(this IQueryable<Work> worksQueryable, Guid? requesterProfileId = null, WorksQuery? worksQuery = null, Guid? worksProfileId = null)
         {
             var utcNow = DateTime.UtcNow;
 
-            if (requesterAccountId.HasValue)
+            if (requesterProfileId.HasValue)
             {
                 worksQueryable = worksQueryable
                     .Where(work => (work.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
@@ -51,7 +51,7 @@ namespace Anatini.Server.Works
                 if (worksQuery != null)
                 {
                     worksQueryable = worksQueryable
-                        .ApplyContentsFilters(requesterAccountId.Value, worksQuery, worksProfileId);
+                        .ApplyContentsFilters(requesterProfileId.Value, worksQuery, worksProfileId);
                 }
             }
             else

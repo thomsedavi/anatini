@@ -68,10 +68,10 @@ namespace Anatini.Server.Events
                 .Where(eventOccurrence => eventOccurrence.ParentId == @event.Id)
                 .Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetRequesterAccountId(out Guid requesterAccountId))
+            if (TryGetRequesterProfileId(out Guid requesterProfileId))
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Include(eventOccurrence => eventOccurrence.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == requesterAccountId));
+                    .Include(eventOccurrence => eventOccurrence.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId));
 
                 eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => (eventOccurrence.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
             }
@@ -178,42 +178,42 @@ namespace Anatini.Server.Events
         [HttpPost("{eventHandle}/occurrences/{eventOccurrenceHandle}/bookmark")]
         public async Task<IActionResult> PostEventOccurrenceBookmark(string userHandle, string eventHandle, string eventOccurrenceHandle) => await UsingProfileEventOccurrenceAsync<User>(userHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
         {
-            return await AddContentRelationship(eventOccurrence.Id, AccountContentRelationshipLabel.IsBookmarked);
+            return await AddContentRelationship(eventOccurrence.Id, ProfileContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpDelete("{eventHandle}/occurrences/{eventOccurrenceHandle}/bookmark")]
         public async Task<IActionResult> DeleteEventOccurrenceBookmark(string userHandle, string eventHandle, string eventOccurrenceHandle) => await UsingProfileEventOccurrenceAsync<User>(userHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
         {
-            return await DeleteContentRelationship(eventOccurrence.Id, AccountContentRelationshipLabel.IsBookmarked);
+            return await DeleteContentRelationship(eventOccurrence.Id, ProfileContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpPost("{eventHandle}/occurrences/{eventOccurrenceHandle}/like")]
         public async Task<IActionResult> PostEventOccurrenceLike(string userHandle, string eventHandle, string eventOccurrenceHandle) => await UsingProfileEventOccurrenceAsync<User>(userHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
         {
-            return await AddContentRelationship(eventOccurrence.Id, AccountContentRelationshipLabel.IsLiked);
+            return await AddContentRelationship(eventOccurrence.Id, ProfileContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpDelete("{eventHandle}/occurrences/{eventOccurrenceHandle}/like")]
         public async Task<IActionResult> DeleteEventOccurrenceLike(string userHandle, string eventHandle, string eventOccurrenceHandle) => await UsingProfileEventOccurrenceAsync<User>(userHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
         {
-            return await DeleteContentRelationship(eventOccurrence.Id, AccountContentRelationshipLabel.IsLiked);
+            return await DeleteContentRelationship(eventOccurrence.Id, ProfileContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpPost("{eventHandle}/occurrences/{eventOccurrenceHandle}/hide")]
         public async Task<IActionResult> PostEventOccurrenceHide(string userHandle, string eventHandle, string eventOccurrenceHandle) => await UsingProfileEventOccurrenceAsync<User>(userHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
         {
-            return await AddContentRelationship(eventOccurrence.Id, AccountContentRelationshipLabel.IsHidden);
+            return await AddContentRelationship(eventOccurrence.Id, ProfileContentRelationshipLabel.IsHidden);
         });
 
         [Authorize]
         [HttpDelete("{eventHandle}/occurrences/{eventOccurrenceHandle}/hide")]
         public async Task<IActionResult> DeleteEventOccurrenceHide(string userHandle, string eventHandle, string eventOccurrenceHandle) => await UsingProfileEventOccurrenceAsync<User>(userHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
         {
-            return await DeleteContentRelationship(eventOccurrence.Id, AccountContentRelationshipLabel.IsHidden);
+            return await DeleteContentRelationship(eventOccurrence.Id, ProfileContentRelationshipLabel.IsHidden);
         });
     }
 }

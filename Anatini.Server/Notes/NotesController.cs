@@ -25,13 +25,13 @@ namespace Anatini.Server.Notes
                 .Include(note => note.Profile)
                     .ThenInclude(profile => profile!.Images);
 
-            if (TryGetRequesterAccountId(out Guid requesterAccountId))
+            if (TryGetRequesterProfileId(out Guid requesterProfileId))
             {
                 notesQueryable = notesQueryable
-                    .Include(note => note.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == requesterAccountId))
+                    .Include(note => note.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId))
                     .Include(note => note.Profile)
-                        .ThenInclude(profile => profile!.AccountRelationships.Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId))
-                    .ApplyFilters(requesterAccountId, notesQuery: notesQuery);
+                        .ThenInclude(profile => profile!.ReceivedProfileRelationships.Where(profileProfileRelationship => profileProfileRelationship.SourceProfileId == requesterProfileId))
+                    .ApplyFilters(requesterProfileId, notesQuery: notesQuery);
             }
             else
             {

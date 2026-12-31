@@ -9,13 +9,13 @@ namespace Anatini.Server.Dtos.Accounts
     public class AccountDto : IProjectable<Account, AccountDto>
     {
         public required Guid Id { get; set; }
-        public required ICollection<AccountProfileRelationshipDto> ProfileRelationships { get; set; }
+        public required ICollection<AccountProfileRelationshipDto> GivenProfileRelationships { get; set; }
 
         public static Expression<Func<Account, AccountDto>> Projection =>
             account => new AccountDto
             {
                 Id = account.Id,
-                ProfileRelationships = account.ProfileRelationships
+                GivenProfileRelationships = account.GivenProfileRelationships
                     .Select(accountProfileRelationship => new AccountProfileRelationshipDto
                     {
                         Label = accountProfileRelationship.Label,
@@ -35,7 +35,7 @@ namespace Anatini.Server.Dtos.Accounts
             account => new AccountDto
             {
                 Id = account.Id,
-                ProfileRelationships = account.ProfileRelationships
+                GivenProfileRelationships = account.GivenProfileRelationships
                     .Select(accountProfileRelationship => new AccountProfileRelationshipDto
                     {
                         Label = accountProfileRelationship.Label,
@@ -46,10 +46,10 @@ namespace Anatini.Server.Dtos.Accounts
                             Handle = accountProfileRelationship.TargetProfile.Handle,
                             Name = accountProfileRelationship.TargetProfile.Name,
                             Visibility = accountProfileRelationship.TargetProfile.Visibility,
-                            AccountRelationships = accountProfileRelationship.TargetProfile.AccountRelationships
-                                .Select(accountProfileRelationship => new AccountProfileRelationshipSummaryDto
+                            ReceivedProfileRelationships = accountProfileRelationship.TargetProfile.ReceivedProfileRelationships
+                                .Select(profileProfileRelationship => new ProfileProfileRelationshipSummaryDto
                                 {
-                                    Label = accountProfileRelationship.Label
+                                    Label = profileProfileRelationship.Label
                                 })
                                 .ToList()
                         }
@@ -67,10 +67,5 @@ namespace Anatini.Server.Dtos.Accounts
     public class AccountProfileRelationshipSummaryDto
     {
         public required AccountProfileRelationshipLabel Label { get; set; }
-    }
-
-    public class AccountContentRelationshipSummaryDto
-    {
-        public required AccountContentRelationshipLabel Label { get; set; }
     }
 }

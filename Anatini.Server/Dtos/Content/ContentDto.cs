@@ -1,4 +1,4 @@
-﻿using Anatini.Server.Dtos.Accounts;
+﻿using Anatini.Server.Dtos.Profiles;
 using Anatini.Server.Enums;
 
 namespace Anatini.Server.Dtos.Content
@@ -13,6 +13,6 @@ namespace Anatini.Server.Dtos.Content
         public required Status Status { get; set; }
         public required Visibility Visibility { get; set; }
         public DateTime? PublishedAtUtc { get; set; }
-        public ICollection<AccountContentRelationshipSummaryDto>? AccountRelationships { get; set; }
+        public ICollection<ProfileContentRelationshipSummaryDto>? ReceivedProfileRelationships { get; set; }
     }
 }

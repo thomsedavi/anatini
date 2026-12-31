@@ -22,18 +22,18 @@ namespace Anatini.Server.Utils
             {
                 profileSummaryResult = await contentProfileSummary.ToProfileSummaryResultAsync(blobService);
 
-                if (contentProfileSummary.AccountRelationships != null)
+                if (contentProfileSummary.ReceivedAccountRelationships != null)
                 {
-                    isEditable = contentProfileSummary.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned);
+                    isEditable = contentProfileSummary.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned);
                 }
             }
 
-            if (content.AccountRelationships != null)
+            if (content.ReceivedProfileRelationships != null)
             {
-                isBookmarked = content.AccountRelationships.Any(accountContentRelationship => accountContentRelationship.Label == AccountContentRelationshipLabel.IsBookmarked);
-                isHidden = content.AccountRelationships.Any(accountContentRelationship => accountContentRelationship.Label == AccountContentRelationshipLabel.IsHidden);
-                isLiked = content.AccountRelationships.Any(accountContentRelationship => accountContentRelationship.Label == AccountContentRelationshipLabel.IsLiked);
-                isCollected = content.AccountRelationships.Any(accountContentRelationship => accountContentRelationship.Label == AccountContentRelationshipLabel.IsCollected);
+                isBookmarked = content.ReceivedProfileRelationships.Any(profileContentRelationship => profileContentRelationship.Label == ProfileContentRelationshipLabel.IsBookmarked);
+                isHidden = content.ReceivedProfileRelationships.Any(profileContentRelationship => profileContentRelationship.Label == ProfileContentRelationshipLabel.IsHidden);
+                isLiked = content.ReceivedProfileRelationships.Any(profileContentRelationship => profileContentRelationship.Label == ProfileContentRelationshipLabel.IsLiked);
+                isCollected = content.ReceivedProfileRelationships.Any(profileContentRelationship => profileContentRelationship.Label == ProfileContentRelationshipLabel.IsCollected);
             }
 
             return (isBookmarked, isHidden, isLiked, isCollected, isEditable, profileSummaryResult);

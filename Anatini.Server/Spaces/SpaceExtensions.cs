@@ -21,11 +21,15 @@ namespace Anatini.Server.Spaces
                 Settings = space.Settings.ToDictionary(setting => setting.Key, setting => setting.Value)
             };
 
-            if (space.AccountRelationships != null)
+            if (space.ReceivedAccountRelationships != null)
             {
-                spaceResult.IsFollowed = space.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsFollowed);
-                spaceResult.IsHidden = space.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsHidden);
-                spaceResult.IsEditable = space.AccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned);
+                spaceResult.IsEditable = space.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned);
+            }
+
+            if (space.ReceivedProfileRelationships != null)
+            {
+                spaceResult.IsFollowed = space.ReceivedProfileRelationships.Any(profileProfileRelationship => profileProfileRelationship.Label == ProfileProfileRelationshipLabel.IsFollowed);
+                spaceResult.IsHidden = space.ReceivedProfileRelationships.Any(profileProfileRelationship => profileProfileRelationship.Label == ProfileProfileRelationshipLabel.IsHidden);
             }
 
             return spaceResult;

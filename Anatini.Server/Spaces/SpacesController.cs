@@ -115,28 +115,28 @@ namespace Anatini.Server.Spaces
         [HttpPost("{spaceHandle}/follow")]
         public async Task<IActionResult> PostSpaceFollow(string spaceHandle) => await UsingSpaceDtoAsync(spaceHandle, async (space) =>
         {
-            return await AddProfileRelationship(space.Id, AccountProfileRelationshipLabel.IsFollowed);
+            return await AddProfileRelationship(space.Id, ProfileProfileRelationshipLabel.IsFollowed);
         });
 
         [Authorize]
         [HttpDelete("{spaceHandle}/follow")]
         public async Task<IActionResult> DeleteSpaceFollow(string spaceHandle) => await UsingSpaceDtoAsync(spaceHandle, async (space) =>
         {
-            return await DeleteProfileRelationship(space.Id, AccountProfileRelationshipLabel.IsFollowed);
+            return await DeleteProfileRelationship(space.Id, ProfileProfileRelationshipLabel.IsFollowed);
         });
 
         [Authorize]
         [HttpPost("{spaceHandle}/hide")]
         public async Task<IActionResult> PostSpaceHide(string spaceHandle) => await UsingSpaceDtoAsync(spaceHandle, async (space) =>
         {
-            return await AddProfileRelationship(space.Id, AccountProfileRelationshipLabel.IsHidden);
+            return await AddProfileRelationship(space.Id, ProfileProfileRelationshipLabel.IsHidden);
         });
 
         [Authorize]
         [HttpDelete("{spaceHandle}/hide")]
         public async Task<IActionResult> DeleteSpaceHide(string spaceHandle) => await UsingSpaceDtoAsync(spaceHandle, async (space) =>
         {
-            return await DeleteProfileRelationship(space.Id, AccountProfileRelationshipLabel.IsHidden);
+            return await DeleteProfileRelationship(space.Id, ProfileProfileRelationshipLabel.IsHidden);
         });
     }
 }

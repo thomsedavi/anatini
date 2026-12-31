@@ -19,10 +19,10 @@ namespace Anatini.Server.Profiles.Extensions
                 IconImage = await profile.GetIconImageResultAsync(blobService)
             };
 
-            if (profile.AccountRelationships != null)
+            if (profile.ReceivedProfileRelationships != null)
             {
-                profileSummaryResult.IsFollowed = profile.AccountRelationships.Any(userSpaceRelationship => userSpaceRelationship.Label == AccountProfileRelationshipLabel.IsFollowed);
-                profileSummaryResult.IsHidden = profile.AccountRelationships.Any(userSpaceRelationship => userSpaceRelationship.Label == AccountProfileRelationshipLabel.IsHidden);
+                profileSummaryResult.IsFollowed = profile.ReceivedProfileRelationships.Any(profileProfileRelationship => profileProfileRelationship.Label == ProfileProfileRelationshipLabel.IsFollowed);
+                profileSummaryResult.IsHidden = profile.ReceivedProfileRelationships.Any(profileProfileRelationship => profileProfileRelationship.Label == ProfileProfileRelationshipLabel.IsHidden);
             }
 
             return profileSummaryResult;

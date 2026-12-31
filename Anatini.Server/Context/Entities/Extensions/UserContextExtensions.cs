@@ -18,7 +18,7 @@ namespace Anatini.Server.Context.Entities.Extensions
                 CreatedAtUtc = utcNow
             };
 
-            var accountUserRelationship = new AccountProfileRelationship
+            var accountUserIsOwnedRelationship = new AccountProfileRelationship
             {
                 SourceAccountId = accountId,
                 TargetProfileId = userId,
@@ -34,7 +34,7 @@ namespace Anatini.Server.Context.Entities.Extensions
                 Handle = handle ?? userId.ToString(),
                 Visibility = visibility,
                 Handles = [userHandle],
-                AccountRelationships = [accountUserRelationship],
+                ReceivedAccountRelationships = [accountUserIsOwnedRelationship],
                 CreatedAtUtc = utcNow,
                 UpdatedAtUtc = utcNow
             };
