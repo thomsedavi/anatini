@@ -143,11 +143,6 @@ namespace Anatini.Server.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("account_id")
-                        .HasColumnOrder(1);
-
                     b.Property<string>("ClaimType")
                         .HasColumnType("text")
                         .HasColumnName("claim_type")
@@ -160,49 +155,16 @@ namespace Anatini.Server.Migrations
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
-                        .HasColumnName("user_id");
+                        .HasColumnName("account_id")
+                        .HasColumnOrder(1);
 
                     b.HasKey("Id")
                         .HasName("pk_account_claims");
 
-                    b.HasIndex("AccountId")
+                    b.HasIndex("UserId")
                         .HasDatabaseName("ix_account_claims_account_id");
 
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_account_claims_user_id");
-
                     b.ToTable("account_claims", (string)null);
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountContentRelationship", b =>
-                {
-                    b.Property<Guid>("SourceAccountId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("source_account_id")
-                        .HasColumnOrder(0);
-
-                    b.Property<Guid>("TargetContentId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("target_content_id")
-                        .HasColumnOrder(1);
-
-                    b.Property<int>("Label")
-                        .HasColumnType("integer")
-                        .HasColumnName("label")
-                        .HasColumnOrder(2);
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc")
-                        .HasColumnOrder(3);
-
-                    b.HasKey("SourceAccountId", "TargetContentId", "Label")
-                        .HasName("pk_account_content_relationships");
-
-                    b.HasIndex("TargetContentId", "Label", "SourceAccountId")
-                        .HasDatabaseName("ix_account_content_relationships_target_content_id_label_sourc");
-
-                    b.ToTable("account_content_relationships", (string)null);
                 });
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.AccountEmail", b =>
@@ -862,6 +824,37 @@ namespace Anatini.Server.Migrations
                     b.UseTptMappingStrategy();
                 });
 
+            modelBuilder.Entity("Anatini.Server.Context.Entities.ProfileContentRelationship", b =>
+                {
+                    b.Property<Guid>("SourceProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_profile_id")
+                        .HasColumnOrder(0);
+
+                    b.Property<Guid>("TargetContentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_content_id")
+                        .HasColumnOrder(1);
+
+                    b.Property<int>("Label")
+                        .HasColumnType("integer")
+                        .HasColumnName("label")
+                        .HasColumnOrder(2);
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc")
+                        .HasColumnOrder(3);
+
+                    b.HasKey("SourceProfileId", "TargetContentId", "Label")
+                        .HasName("pk_profile_content_relationships");
+
+                    b.HasIndex("TargetContentId", "Label", "SourceProfileId")
+                        .HasDatabaseName("ix_profile_content_relationships_target_content_id_label_sourc");
+
+                    b.ToTable("profile_content_relationships", (string)null);
+                });
+
             modelBuilder.Entity("Anatini.Server.Context.Entities.ProfileHandle", b =>
                 {
                     b.Property<Guid>("Id")
@@ -952,6 +945,37 @@ namespace Anatini.Server.Migrations
                         .HasName("pk_profile_images");
 
                     b.ToTable("profile_images", (string)null);
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.ProfileProfileRelationship", b =>
+                {
+                    b.Property<Guid>("SourceProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_profile_id")
+                        .HasColumnOrder(0);
+
+                    b.Property<Guid>("TargetProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_profile_id")
+                        .HasColumnOrder(1);
+
+                    b.Property<int>("Label")
+                        .HasColumnType("integer")
+                        .HasColumnName("label")
+                        .HasColumnOrder(2);
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc")
+                        .HasColumnOrder(3);
+
+                    b.HasKey("SourceProfileId", "TargetProfileId", "Label")
+                        .HasName("pk_profile_profile_relationships");
+
+                    b.HasIndex("TargetProfileId", "Label", "SourceProfileId")
+                        .HasDatabaseName("ix_profile_profile_relationships_target_profile_id_label_sourc");
+
+                    b.ToTable("profile_profile_relationships", (string)null);
                 });
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.ProfileSetting", b =>
@@ -1134,40 +1158,12 @@ namespace Anatini.Server.Migrations
                 {
                     b.HasOne("Anatini.Server.Context.Entities.Account", "Account")
                         .WithMany("Claims")
-                        .HasForeignKey("AccountId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_account_claims_accounts_account_id");
 
-                    b.HasOne("Anatini.Server.Context.Entities.Account", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_account_claims_accounts_user_id");
-
                     b.Navigation("Account");
-                });
-
-            modelBuilder.Entity("Anatini.Server.Context.Entities.AccountContentRelationship", b =>
-                {
-                    b.HasOne("Anatini.Server.Context.Entities.Account", "SourceAccount")
-                        .WithMany("ContentRelationships")
-                        .HasForeignKey("SourceAccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_account_content_relationships_users_source_account_id");
-
-                    b.HasOne("Anatini.Server.Context.Entities.Content", "TargetContent")
-                        .WithMany("AccountRelationships")
-                        .HasForeignKey("TargetContentId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_account_content_relationships_contents_target_content_id");
-
-                    b.Navigation("SourceAccount");
-
-                    b.Navigation("TargetContent");
                 });
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.AccountEmail", b =>
@@ -1203,14 +1199,14 @@ namespace Anatini.Server.Migrations
             modelBuilder.Entity("Anatini.Server.Context.Entities.AccountProfileRelationship", b =>
                 {
                     b.HasOne("Anatini.Server.Context.Entities.Account", "SourceAccount")
-                        .WithMany("ProfileRelationships")
+                        .WithMany("GivenProfileRelationships")
                         .HasForeignKey("SourceAccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_account_profile_relationships_users_source_account_id");
 
                     b.HasOne("Anatini.Server.Context.Entities.Profile", "TargetProfile")
-                        .WithMany("AccountRelationships")
+                        .WithMany("ReceivedAccountRelationships")
                         .HasForeignKey("TargetProfileId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
@@ -1348,6 +1344,27 @@ namespace Anatini.Server.Migrations
                     b.Navigation("Profile");
                 });
 
+            modelBuilder.Entity("Anatini.Server.Context.Entities.ProfileContentRelationship", b =>
+                {
+                    b.HasOne("Anatini.Server.Context.Entities.Profile", "SourceProfile")
+                        .WithMany("GivenContentRelationships")
+                        .HasForeignKey("SourceProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_profile_content_relationships_profiles_source_profile_id");
+
+                    b.HasOne("Anatini.Server.Context.Entities.Content", "TargetContent")
+                        .WithMany("ReceivedProfileRelationships")
+                        .HasForeignKey("TargetContentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_profile_content_relationships_contents_target_content_id");
+
+                    b.Navigation("SourceProfile");
+
+                    b.Navigation("TargetContent");
+                });
+
             modelBuilder.Entity("Anatini.Server.Context.Entities.ProfileHandle", b =>
                 {
                     b.HasOne("Anatini.Server.Context.Entities.Profile", "Profile")
@@ -1370,6 +1387,27 @@ namespace Anatini.Server.Migrations
                         .HasConstraintName("fk_profile_images_profiles_profile_id");
 
                     b.Navigation("Profile");
+                });
+
+            modelBuilder.Entity("Anatini.Server.Context.Entities.ProfileProfileRelationship", b =>
+                {
+                    b.HasOne("Anatini.Server.Context.Entities.Profile", "SourceProfile")
+                        .WithMany("GivenProfileRelationships")
+                        .HasForeignKey("SourceProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_profile_profile_relationships_profiles_source_profile_id");
+
+                    b.HasOne("Anatini.Server.Context.Entities.Profile", "TargetProfile")
+                        .WithMany("ReceivedProfileRelationships")
+                        .HasForeignKey("TargetProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_profile_profile_relationships_profiles_target_profile_id");
+
+                    b.Navigation("SourceProfile");
+
+                    b.Navigation("TargetProfile");
                 });
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.ProfileSetting", b =>
@@ -1478,17 +1516,15 @@ namespace Anatini.Server.Migrations
                 {
                     b.Navigation("Claims");
 
-                    b.Navigation("ContentRelationships");
-
                     b.Navigation("Contents");
 
                     b.Navigation("Emails");
 
+                    b.Navigation("GivenProfileRelationships");
+
                     b.Navigation("Logins");
 
                     b.Navigation("Logs");
-
-                    b.Navigation("ProfileRelationships");
 
                     b.Navigation("Roles");
 
@@ -1504,24 +1540,30 @@ namespace Anatini.Server.Migrations
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.Content", b =>
                 {
-                    b.Navigation("AccountRelationships");
-
                     b.Navigation("Children");
 
                     b.Navigation("Images");
+
+                    b.Navigation("ReceivedProfileRelationships");
                 });
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.Profile", b =>
                 {
-                    b.Navigation("AccountRelationships");
-
                     b.Navigation("Contents");
+
+                    b.Navigation("GivenContentRelationships");
+
+                    b.Navigation("GivenProfileRelationships");
 
                     b.Navigation("Handles");
 
                     b.Navigation("Images");
 
                     b.Navigation("Logs");
+
+                    b.Navigation("ReceivedAccountRelationships");
+
+                    b.Navigation("ReceivedProfileRelationships");
 
                     b.Navigation("Settings");
                 });

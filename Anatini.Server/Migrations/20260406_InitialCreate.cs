@@ -80,8 +80,7 @@ namespace Anatini.Server.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     account_id = table.Column<Guid>(type: "uuid", nullable: false),
                     claim_type = table.Column<string>(type: "text", nullable: true),
-                    claim_value = table.Column<string>(type: "text", nullable: true),
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false)
+                    claim_value = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -89,12 +88,6 @@ namespace Anatini.Server.Migrations
                     table.ForeignKey(
                         name: "fk_account_claims_accounts_account_id",
                         column: x => x.account_id,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_account_claims_accounts_user_id",
-                        column: x => x.user_id,
                         principalTable: "accounts",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
@@ -329,6 +322,32 @@ namespace Anatini.Server.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "profile_profile_relationships",
+                columns: table => new
+                {
+                    source_profile_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    target_profile_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    label = table.Column<int>(type: "integer", nullable: false),
+                    created_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_profile_profile_relationships", x => new { x.source_profile_id, x.target_profile_id, x.label });
+                    table.ForeignKey(
+                        name: "fk_profile_profile_relationships_profiles_source_profile_id",
+                        column: x => x.source_profile_id,
+                        principalTable: "profiles",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_profile_profile_relationships_profiles_target_profile_id",
+                        column: x => x.target_profile_id,
+                        principalTable: "profiles",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "profile_settings",
                 columns: table => new
                 {
@@ -431,32 +450,6 @@ namespace Anatini.Server.Migrations
                         principalTable: "roles",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "account_content_relationships",
-                columns: table => new
-                {
-                    source_account_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    target_content_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    label = table.Column<int>(type: "integer", nullable: false),
-                    created_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_account_content_relationships", x => new { x.source_account_id, x.target_content_id, x.label });
-                    table.ForeignKey(
-                        name: "fk_account_content_relationships_contents_target_content_id",
-                        column: x => x.target_content_id,
-                        principalTable: "contents",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "fk_account_content_relationships_users_source_account_id",
-                        column: x => x.source_account_id,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -575,6 +568,32 @@ namespace Anatini.Server.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "profile_content_relationships",
+                columns: table => new
+                {
+                    source_profile_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    target_content_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    label = table.Column<int>(type: "integer", nullable: false),
+                    created_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_profile_content_relationships", x => new { x.source_profile_id, x.target_content_id, x.label });
+                    table.ForeignKey(
+                        name: "fk_profile_content_relationships_contents_target_content_id",
+                        column: x => x.target_content_id,
+                        principalTable: "contents",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_profile_content_relationships_profiles_source_profile_id",
+                        column: x => x.source_profile_id,
+                        principalTable: "profiles",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "work_versions",
                 columns: table => new
                 {
@@ -636,16 +655,6 @@ namespace Anatini.Server.Migrations
                 name: "ix_account_claims_account_id",
                 table: "account_claims",
                 column: "account_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_account_claims_user_id",
-                table: "account_claims",
-                column: "user_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_account_content_relationships_target_content_id_label_sourc",
-                table: "account_content_relationships",
-                columns: new[] { "target_content_id", "label", "source_account_id" });
 
             migrationBuilder.CreateIndex(
                 name: "ix_account_emails_normalized_email",
@@ -804,6 +813,11 @@ namespace Anatini.Server.Migrations
                 column: "profile_id");
 
             migrationBuilder.CreateIndex(
+                name: "ix_profile_content_relationships_target_content_id_label_sourc",
+                table: "profile_content_relationships",
+                columns: new[] { "target_content_id", "label", "source_profile_id" });
+
+            migrationBuilder.CreateIndex(
                 name: "ix_profile_handles_profile_id",
                 table: "profile_handles",
                 column: "profile_id");
@@ -813,6 +827,11 @@ namespace Anatini.Server.Migrations
                 table: "profile_handles",
                 columns: new[] { "type", "handle" },
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "ix_profile_profile_relationships_target_profile_id_label_sourc",
+                table: "profile_profile_relationships",
+                columns: new[] { "target_profile_id", "label", "source_profile_id" });
 
             migrationBuilder.CreateIndex(
                 name: "ix_profiles_type_handle",
@@ -837,9 +856,6 @@ namespace Anatini.Server.Migrations
         {
             migrationBuilder.DropTable(
                 name: "account_claims");
-
-            migrationBuilder.DropTable(
-                name: "account_content_relationships");
 
             migrationBuilder.DropTable(
                 name: "account_emails");
@@ -878,10 +894,16 @@ namespace Anatini.Server.Migrations
                 name: "notes");
 
             migrationBuilder.DropTable(
+                name: "profile_content_relationships");
+
+            migrationBuilder.DropTable(
                 name: "profile_handles");
 
             migrationBuilder.DropTable(
                 name: "profile_images");
+
+            migrationBuilder.DropTable(
+                name: "profile_profile_relationships");
 
             migrationBuilder.DropTable(
                 name: "profile_settings");
