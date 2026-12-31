@@ -14,7 +14,7 @@ namespace Anatini.Server.Context.Entities.BuilderExtensions
             profileHandleBuilder.Property(profileHandle => profileHandle.Id).Has(order: 0);
             profileHandleBuilder.Property(profileHandle => profileHandle.ProfileId).Has(order: 1);
             profileHandleBuilder.Property(profileHandle => profileHandle.Type).Has(order: 2);
-            profileHandleBuilder.Property(profileHandle => profileHandle.Handle)!.Has(maxLength: 255, order: 3);
+            profileHandleBuilder.Property(profileHandle => profileHandle.Handle)!.Has(maxLength: 256, order: 3);
             profileHandleBuilder.Property(profileHandle => profileHandle.CreatedAtUtc).Has(order: 4);
 
             profileHandleBuilder.HasOneWithMany(profileHandle => profileHandle.Profile, profile => profile.Handles, profileHandle => profileHandle.ProfileId, DeleteBehavior.Cascade);

@@ -37,8 +37,8 @@ namespace Anatini.Server.Context.Entities.BuilderExtensions
             contentBuilder.Property(content => content.ParentId).Has(order: 2);
             contentBuilder.Property(content => content.ActiveChildId).Has(order: 3);
             contentBuilder.Property(content => content.Type).Has(order: 4);
-            contentBuilder.Property(content => content.Handle)!.Has(maxLength: 255, order: 5);
-            contentBuilder.Property(content => content.Title).Has(maxLength: 255, order: 6);
+            contentBuilder.Property(content => content.Handle)!.Has(maxLength: 256, order: 5);
+            contentBuilder.Property(content => content.Title).Has(maxLength: 256, order: 6);
             contentBuilder.Property(content => content.Body)!.Has(order: 7);
             contentBuilder.Property(content => content.Status).Has(order: 8);
             contentBuilder.Property(content => content.Visibility).Has(order: 9);

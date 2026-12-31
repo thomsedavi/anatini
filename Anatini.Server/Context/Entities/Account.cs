@@ -52,13 +52,6 @@ namespace Anatini.Server.Context.Entities
 
     public class AccountRole : IdentityUserRole<Guid>
     {
-        [NotMapped]
-        public Guid AccountId
-        {
-            get => UserId;
-            set => UserId = value;
-        }
-
         public virtual Account Account { get; set; } = null!;
         public virtual ApplicationRole Role { get; set; } = null!;
     }
@@ -70,37 +63,16 @@ namespace Anatini.Server.Context.Entities
 
     public class AccountClaim : IdentityUserClaim<Guid>
     {
-        [NotMapped]
-        public Guid AccountId
-        {
-            get => UserId;
-            set => UserId = value;
-        }
-
         public virtual Account Account { get; set; } = null!;
     }
 
     public class AccountLogin : IdentityUserLogin<Guid>
     {
-        [NotMapped]
-        public Guid AccountId
-        {
-            get => UserId;
-            set => UserId = value;
-        }
-
         public virtual Account Account { get; set; } = null!;
     }
 
     public class AccountToken : IdentityUserToken<Guid>
     {
-        [NotMapped]
-        public Guid AccountId
-        {
-            get => UserId;
-            set => UserId = value;
-        }
-
         public virtual Account Account { get; set; } = null!;
     }
 }

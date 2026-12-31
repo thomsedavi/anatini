@@ -16,7 +16,7 @@ namespace Anatini.Server.Context.Entities.BuilderExtensions
             accountProfileRelationshipBuilder.Property(accountProfileRelationship => accountProfileRelationship.Label).Has(order: 2);
             accountProfileRelationshipBuilder.Property(accountProfileRelationship => accountProfileRelationship.CreatedAtUtc).Has(order: 3);
 
-            accountProfileRelationshipBuilder.HasOneWithMany(accountProfileRelationship => accountProfileRelationship.SourceAccount, account => account.GivenProfileRelationships, accountProfileRelationship => accountProfileRelationship.SourceAccountId, DeleteBehavior.Restrict);
+            accountProfileRelationshipBuilder.HasOneWithMany(accountProfileRelationship => accountProfileRelationship.SourceAccount, account => account.GivenProfileRelationships, accountProfileRelationship => accountProfileRelationship.SourceAccountId, DeleteBehavior.Restrict).HasConstraintName("fk_account_profile_relationships_accounts_source_account_id");
             accountProfileRelationshipBuilder.HasOneWithMany(accountProfileRelationship => accountProfileRelationship.TargetProfile, profile => profile.ReceivedAccountRelationships, accountProfileRelationship => accountProfileRelationship.TargetProfileId, DeleteBehavior.Restrict);
 
             accountProfileRelationshipBuilder.HasIndex(accountProfileRelationship => new { accountProfileRelationship.TargetProfileId, accountProfileRelationship.Label, accountProfileRelationship.SourceAccountId });

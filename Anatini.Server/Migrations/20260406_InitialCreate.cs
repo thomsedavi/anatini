@@ -30,8 +30,8 @@ namespace Anatini.Server.Migrations
                     concurrency_stamp = table.Column<string>(type: "text", nullable: true),
                     email_confirmed = table.Column<bool>(type: "boolean", nullable: false),
                     phone_number_confirmed = table.Column<bool>(type: "boolean", nullable: false),
-                    normalized_email = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
-                    normalized_user_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
+                    normalized_email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    normalized_user_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     created_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
@@ -46,9 +46,9 @@ namespace Anatini.Server.Migrations
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     type = table.Column<int>(type: "integer", nullable: false),
-                    handle = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    about = table.Column<string>(type: "character varying(511)", maxLength: 511, nullable: true),
+                    handle = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    about = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: true),
                     visibility = table.Column<int>(type: "integer", nullable: false),
                     created_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
@@ -99,10 +99,10 @@ namespace Anatini.Server.Migrations
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     account_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    email = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    confirmation_code = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
+                    email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    confirmation_code = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     email_confirmed = table.Column<bool>(type: "boolean", nullable: false),
-                    normalized_email = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    normalized_email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
                     created_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
@@ -170,15 +170,15 @@ namespace Anatini.Server.Migrations
                 {
                     table.PrimaryKey("pk_account_profile_relationships", x => new { x.source_account_id, x.target_profile_id, x.label });
                     table.ForeignKey(
-                        name: "fk_account_profile_relationships_profiles_target_profile_id",
-                        column: x => x.target_profile_id,
-                        principalTable: "profiles",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
                         name: "fk_account_profile_relationships_accounts_source_account_id",
                         column: x => x.source_account_id,
                         principalTable: "accounts",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_account_profile_relationships_profiles_target_profile_id",
+                        column: x => x.target_profile_id,
+                        principalTable: "profiles",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -192,8 +192,8 @@ namespace Anatini.Server.Migrations
                     parent_id = table.Column<Guid>(type: "uuid", nullable: true),
                     active_child_id = table.Column<Guid>(type: "uuid", nullable: true),
                     type = table.Column<int>(type: "integer", nullable: false),
-                    handle = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    title = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
+                    handle = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    title = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     body = table.Column<string>(type: "text", nullable: false),
                     status = table.Column<int>(type: "integer", nullable: false),
                     visibility = table.Column<int>(type: "integer", nullable: false),
@@ -235,8 +235,8 @@ namespace Anatini.Server.Migrations
                     account_id = table.Column<Guid>(type: "uuid", nullable: true),
                     profile_id = table.Column<Guid>(type: "uuid", nullable: true),
                     event_type = table.Column<int>(type: "integer", nullable: false),
-                    ip_address = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    user_agent = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    ip_address = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    user_agent = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
                     meta_data = table.Column<string>(type: "jsonb", nullable: true),
                     created_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
@@ -244,15 +244,15 @@ namespace Anatini.Server.Migrations
                 {
                     table.PrimaryKey("pk_logs", x => x.id);
                     table.ForeignKey(
-                        name: "fk_logs_profiles_profile_id",
-                        column: x => x.profile_id,
-                        principalTable: "profiles",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
                         name: "fk_logs_accounts_account_id",
                         column: x => x.account_id,
                         principalTable: "accounts",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_logs_profiles_profile_id",
+                        column: x => x.profile_id,
+                        principalTable: "profiles",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -264,7 +264,7 @@ namespace Anatini.Server.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     profile_id = table.Column<Guid>(type: "uuid", nullable: false),
                     type = table.Column<int>(type: "integer", nullable: false),
-                    handle = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    handle = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
                     created_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
@@ -283,10 +283,10 @@ namespace Anatini.Server.Migrations
                 columns: table => new
                 {
                     profile_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    handle = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    blob_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    blob_container_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    alt_text = table.Column<string>(type: "character varying(511)", maxLength: 511, nullable: true),
+                    handle = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    blob_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    blob_container_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    alt_text = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: true),
                     created_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
@@ -332,8 +332,8 @@ namespace Anatini.Server.Migrations
                 columns: table => new
                 {
                     profile_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    key = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    value = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false)
+                    key = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    value = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -464,10 +464,10 @@ namespace Anatini.Server.Migrations
                 columns: table => new
                 {
                     content_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    handle = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    blob_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    blob_container_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    alt_text = table.Column<string>(type: "character varying(511)", maxLength: 511, nullable: true),
+                    handle = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    blob_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    blob_container_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    alt_text = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: true),
                     created_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
@@ -607,7 +607,7 @@ namespace Anatini.Server.Migrations
                     event_id = table.Column<Guid>(type: "uuid", nullable: false),
                     target_starts_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     is_cancelled = table.Column<bool>(type: "boolean", nullable: false),
-                    override_title = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
+                    override_title = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     override_body = table.Column<string>(type: "text", nullable: true),
                     override_starts_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     override_duration = table.Column<TimeSpan>(type: "interval", nullable: true),

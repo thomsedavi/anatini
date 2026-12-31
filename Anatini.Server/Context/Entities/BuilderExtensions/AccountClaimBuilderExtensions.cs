@@ -16,7 +16,9 @@ namespace Anatini.Server.Context.Entities.BuilderExtensions
             accountClaimBuilder.Property(accountClaim => accountClaim.ClaimType).Has(order: 2);
             accountClaimBuilder.Property(accountClaim => accountClaim.ClaimValue).Has(order: 3);
 
-            accountClaimBuilder.HasOneWithMany(accountClaim => accountClaim.Account, account => account.Claims, accountClaim => accountClaim.AccountId, DeleteBehavior.Cascade);
+            accountClaimBuilder.HasOneWithMany(accountClaim => accountClaim.Account, account => account.Claims, accountClaim => accountClaim.UserId, DeleteBehavior.Cascade).HasConstraintName("fk_account_claims_accounts_account_id");
+
+            accountClaimBuilder.HasIndex(accountClaim => accountClaim.UserId).HasDatabaseName("ix_account_claims_account_id");
         }
     }
 }

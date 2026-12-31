@@ -24,8 +24,8 @@ namespace Anatini.Server.Context.Entities.BuilderExtensions
             accountBuilder.Property(account => account.ConcurrencyStamp).Has(order: 10).IsConcurrencyToken();
             accountBuilder.Property(account => account.EmailConfirmed).Has(order: 11);
             accountBuilder.Property(account => account.PhoneNumberConfirmed).Has(order: 12);
-            accountBuilder.Property(account => account.NormalizedEmail).Has(maxLength: 255, order: 13);
-            accountBuilder.Property(account => account.NormalizedUserName).Has(maxLength: 255, order: 14);
+            accountBuilder.Property(account => account.NormalizedEmail).Has(maxLength: 256, order: 13);
+            accountBuilder.Property(account => account.NormalizedUserName).Has(maxLength: 256, order: 14);
             accountBuilder.Property(account => account.CreatedAtUtc).Has(order: 15);
             accountBuilder.Property(account => account.UpdatedAtUtc).Has(order: 16);
 
