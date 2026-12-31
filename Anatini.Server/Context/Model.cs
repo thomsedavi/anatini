@@ -13,13 +13,14 @@ namespace Anatini.Server.Context
         public DbSet<AccountEmail> AccountEmails { get; set; }
         public DbSet<Log> Logs { get; set; }
         public DbSet<AccountProfileRelationship> AccountProfileRelationships { get; set; }
-        public DbSet<AccountContentRelationship> AccountContentRelationships { get; set; }
+        public DbSet<ProfileProfileRelationship> ProfileProfileRelationships { get; set; }
+        public DbSet<ProfileContentRelationship> ProfileContentRelationships { get; set; }
 
         public DbSet<Profile> Profiles { get; set; }
         public DbSet<ProfileHandle> ProfileHandles { get; set; }
         public DbSet<ProfileImage> ProfileImages { get; set; }
 
-        public DbSet<User> Creators { get; set; }
+        public DbSet<User> UserProfiles { get; set; }
         public DbSet<Space> Spaces { get; set; }
 
         public DbSet<Content> Contents { get; set; }
@@ -46,7 +47,8 @@ namespace Anatini.Server.Context
             modelBuilder.Entity<AccountToken>().Configure();
             modelBuilder.Entity<AccountRole>().Configure();
             modelBuilder.Entity<AccountProfileRelationship>().Configure();
-            modelBuilder.Entity<AccountContentRelationship>().Configure();
+            modelBuilder.Entity<ProfileProfileRelationship>().Configure();
+            modelBuilder.Entity<ProfileContentRelationship>().Configure();
 
             modelBuilder.Entity<ApplicationRoleClaim>().Configure();
             modelBuilder.Entity<ApplicationRole>().Configure();

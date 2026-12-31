@@ -83,7 +83,7 @@ namespace Anatini.Server.Context.Entities
         public required ProfileContentRelationshipLabel Label { get; set; }
         public required DateTime CreatedAtUtc { get; set; }
 
-        public virtual Account SourceProfile { get; set; } = null!;
+        public virtual Profile SourceProfile { get; set; } = null!;
         public virtual Content TargetContent { get; set; } = null!;
     }
 
