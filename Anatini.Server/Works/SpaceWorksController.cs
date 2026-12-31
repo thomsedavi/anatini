@@ -129,11 +129,11 @@ namespace Anatini.Server.Works
 
             worksQueryable = worksQueryable.AsNoTracking();
 
-            if (TryGetRequesterAccountId(out Guid requesterAccountId))
+            if (TryGetRequesterProfileId(out Guid requesterProfileId))
             {
                 worksQueryable = worksQueryable
-                    .Include(work => work.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == requesterAccountId))
-                    .ApplyFilters(requesterAccountId, worksQuery: worksQuery, worksProfileId: workSpace.Id);
+                    .Include(work => work.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId))
+                    .ApplyFilters(requesterProfileId, worksQuery: worksQuery, worksProfileId: workSpace.Id);
             }
             else
             {
@@ -166,42 +166,42 @@ namespace Anatini.Server.Works
         [HttpPost("{workHandle}/bookmark")]
         public async Task<IActionResult> PostWorkBookmark(string spaceHandle, string workHandle) => await UsingProfileContentAsync<Space, Work>(spaceHandle, workHandle, async (work, _) =>
         {
-            return await AddContentRelationship(work.Id, AccountContentRelationshipLabel.IsBookmarked);
+            return await AddContentRelationship(work.Id, ProfileContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpDelete("{workHandle}/bookmark")]
         public async Task<IActionResult> DeleteWorkBookmark(string spaceHandle, string workHandle) => await UsingProfileContentAsync<Space, Work>(spaceHandle, workHandle, async (work, _) =>
         {
-            return await DeleteContentRelationship(work.Id, AccountContentRelationshipLabel.IsBookmarked);
+            return await DeleteContentRelationship(work.Id, ProfileContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpPost("{workHandle}/like")]
         public async Task<IActionResult> PostWorkLike(string spaceHandle, string workHandle) => await UsingProfileContentAsync<Space, Work>(spaceHandle, workHandle, async (work, _) =>
         {
-            return await AddContentRelationship(work.Id, AccountContentRelationshipLabel.IsLiked);
+            return await AddContentRelationship(work.Id, ProfileContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpDelete("{workHandle}/like")]
         public async Task<IActionResult> DeleteWorkLike(string spaceHandle, string workHandle) => await UsingProfileContentAsync<Space, Work>(spaceHandle, workHandle, async (work, _) =>
         {
-            return await DeleteContentRelationship(work.Id, AccountContentRelationshipLabel.IsLiked);
+            return await DeleteContentRelationship(work.Id, ProfileContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpPost("{workHandle}/hide")]
         public async Task<IActionResult> PostWorkHide(string spaceHandle, string workHandle) => await UsingProfileContentAsync<Space, Work>(spaceHandle, workHandle, async (work, _) =>
         {
-            return await AddContentRelationship(work.Id, AccountContentRelationshipLabel.IsHidden);
+            return await AddContentRelationship(work.Id, ProfileContentRelationshipLabel.IsHidden);
         });
 
         [Authorize]
         [HttpDelete("{workHandle}/hide")]
         public async Task<IActionResult> DeleteWorkHide(string spaceHandle, string workHandle) => await UsingProfileContentAsync<Space, Work>(spaceHandle, workHandle, async (work, _) =>
         {
-            return await DeleteContentRelationship(work.Id, AccountContentRelationshipLabel.IsHidden);
+            return await DeleteContentRelationship(work.Id, ProfileContentRelationshipLabel.IsHidden);
         });
     }
 }

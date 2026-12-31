@@ -27,11 +27,11 @@ namespace Anatini.Server.Notes
 
             notesQueryable = notesQueryable.AsNoTracking();
 
-            if (TryGetRequesterAccountId(out Guid requesterAccountId))
+            if (TryGetRequesterProfileId(out Guid requesterProfileId))
             {
                 notesQueryable = notesQueryable
-                    .Include(note => note.AccountRelationships.Where(accountContentRelationship => accountContentRelationship.SourceAccountId == requesterAccountId))
-                    .ApplyFilters(requesterAccountId, notesQuery: notesQuery, notesProfileId: notesSpace.Id);
+                    .Include(note => note.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId))
+                    .ApplyFilters(requesterProfileId, notesQuery: notesQuery, notesProfileId: notesSpace.Id);
             }
             else
             {
@@ -142,42 +142,42 @@ namespace Anatini.Server.Notes
         [HttpPost("{noteHandle}/bookmark")]
         public async Task<IActionResult> PostNoteBookmark(string spaceHandle, string noteHandle) => await UsingProfileContentAsync<Space, Note>(spaceHandle, noteHandle, async (note, _) =>
         {
-            return await AddContentRelationship(note.Id, AccountContentRelationshipLabel.IsBookmarked);
+            return await AddContentRelationship(note.Id, ProfileContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpDelete("{noteHandle}/bookmark")]
         public async Task<IActionResult> DeleteNoteBookmark(string spaceHandle, string noteHandle) => await UsingProfileContentAsync<Space, Note>(spaceHandle, noteHandle, async (note, _) =>
         {
-            return await DeleteContentRelationship(note.Id, AccountContentRelationshipLabel.IsBookmarked);
+            return await DeleteContentRelationship(note.Id, ProfileContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpPost("{noteHandle}/like")]
         public async Task<IActionResult> PostNoteLike(string spaceHandle, string noteHandle) => await UsingProfileContentAsync<Space, Note>(spaceHandle, noteHandle, async (note, _) =>
         {
-            return await AddContentRelationship(note.Id, AccountContentRelationshipLabel.IsLiked);
+            return await AddContentRelationship(note.Id, ProfileContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpDelete("{noteHandle}/like")]
         public async Task<IActionResult> DeleteNoteLike(string spaceHandle, string noteHandle) => await UsingProfileContentAsync<Space, Note>(spaceHandle, noteHandle, async (note, _) =>
         {
-            return await DeleteContentRelationship(note.Id, AccountContentRelationshipLabel.IsLiked);
+            return await DeleteContentRelationship(note.Id, ProfileContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpPost("{noteHandle}/hide")]
         public async Task<IActionResult> PostNoteHide(string spaceHandle, string noteHandle) => await UsingProfileContentAsync<Space, Note>(spaceHandle, noteHandle, async (note, _) =>
         {
-            return await AddContentRelationship(note.Id, AccountContentRelationshipLabel.IsHidden);
+            return await AddContentRelationship(note.Id, ProfileContentRelationshipLabel.IsHidden);
         });
 
         [Authorize]
         [HttpDelete("{noteHandle}/hide")]
         public async Task<IActionResult> DeleteNoteHide(string spaceHandle, string noteHandle) => await UsingProfileContentAsync<Space, Note>(spaceHandle, noteHandle, async (note, _) =>
         {
-            return await DeleteContentRelationship(note.Id, AccountContentRelationshipLabel.IsHidden);
+            return await DeleteContentRelationship(note.Id, ProfileContentRelationshipLabel.IsHidden);
         });
     }
 }

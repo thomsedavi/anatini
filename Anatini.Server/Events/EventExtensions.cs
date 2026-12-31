@@ -75,11 +75,11 @@ namespace Anatini.Server.Events
             };
         }
 
-        public static IQueryable<EventOccurrence> ApplyFilters(this IQueryable<EventOccurrence> eventOccurrencesQueryable, Guid? requesterAccountId = null, EventOccurrencesQuery? eventOccurrencesQuery = null, Guid? eventOccurrencesProfileId = null)
+        public static IQueryable<EventOccurrence> ApplyFilters(this IQueryable<EventOccurrence> eventOccurrencesQueryable, Guid? requesterProfileId = null, EventOccurrencesQuery? eventOccurrencesQuery = null, Guid? eventOccurrencesProfileId = null)
         {
             var utcNow = DateTime.UtcNow;
 
-            if (requesterAccountId.HasValue)
+            if (requesterProfileId.HasValue)
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
                     .Where(eventOccurrence => (eventOccurrence.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
@@ -87,7 +87,7 @@ namespace Anatini.Server.Events
                 if (eventOccurrencesQuery != null)
                 {
                     eventOccurrencesQueryable = eventOccurrencesQueryable
-                        .ApplyContentsFilters(requesterAccountId.Value, eventOccurrencesQuery, eventOccurrencesProfileId);
+                        .ApplyContentsFilters(requesterProfileId.Value, eventOccurrencesQuery, eventOccurrencesProfileId);
                 }
             }
             else
