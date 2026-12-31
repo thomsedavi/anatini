@@ -16,7 +16,6 @@ namespace Anatini.Server.Profiles.Extensions
                 Handle = profile.Handle,
                 Name = profile.Name,
                 Visibility = profile.Visibility.ToString(),
-                IsTrusted = profile.IsTrusted,
                 IconImage = await profile.GetIconImageResultAsync(blobService)
             };
 

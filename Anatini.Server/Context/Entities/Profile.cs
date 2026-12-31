@@ -22,7 +22,6 @@ namespace Anatini.Server.Context.Entities
         public virtual ICollection<ProfileImage> Images { get; set; } = [];
         public virtual ICollection<Content> Contents { get; set; } = [];
         public virtual ICollection<ProfileSetting> Settings { get; set; } = [];
-        public virtual ICollection<ProfileClaim> Claims { get; set; } = [];
     }
 
     public class User : Profile
@@ -86,15 +85,5 @@ namespace Anatini.Server.Context.Entities
 
         public virtual Profile SourceProfile { get; set; } = null!;
         public virtual Content TargetContent { get; set; } = null!;
-    }
-
-    public class ProfileClaim
-    {
-        public required int Id { get; set; } = default!;
-        public required Guid ProfileId { get; set; } = default!;
-        public string? ClaimType { get; set; }
-        public string? ClaimValue { get; set; }
-
-        public virtual Profile Profile { get; set; } = null!;
     }
 }
