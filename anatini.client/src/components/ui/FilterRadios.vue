@@ -50,28 +50,28 @@
   </details>
 
   <details>
-    <summary>Followed Owners</summary>
+    <summary>Followed Profiles</summary>
 
     <RadioFieldset
-      v-model="model.ownerFollowed"
+      v-model="model.profileFollowed"
       :radios="[
-        { name: 'ownerFollowed', value: 'all', id: 'ownerFollowedAll', label: 'No filter' },
-        { name: 'ownerFollowed', value: 'only', id: 'ownerFollowedOnly', label: 'Show only followed' },
-        { name: 'ownerFollowed', value: 'hide', id: 'ownerFollowedHide', label: 'Hide followed' }
+        { name: 'profileFollowed', value: 'all', id: 'profileFollowedAll', label: 'No filter' },
+        { name: 'profileFollowed', value: 'only', id: 'profileFollowedOnly', label: 'Show only followed' },
+        { name: 'profileFollowed', value: 'hide', id: 'profileFollowedHide', label: 'Hide followed' }
       ]"
-      legend="Followed Owners Options" />
+      legend="Followed Profiles Options" />
   </details>
 
     <details>
-    <summary>Hidden Owners</summary>
+    <summary>Hidden Profiles</summary>
 
     <RadioFieldset
-      v-model="model.ownerHidden"
+      v-model="model.profileHidden"
       :radios="[
-        { name: 'ownerHidden', value: 'hide', id: 'ownerHiddenHide', label: 'No filter' },
-        { name: 'ownerHidden', value: 'show', id: 'ownerHiddenShow', label: 'Show hidden' },
-        { name: 'ownerHidden', value: 'only', id: 'ownerHiddenOnly', label: 'Show only hidden' }
+        { name: 'profileHidden', value: 'hide', id: 'profileHiddenHide', label: 'No filter' },
+        { name: 'profileHidden', value: 'show', id: 'profileHiddenShow', label: 'Show hidden' },
+        { name: 'profileHidden', value: 'only', id: 'profileHiddenOnly', label: 'Show only hidden' }
       ]"
-      legend="Hidden Owners Options" />
+      legend="Hidden Profiles Options" />
   </details>
 </template>

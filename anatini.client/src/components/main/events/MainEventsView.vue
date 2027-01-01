@@ -121,7 +121,7 @@
 
         <ul :aria-label="`Events starting ${formatDate(eventOccurrenceGroup.date)}`">
           <li v-for="(eventOccurrence, index) in eventOccurrenceGroup.eventOccurrences" :key="'eventOccurrence' + eventOccurrence.id">
-            <ContentArticle :content="eventOccurrence" content-type="EventOccurrence" :index="index" :show-owner="true" @update-content="(newEventOccurrence: Content) => updateContent(eventOccurrence, newEventOccurrence)" />
+            <ContentArticle :content="eventOccurrence" content-type="EventOccurrence" :index="index" :show-profile="true" @update-content="(newEventOccurrence: Content) => updateContent(eventOccurrence, newEventOccurrence)" />
           </li>
         </ul>
       </section>

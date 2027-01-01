@@ -9,7 +9,7 @@
     content: Content,
     contentType: ContentType,
     isMain?: boolean,
-    showOwner?: boolean,
+    showProfile?: boolean,
     index?: number,
   }>();
 
@@ -24,7 +24,7 @@
   const endsAtNzTime = isEventOccurrence(props.content, props.contentType) ? formatTime(props.content.endsAtNz) : undefined;
   const daysDifference = isEventOccurrence(props.content, props.contentType) ? getDaysDifference(props.content.startsAtNz, props.content.endsAtNz) : undefined;
 
-  function ownerButtonAction(action: string, isPressed: boolean | null): void {
+  function profileButtonAction(action: string, isPressed: boolean | null): void {
     const profile = props.content.profile;
 
     if (profile !== null) {
@@ -115,7 +115,7 @@
         </h3>
         <h3 v-else>{{ content.title }}</h3>
       </template>
-      <p v-if="showOwner === true && content.profile !== null">
+      <p v-if="showProfile === true && content.profile !== null">
         <RouterLink :to="{ name: content.profile.type, params: { [`${content.profile.type.toLowerCase()}Id`]: content.profile.handle } }">{{ content.profile.name }}</RouterLink>
       </p>
       <p v-if="isNote(content, contentType)">
@@ -143,10 +143,10 @@
         <menu :id="`${contentIdPrefix}-additional-actions`" popover="auto" aria-label="Additional actions">
           <template v-if="isMain !== true">
             <li>
-              <button :data-entity-type="content.profile.type" :data-entity-id="content.profile.id" aria-label="Follow Profile" :aria-pressed="content.profile.isFollowed ?? false" @click="() => ownerButtonAction('follow', content.profile!.isFollowed)">{{ content.profile!.isFollowed ? `Unfollow ${content.profile.type}` : `Follow ${content.profile.type}` }}</button>
+              <button :data-entity-type="content.profile.type" :data-entity-id="content.profile.id" aria-label="Follow Profile" :aria-pressed="content.profile.isFollowed ?? false" @click="() => profileButtonAction('follow', content.profile!.isFollowed)">{{ content.profile!.isFollowed ? `Unfollow ${content.profile.type}` : `Follow ${content.profile.type}` }}</button>
             </li>
             <li>
-              <button :data-entity-type="content.profile.type" :data-entity-id="content.profile.id" aria-label="Hide Profile" :aria-pressed="content.profile.isHidden ?? false" @click="() => ownerButtonAction('hide', content.profile!.isHidden)">{{ content.profile!.isHidden ? `Unhide ${content.profile.type}` : `Hide ${content.profile.type}` }}</button>
+              <button :data-entity-type="content.profile.type" :data-entity-id="content.profile.id" aria-label="Hide Profile" :aria-pressed="content.profile.isHidden ?? false" @click="() => profileButtonAction('hide', content.profile!.isHidden)">{{ content.profile!.isHidden ? `Unhide ${content.profile.type}` : `Hide ${content.profile.type}` }}</button>
             </li>
           </template>
           <li v-if="props.content.isEditable === true">
