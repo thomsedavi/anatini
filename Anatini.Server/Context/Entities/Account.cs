@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using Anatini.Server.Enums;
+﻿using Anatini.Server.Enums;
 using Microsoft.AspNetCore.Identity;
 
 namespace Anatini.Server.Context.Entities

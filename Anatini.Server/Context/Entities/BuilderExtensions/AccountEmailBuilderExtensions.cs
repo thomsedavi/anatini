@@ -20,9 +20,8 @@ namespace Anatini.Server.Context.Entities.BuilderExtensions
             accountEmailBuilder.Property(accountEmail => accountEmail.CreatedAtUtc).Has(order: 6);
             accountEmailBuilder.Property(accountEmail => accountEmail.UpdatedAtUtc).Has(order: 7);
 
-            accountEmailBuilder.HasOneWithMany(accountEmail => accountEmail.Account, account => account.Emails, accountEmail => accountEmail.AccountId, DeleteBehavior.Cascade, required: false);
+            accountEmailBuilder.HasOneWithMany(accountEmail => accountEmail.Account, account => account.Emails, accountEmail => accountEmail.AccountId, DeleteBehavior.Cascade, required: false).HasConstraintName("fk_account_emails_accounts_account_id");
 
-            accountEmailBuilder.HasIndex(accountEmail => accountEmail.AccountId).HasDatabaseName("fk_account_emails_accounts_account_id");
             accountEmailBuilder.HasIndex(accountEmail => accountEmail.NormalizedEmail).IsUnique();
             accountEmailBuilder.HasIndex(accountEmail => new { accountEmail.AccountId, accountEmail.CreatedAtUtc }).HasFilter($"{accountEmailBuilder.GetColumnName(nameof(AccountEmail.AccountId))} IS NULL").HasDatabaseName("ix_account_emails_null_account_id_created_at_utc");
         }

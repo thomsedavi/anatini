@@ -630,11 +630,6 @@ namespace Anatini.Server.Migrations
                 column: "account_id");
 
             migrationBuilder.CreateIndex(
-                name: "fk_account_emails_accounts_account_id",
-                table: "account_emails",
-                column: "account_id");
-
-            migrationBuilder.CreateIndex(
                 name: "ix_account_emails_normalized_email",
                 table: "account_emails",
                 column: "normalized_email",
@@ -660,16 +655,6 @@ namespace Anatini.Server.Migrations
                 name: "ix_account_roles_role_id",
                 table: "account_roles",
                 column: "role_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_account_roles_user_id",
-                table: "account_roles",
-                column: "user_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_account_tokens_user_id",
-                table: "account_tokens",
-                column: "user_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_accounts_normalized_email",
