@@ -69,14 +69,14 @@ namespace Anatini.Server.Migrations
                         .HasColumnOrder(7);
 
                     b.Property<string>("NormalizedEmail")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("normalized_email")
                         .HasColumnOrder(13);
 
                     b.Property<string>("NormalizedUserName")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("normalized_user_name")
                         .HasColumnOrder(14);
 
@@ -178,8 +178,8 @@ namespace Anatini.Server.Migrations
                         .HasColumnOrder(1);
 
                     b.Property<string>("ConfirmationCode")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("confirmation_code")
                         .HasColumnOrder(3);
 
@@ -190,8 +190,8 @@ namespace Anatini.Server.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("email")
                         .HasColumnOrder(2);
 
@@ -202,8 +202,8 @@ namespace Anatini.Server.Migrations
 
                     b.Property<string>("NormalizedEmail")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("normalized_email")
                         .HasColumnOrder(5);
 
@@ -238,11 +238,6 @@ namespace Anatini.Server.Migrations
                         .HasColumnName("provider_key")
                         .HasColumnOrder(1);
 
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("account_id")
-                        .HasColumnOrder(3);
-
                     b.Property<string>("ProviderDisplayName")
                         .HasColumnType("text")
                         .HasColumnName("provider_display_name")
@@ -250,16 +245,14 @@ namespace Anatini.Server.Migrations
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
-                        .HasColumnName("user_id");
+                        .HasColumnName("account_id")
+                        .HasColumnOrder(3);
 
                     b.HasKey("LoginProvider", "ProviderKey")
                         .HasName("pk_account_logins");
 
-                    b.HasIndex("AccountId")
-                        .HasDatabaseName("ix_account_logins_account_id");
-
                     b.HasIndex("UserId")
-                        .HasDatabaseName("ix_account_logins_user_id");
+                        .HasDatabaseName("ix_account_logins_account_id");
 
                     b.ToTable("account_logins", (string)null);
                 });
@@ -297,7 +290,7 @@ namespace Anatini.Server.Migrations
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.AccountRole", b =>
                 {
-                    b.Property<Guid>("AccountId")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
                         .HasColumnName("account_id")
                         .HasColumnOrder(0);
@@ -307,25 +300,18 @@ namespace Anatini.Server.Migrations
                         .HasColumnName("role_id")
                         .HasColumnOrder(1);
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id");
-
-                    b.HasKey("AccountId", "RoleId")
+                    b.HasKey("UserId", "RoleId")
                         .HasName("pk_account_roles");
 
                     b.HasIndex("RoleId")
                         .HasDatabaseName("ix_account_roles_role_id");
-
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_account_roles_user_id");
 
                     b.ToTable("account_roles", (string)null);
                 });
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.AccountToken", b =>
                 {
-                    b.Property<Guid>("AccountId")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
                         .HasColumnName("account_id")
                         .HasColumnOrder(0);
@@ -340,20 +326,13 @@ namespace Anatini.Server.Migrations
                         .HasColumnName("name")
                         .HasColumnOrder(2);
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id");
-
                     b.Property<string>("Value")
                         .HasColumnType("text")
                         .HasColumnName("value")
                         .HasColumnOrder(3);
 
-                    b.HasKey("AccountId", "LoginProvider", "Name")
+                    b.HasKey("UserId", "LoginProvider", "Name")
                         .HasName("pk_account_tokens");
-
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_account_tokens_user_id");
 
                     b.ToTable("account_tokens", (string)null);
                 });
@@ -373,14 +352,14 @@ namespace Anatini.Server.Migrations
                         .HasColumnOrder(3);
 
                     b.Property<string>("Name")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("name")
                         .HasColumnOrder(1);
 
                     b.Property<string>("NormalizedName")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("normalized_name")
                         .HasColumnOrder(2);
 
@@ -436,10 +415,6 @@ namespace Anatini.Server.Migrations
                         .HasColumnName("id")
                         .HasColumnOrder(0);
 
-                    b.Property<Guid?>("AccountId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("account_id");
-
                     b.Property<Guid?>("ActiveChildId")
                         .HasColumnType("uuid")
                         .HasColumnName("active_child_id")
@@ -465,8 +440,8 @@ namespace Anatini.Server.Migrations
 
                     b.Property<string>("Handle")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("handle")
                         .HasColumnOrder(5);
 
@@ -506,8 +481,8 @@ namespace Anatini.Server.Migrations
                         .HasColumnOrder(11);
 
                     b.Property<string>("Title")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("title")
                         .HasColumnOrder(6);
 
@@ -532,9 +507,6 @@ namespace Anatini.Server.Migrations
                         .HasColumnOrder(9);
 
                     b.HasKey("Id");
-
-                    b.HasIndex("AccountId")
-                        .HasDatabaseName("ix_contents_account_id");
 
                     b.HasIndex("ParentId")
                         .HasDatabaseName("ix_contents_parent_id");
@@ -607,28 +579,28 @@ namespace Anatini.Server.Migrations
                         .HasColumnOrder(0);
 
                     b.Property<string>("Handle")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("handle")
                         .HasColumnOrder(1);
 
                     b.Property<string>("AltText")
-                        .HasMaxLength(511)
-                        .HasColumnType("character varying(511)")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
                         .HasColumnName("alt_text")
                         .HasColumnOrder(4);
 
                     b.Property<string>("BlobContainerName")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("blob_container_name")
                         .HasColumnOrder(3);
 
                     b.Property<string>("BlobName")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("blob_name")
                         .HasColumnOrder(2);
 
@@ -686,8 +658,8 @@ namespace Anatini.Server.Migrations
                         .HasColumnOrder(5);
 
                     b.Property<string>("OverrideTitle")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("override_title")
                         .HasColumnOrder(3);
 
@@ -722,8 +694,8 @@ namespace Anatini.Server.Migrations
 
                     b.Property<string>("IPAddress")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("ip_address")
                         .HasColumnOrder(4);
 
@@ -739,8 +711,8 @@ namespace Anatini.Server.Migrations
 
                     b.Property<string>("UserAgent")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("user_agent")
                         .HasColumnOrder(5);
 
@@ -771,8 +743,8 @@ namespace Anatini.Server.Migrations
                         .HasColumnOrder(0);
 
                     b.Property<string>("About")
-                        .HasMaxLength(511)
-                        .HasColumnType("character varying(511)")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
                         .HasColumnName("about")
                         .HasColumnOrder(4);
 
@@ -783,15 +755,15 @@ namespace Anatini.Server.Migrations
 
                     b.Property<string>("Handle")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("handle")
                         .HasColumnOrder(2);
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("name")
                         .HasColumnOrder(3);
 
@@ -867,8 +839,8 @@ namespace Anatini.Server.Migrations
 
                     b.Property<string>("Handle")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("handle")
                         .HasColumnOrder(3);
 
@@ -903,28 +875,28 @@ namespace Anatini.Server.Migrations
                         .HasColumnOrder(0);
 
                     b.Property<string>("Handle")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("handle")
                         .HasColumnOrder(1);
 
                     b.Property<string>("AltText")
-                        .HasMaxLength(511)
-                        .HasColumnType("character varying(511)")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
                         .HasColumnName("alt_text")
                         .HasColumnOrder(4);
 
                     b.Property<string>("BlobContainerName")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("blob_container_name")
                         .HasColumnOrder(3);
 
                     b.Property<string>("BlobName")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("blob_name")
                         .HasColumnOrder(2);
 
@@ -983,15 +955,15 @@ namespace Anatini.Server.Migrations
                         .HasColumnOrder(0);
 
                     b.Property<string>("Key")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("key")
                         .HasColumnOrder(1);
 
                     b.Property<string>("Value")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("value")
                         .HasColumnOrder(2);
 
@@ -1169,7 +1141,7 @@ namespace Anatini.Server.Migrations
                         .WithMany("Emails")
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .HasConstraintName("fk_account_emails_users_account_id");
+                        .HasConstraintName("fk_account_emails_accounts_account_id");
 
                     b.Navigation("Account");
                 });
@@ -1178,17 +1150,10 @@ namespace Anatini.Server.Migrations
                 {
                     b.HasOne("Anatini.Server.Context.Entities.Account", "Account")
                         .WithMany("Logins")
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_account_logins_accounts_account_id");
-
-                    b.HasOne("Anatini.Server.Context.Entities.Account", null)
-                        .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_account_logins_accounts_user_id");
+                        .HasConstraintName("fk_account_logins_accounts_account_id");
 
                     b.Navigation("Account");
                 });
@@ -1200,7 +1165,7 @@ namespace Anatini.Server.Migrations
                         .HasForeignKey("SourceAccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_account_profile_relationships_users_source_account_id");
+                        .HasConstraintName("fk_account_profile_relationships_accounts_source_account_id");
 
                     b.HasOne("Anatini.Server.Context.Entities.Profile", "TargetProfile")
                         .WithMany("ReceivedAccountRelationships")
@@ -1216,13 +1181,6 @@ namespace Anatini.Server.Migrations
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.AccountRole", b =>
                 {
-                    b.HasOne("Anatini.Server.Context.Entities.Account", "Account")
-                        .WithMany("Roles")
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_account_roles_accounts_account_id");
-
                     b.HasOne("Anatini.Server.Context.Entities.ApplicationRole", "Role")
                         .WithMany("AccountRoles")
                         .HasForeignKey("RoleId")
@@ -1230,12 +1188,12 @@ namespace Anatini.Server.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_account_roles_asp_net_roles_role_id");
 
-                    b.HasOne("Anatini.Server.Context.Entities.Account", null)
-                        .WithMany()
+                    b.HasOne("Anatini.Server.Context.Entities.Account", "Account")
+                        .WithMany("Roles")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_account_roles_accounts_user_id");
+                        .HasConstraintName("fk_account_roles_accounts_account_id");
 
                     b.Navigation("Account");
 
@@ -1246,17 +1204,10 @@ namespace Anatini.Server.Migrations
                 {
                     b.HasOne("Anatini.Server.Context.Entities.Account", "Account")
                         .WithMany("Tokens")
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_account_tokens_accounts_account_id");
-
-                    b.HasOne("Anatini.Server.Context.Entities.Account", null)
-                        .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_account_tokens_accounts_user_id");
+                        .HasConstraintName("fk_account_tokens_accounts_account_id");
 
                     b.Navigation("Account");
                 });
@@ -1275,11 +1226,6 @@ namespace Anatini.Server.Migrations
 
             modelBuilder.Entity("Anatini.Server.Context.Entities.Content", b =>
                 {
-                    b.HasOne("Anatini.Server.Context.Entities.Account", null)
-                        .WithMany("Contents")
-                        .HasForeignKey("AccountId")
-                        .HasConstraintName("fk_contents_users_account_id");
-
                     b.HasOne("Anatini.Server.Context.Entities.Content", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
@@ -1328,7 +1274,7 @@ namespace Anatini.Server.Migrations
                         .WithMany("Logs")
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_logs_users_account_id");
+                        .HasConstraintName("fk_logs_accounts_account_id");
 
                     b.HasOne("Anatini.Server.Context.Entities.Profile", "Profile")
                         .WithMany("Logs")
@@ -1512,8 +1458,6 @@ namespace Anatini.Server.Migrations
             modelBuilder.Entity("Anatini.Server.Context.Entities.Account", b =>
                 {
                     b.Navigation("Claims");
-
-                    b.Navigation("Contents");
 
                     b.Navigation("Emails");
 

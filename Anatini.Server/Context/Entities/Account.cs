@@ -14,7 +14,6 @@ namespace Anatini.Server.Context.Entities
         public virtual ICollection<AccountToken> Tokens { get; set; } = [];
         public virtual ICollection<AccountLogin> Logins { get; set; } = [];
         public virtual ICollection<AccountClaim> Claims { get; set; } = [];
-        public virtual ICollection<Content> Contents { get; set; } = [];
         public virtual ICollection<AccountProfileRelationship> GivenProfileRelationships { get; set; } = [];
     }
 

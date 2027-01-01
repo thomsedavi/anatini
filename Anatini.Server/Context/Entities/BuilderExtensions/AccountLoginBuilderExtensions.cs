@@ -17,6 +17,8 @@ namespace Anatini.Server.Context.Entities.BuilderExtensions
             accountLoginBuilder.Property(accountLogin => accountLogin.UserId).Has(name: "account_id", order: 3);
 
             accountLoginBuilder.HasOneWithMany(accountLogin => accountLogin.Account, account => account.Logins, accountLogin => accountLogin.UserId, DeleteBehavior.Cascade).HasConstraintName("fk_account_logins_accounts_account_id");
+
+            accountLoginBuilder.HasIndex(accountLogin => accountLogin.UserId).HasDatabaseName("ix_account_logins_account_id");
         }
     }
 }
