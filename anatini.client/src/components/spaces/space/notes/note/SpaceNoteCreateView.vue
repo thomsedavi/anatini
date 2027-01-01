@@ -3,6 +3,8 @@
   import { useRouter } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
   import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
+  import { store } from '@/common/store';
+  import { isOwner } from '@/common/storeUtils';
   import type { ContentStatus, InputError, Note, Status, StatusActions, Visibility } from '@/common/types';
   import { tidy } from '@/common/utils';
   import InputText from '@/components/ui/InputText.vue';
@@ -17,6 +19,7 @@
     dataSpaceId: string,
     dataSpaceHandle: string,
     dataSpaceName: string,
+    dataSpaceVisibility: Visibility,
     dataStatus: Status,
     dataInputErrors: InputError[],
   }>();
@@ -27,7 +30,7 @@
   }>();
 
   const inputBody = ref<string>('');
-  const inputVisibility = ref<Visibility>('Public');
+  const inputVisibility = ref<Visibility>(props.dataSpaceVisibility);
   const inputStatus = ref<ContentStatus>('Published');
   const inputHandle = ref<string>('');
   const inputPublishedAtNz = ref<string>('');
@@ -95,7 +98,17 @@
       <h2>Create Note</h2>
     </header>
 
-    <form @submit.prevent="postNote" :action="`/api/spaces/${dataSpaceId}/notes`" method="POST" novalidate>
+    <article v-if="store.account.isTrusted !== true">
+      <h3>Nope</h3>
+      <p>To create notes you must be trusted by at least two other users</p>
+    </article>
+
+    <article v-else-if="!isOwner('Space', dataSpaceId)">
+      <h3>Nope</h3>
+      <p>You cannot create notes for this space</p>
+    </article>
+
+    <form v-else @submit.prevent="postNote" :action="`/api/spaces/${dataSpaceId}/notes`" method="POST" novalidate>
       <InputTextArea
         v-model="inputBody"
         type="Note"
@@ -105,7 +118,7 @@
         :maxLength="512"
         :error="getError('body')" />
 
-      <VisibilitySelect v-model="inputVisibility" />
+      <VisibilitySelect v-model="inputVisibility" :public-disabled="dataSpaceVisibility !== 'Public'" />
 
       <StatusSelect v-model="inputStatus" :archive-active="false" />
 
