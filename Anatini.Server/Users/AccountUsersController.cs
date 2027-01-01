@@ -52,24 +52,24 @@ namespace Anatini.Server.Users
             return await DeleteUserUserRelationship(Context, user.Id, ProfileProfileRelationshipLabel.IsHidden);
         });
 
-        private async Task<IActionResult> AddUserUserRelationship(ApplicationDbContext context, Guid targetUserId, AccountProfileRelationshipLabel label)
+        private async Task<IActionResult> AddUserUserRelationship(ApplicationDbContext context, Guid targetUserId, ProfileProfileRelationshipLabel label)
         {
-            if (TryGetRequesterAccountId(out Guid requesterAccountId))
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
-                if (label == AccountProfileRelationshipLabel.IsTrusted && await context.AccountProfileRelationships.AnyAsync(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.TargetProfileId == targetUserId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
+                if (label == ProfileProfileRelationshipLabel.IsTrusted && await context.AccountProfileRelationships.AnyAsync(accountProfileRelationship => accountProfileRelationship.TargetProfileId == requesterProfileId && accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
                 {
                     return BadRequest();
                 }
 
-                var accountProfileRelationship = new AccountProfileRelationship
+                var profileProfileRelationship = new ProfileProfileRelationship
                 {
-                    SourceAccountId = requesterAccountId,
+                    SourceProfileId = requesterProfileId,
                     TargetProfileId = targetUserId,
                     Label = label,
                     CreatedAtUtc = DateTime.UtcNow
                 };
 
-                context.Add(accountProfileRelationship);
+                context.Add(profileProfileRelationship);
 
                 try
                 {
@@ -87,16 +87,16 @@ namespace Anatini.Server.Users
             }
         }
 
-        private async Task<IActionResult> DeleteUserUserRelationship(ApplicationDbContext context, Guid targetUserId, AccountProfileRelationshipLabel label)
+        private async Task<IActionResult> DeleteUserUserRelationship(ApplicationDbContext context, Guid targetUserId, ProfileProfileRelationshipLabel label)
         {
-            if (TryGetRequesterAccountId(out Guid requesterAccountId))
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
-                if (label == AccountProfileRelationshipLabel.IsTrusted && await context.AccountProfileRelationships.AnyAsync(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.TargetProfileId == targetUserId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
+                if (label == ProfileProfileRelationshipLabel.IsTrusted && await context.AccountProfileRelationships.AnyAsync(accountProfileRelationship => accountProfileRelationship.TargetProfileId == requesterProfileId && accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
                 {
                     return BadRequest();
                 }
 
-                var accountProfileRelationship = await context.AccountProfileRelationships.FirstOrDefaultAsync(accountProfileRelationship => accountProfileRelationship.TargetProfileId == targetUserId && accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == label);
+                var accountProfileRelationship = await context.ProfileProfileRelationships.FirstOrDefaultAsync(accountProfileRelationship => accountProfileRelationship.TargetProfileId == targetUserId && accountProfileRelationship.SourceProfileId == requesterProfileId && accountProfileRelationship.Label == label);
 
                 if (accountProfileRelationship != null)
                 {

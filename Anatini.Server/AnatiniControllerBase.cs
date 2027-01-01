@@ -38,26 +38,35 @@ namespace Anatini.Server
         private IAuthorizationService AuthorizationService => HttpContext.RequestServices.GetRequiredService<IAuthorizationService>();
 
         [NonAction]
-        public bool TryGetRequesterProfileId(out Guid requesterProfileId)
-        {
-            requesterProfileId = Guid.Empty;
+        public bool TryGetRequesterAccountId(out Guid requesterAccountIdResult) => Guid.TryParse(ClaimsPrincipal.FindFirstValue(ClaimTypes.NameIdentifier), out requesterAccountIdResult);
 
-            if (!TryGetRequesterAccountId(out Guid requesterAccountId) || !Request.Headers.TryGetValue(ActiveProfileHeaderKey, out StringValues value) || !Guid.TryParse(value.FirstOrDefault(), out Guid requesterProfileHeaderId))
+        [NonAction]
+        public bool TryGetRequesterProfileId(out Guid requesterProfileIdResult)
+        {
+            return TryGetRequesterIds(out Guid _, out requesterProfileIdResult);
+        }
+
+        [NonAction]
+        public bool TryGetRequesterIds(out Guid requesterAccountIdResult, out Guid requesterProfileIdResult)
+        {
+            requesterAccountIdResult = default;
+            requesterProfileIdResult = default;
+
+            if (!TryGetRequesterAccountId(out Guid requesterAccountId) || !Request.Headers.TryGetValue(ActiveProfileHeaderKey, out StringValues value) || !Guid.TryParse(value.FirstOrDefault(), out Guid requesterProfileId))
             {
                 return false;
             }
 
-            if (context.AccountProfileRelationships.Any(a => a.SourceAccountId == requesterAccountId && a.TargetProfileId == requesterProfileHeaderId && a.Label == AccountProfileRelationshipLabel.IsOwned))
+            if (context.AccountProfileRelationships.Any(a => a.SourceAccountId == requesterAccountId && a.TargetProfileId == requesterProfileId && a.Label == AccountProfileRelationshipLabel.IsOwned))
             {
-                requesterProfileId = requesterProfileHeaderId;
+                requesterAccountIdResult = requesterAccountId;
+                requesterProfileIdResult = requesterProfileId;
                 return true;
             }
 
             return false;
         }
 
-        [NonAction]
-        public bool TryGetRequesterAccountId(out Guid requesterAccountId) => Guid.TryParse(ClaimsPrincipal.FindFirstValue(ClaimTypes.NameIdentifier), out requesterAccountId);
         [NonAction]
         public string NormalizeHandle(string handle) => handle.ToLower();
         [NonAction]
