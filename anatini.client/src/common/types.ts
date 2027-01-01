@@ -145,5 +145,6 @@ export type Account = {
   isAuthenticated: boolean | null;
   isTrusted: boolean | null;
   accountId: string | null;
+  activeProfile: ProfileSummary | null;
   profiles: ProfileSummary[] | null;
 }

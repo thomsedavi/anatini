@@ -3,6 +3,7 @@
   import { useRouter } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
   import { store } from '@/common/store';
+  import { isOwner } from '@/common/storeUtils';
   import type { ContentStatus, InputError, Note, Status, StatusActions, Visibility } from '@/common/types';
   import { tidy } from '@/common/utils';
   import InputText from '@/components/ui/InputText.vue';
@@ -102,7 +103,7 @@
       <p>To create notes you must be trusted by at least two other users</p>
     </article>
 
-    <article v-if="store.account.userId !== dataUserId">
+    <article v-else-if="!isOwner('User', dataUserId)">
       <h3>Nope</h3>
       <p>You cannot create notes for this user</p>
     </article>
