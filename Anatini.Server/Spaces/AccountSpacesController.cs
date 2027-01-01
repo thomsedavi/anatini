@@ -1,6 +1,7 @@
 ﻿using System.Net.Mime;
 using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
+using Anatini.Server.Context.Extensions;
 using Anatini.Server.Dtos.Spaces;
 using Anatini.Server.Expressions;
 using Anatini.Server.Images.Services;
@@ -24,9 +25,9 @@ namespace Anatini.Server.Spaces
                 .AsNoTracking()
                 .Where(ProfileExpressions.ProfileIsOwnedByAccount<Space>(account.Id));
 
-            if (TryGetRequesterAccountId(out Guid requesterAccountId))
+            if (TryGetRequesterAccountId(out Guid requesterAccountId) && await Context.IsTrusted(requesterAccountId))
             {
-                spacesQuery = spacesQuery.Where(ProfileExpressions.ProfileIsVisibleToAccount<Space>(requesterAccountId));
+                spacesQuery = spacesQuery.Where(ProfileExpressions.ProfileIsVisibleToTrustedAccount<Space>(requesterAccountId));
             }
             else
             {

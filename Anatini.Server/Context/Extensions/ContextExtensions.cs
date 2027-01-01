@@ -13,11 +13,6 @@ namespace Anatini.Server.Context.Extensions
 
         public static async Task<bool> IsTrusted(this ApplicationDbContext context, ClaimsPrincipal claimsPrinicipal)
         {
-            if (claimsPrinicipal.HasClaim(claim => claim.Type == "http://anatini.com/claims/istrusted" && claim.Value == "true"))
-            {
-                return true;
-            }
-
             var accountIdString = claimsPrinicipal.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (string.IsNullOrEmpty(accountIdString) || !Guid.TryParse(accountIdString, out Guid accountId))
@@ -25,6 +20,11 @@ namespace Anatini.Server.Context.Extensions
                 return false;
             }
 
+            return await context.IsTrusted(accountId);
+        }
+
+        public static async Task<bool> IsTrusted(this ApplicationDbContext context, Guid accountId)
+        {
             var isTrusted = await context.UserClaims.AnyAsync(accountClaim => accountClaim.UserId == accountId && accountClaim.ClaimType == "http://anatini.com/claims/istrusted" && accountClaim.ClaimValue == "true");
 
             if (isTrusted)
