@@ -25,13 +25,17 @@ namespace Anatini.Server.Spaces
                 .AsNoTracking()
                 .Where(ProfileExpressions.ProfileIsOwnedByAccount<Space>(account.Id));
 
-            if (TryGetRequesterAccountId(out Guid requesterAccountId) && await Context.IsTrusted(requesterAccountId))
+            if (!TryGetRequesterAccountId(out Guid requesterAccountId))
             {
-                spacesQuery = spacesQuery.Where(ProfileExpressions.ProfileIsVisibleToTrustedAccount<Space>(requesterAccountId));
+                spacesQuery = spacesQuery.Where(ProfileExpressions.ProfileIsVisibleToPublic<Space>());
+            }
+            else if (!await Context.IsTrusted(requesterAccountId))
+            {
+                spacesQuery = spacesQuery.Where(ProfileExpressions.ProfileIsVisibleToUntrustedAccount<Space>(requesterAccountId));
             }
             else
             {
-                spacesQuery = spacesQuery.Where(ProfileExpressions.ProfileIsVisibleToPublic<Space>());
+                spacesQuery = spacesQuery.Where(ProfileExpressions.ProfileIsVisibleToTrustedAccount<Space>(requesterAccountId));
             }
 
             var spaces = await spacesQuery
