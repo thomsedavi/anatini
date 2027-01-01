@@ -13,7 +13,7 @@ using NpgsqlTypes;
 namespace Anatini.Server.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260406_InitialCreate")]
+    [Migration("20270101_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
