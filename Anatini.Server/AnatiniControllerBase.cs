@@ -28,8 +28,8 @@ namespace Anatini.Server
     {
         public const string ActiveProfileHeaderKey = "X-Active-Profile-Id";
 
-        public ClaimsPrincipal Account => User;
-        public bool IsAuthenticated => Account.Identity?.IsAuthenticated ?? false;
+        public ClaimsPrincipal ClaimsPrincipal => User;
+        public bool IsAuthenticated => ClaimsPrincipal.Identity?.IsAuthenticated ?? false;
         private IActionResult CannotReadResponse() => IsAuthenticated ? Forbid() : Unauthorized();
 
         public ApplicationDbContext Context => context;
@@ -57,7 +57,7 @@ namespace Anatini.Server
         }
 
         [NonAction]
-        public bool TryGetRequesterAccountId(out Guid requesterAccountId) => Guid.TryParse(Account.FindFirstValue(ClaimTypes.NameIdentifier), out requesterAccountId);
+        public bool TryGetRequesterAccountId(out Guid requesterAccountId) => Guid.TryParse(ClaimsPrincipal.FindFirstValue(ClaimTypes.NameIdentifier), out requesterAccountId);
         [NonAction]
         public string NormalizeHandle(string handle) => handle.ToLower();
         [NonAction]
@@ -734,14 +734,14 @@ namespace Anatini.Server
         [NonAction]
         private async Task<bool> CanReadAsync(Visibility visibility)
         {
-            var authorizationResult = await AuthorizationService.AuthorizeAsync(Account, visibility, "CanRead");
+            var authorizationResult = await AuthorizationService.AuthorizeAsync(ClaimsPrincipal, visibility, "CanRead");
             return authorizationResult.Succeeded;
         }
 
         [NonAction]
         private async Task<bool> CanWriteProfileAsync(Guid profileId)
         {
-            var authorizationResult = await AuthorizationService.AuthorizeAsync(Account, profileId, "CanWriteProfile");
+            var authorizationResult = await AuthorizationService.AuthorizeAsync(ClaimsPrincipal, profileId, "CanWriteProfile");
             return authorizationResult.Succeeded;
         }
 

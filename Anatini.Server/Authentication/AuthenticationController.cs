@@ -187,7 +187,7 @@ namespace Anatini.Server.Authentication
                 if (account != null)
                 {
                     response.IsAuthenticated = true;
-                    response.IsTrusted = await Context.IsTrusted(Account);
+                    response.IsTrusted = await Context.IsTrusted(ClaimsPrincipal);
                     response.AccountId = account.Id;
 
                     var profilesQueryable = Context.Profiles.AsQueryable();
