@@ -19,7 +19,7 @@
     dataSpaceId: string,
     dataSpaceHandle: string,
     dataSpaceName: string,
-    dataUserVisibility: Visibility,
+    dataSpaceVisibility: Visibility,
     dataStatus: Status,
     dataInputErrors: InputError[],
   }>();
@@ -31,7 +31,7 @@
 
   const inputTitle = ref<string>('');
   const inputBody = ref<string>('');
-  const inputVisibility = ref<Visibility>(props.dataUserVisibility);
+  const inputVisibility = ref<Visibility>(props.dataSpaceVisibility);
   const inputStatus = ref<ContentStatus>('Published');
   const inputHandle = ref<string>('');
   const inputPublishedAtNz = ref<string>('');
@@ -117,7 +117,7 @@
       <p>To create works you must be trusted by at least two other users</p>
     </article>
 
-    <article v-else-if="!isOwner('User', dataSpaceId)">
+    <article v-else-if="!isOwner('Space', dataSpaceId)">
       <h3>Nope</h3>
       <p>You cannot create works for this space</p>
     </article>
@@ -142,7 +142,7 @@
         :maxLength="512"
         :error="getError('body')" />
 
-      <VisibilitySelect v-model="inputVisibility" :public-disabled="dataUserVisibility !== 'Public'" />
+      <VisibilitySelect v-model="inputVisibility" :public-disabled="dataSpaceVisibility !== 'Public'" />
 
       <StatusSelect v-model="inputStatus" :archive-active="false" />
 
