@@ -115,7 +115,7 @@ export type Content = {
   isHidden: boolean | null;
   isCollected: boolean | null;
   isEditable: boolean | null;
-  owner: ProfileSummary | null;
+  profile: ProfileSummary | null;
 }
 
 export type Event = Content & {
