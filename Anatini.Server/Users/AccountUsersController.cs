@@ -56,7 +56,7 @@ namespace Anatini.Server.Users
         {
             if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
-                if (label == ProfileProfileRelationshipLabel.IsTrusted && await context.AccountProfileRelationships.AnyAsync(accountProfileRelationship => accountProfileRelationship.TargetProfileId == requesterProfileId && accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
+                if (label == ProfileProfileRelationshipLabel.IsTrusted && await context.AccountProfileRelationships.AnyAsync(accountProfileRelationship => accountProfileRelationship.TargetProfileId == targetUserId && accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
                 {
                     return BadRequest();
                 }
@@ -91,7 +91,7 @@ namespace Anatini.Server.Users
         {
             if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
-                if (label == ProfileProfileRelationshipLabel.IsTrusted && await context.AccountProfileRelationships.AnyAsync(accountProfileRelationship => accountProfileRelationship.TargetProfileId == requesterProfileId && accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
+                if (label == ProfileProfileRelationshipLabel.IsTrusted && await context.AccountProfileRelationships.AnyAsync(accountProfileRelationship => accountProfileRelationship.TargetProfileId == targetUserId && accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
                 {
                     return BadRequest();
                 }
