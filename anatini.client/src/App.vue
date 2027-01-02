@@ -30,6 +30,10 @@
       200: (response?: Response) => {
         response?.json()
           .then((value: Account) => {
+            if (value.activeProfile?.id !== undefined) {
+              window.localStorage.setItem('app.active_profile_id', value.activeProfile.id);
+            }
+
             store.account = value;
           })
           .catch(() => {
