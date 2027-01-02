@@ -3,6 +3,7 @@
   import { useRoute, useRouter } from 'vue-router';
   import { apiFetch, apiFetchAuthenticated } from '@/common/apiFetch';
   import { store } from '@/common/store';
+  import { isOwner } from '@/common/storeUtils';
   import type { APIResponse, EventOccurrence, InputError, Note, Space, Status, StatusActions, Tab, User, Work } from '@/common/types';
   import { getTabIndex, parseParams, type Params } from '@/common/utils';
   import TabButton from '@/components/ui/TabButton.vue';
@@ -201,7 +202,7 @@
         <li>
           <button type="button" aria-label="Hide" :aria-pressed="userResponse.data.isHidden ?? false" @click="() => userButtonAction('hide', userResponse.data!.isHidden)">{{ userResponse.data.isHidden ? 'Hidden' : 'Hide' }}</button>
         </li>
-        <li v-if="store.account.userId !== userResponse.data.id">
+        <li v-if="!isOwner('User', userResponse.data.id)">
           <button v-if="store.account.isTrusted" type="button" aria-label="Trust" :aria-pressed="userResponse.data.isTrusted ?? false" @click="() => userButtonAction('trust', userResponse.data!.isTrusted)">{{ userResponse.data.isTrusted ? 'Trusted' : 'Trust' }}</button>
           <button v-else type="button" aria-label="Trust" :aria-pressed="userResponse.data.isTrusted ?? false" aria-describedby="trust-requirement-hint" aria-disabled="true">{{  userResponse.data.isTrusted ? 'Trusted' : 'Trust'}}</button>
         </li>

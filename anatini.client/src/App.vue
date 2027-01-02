@@ -1,9 +1,10 @@
 <script setup lang="ts">
   import { ref, onMounted, onUnmounted } from 'vue';
   import { useRouter } from 'vue-router';
+  import { apiFetch, apiFetchAuthenticated } from '@/common/apiFetch';
   import { store } from '@/common/store';
   import type { Account, StatusActions } from '@/common/types';
-  import { apiFetch, apiFetchAuthenticated } from '@/common/apiFetch';
+  import { pascalToKebab } from './common/utils';
 
   const router = useRouter();
 
@@ -121,15 +122,13 @@
               <li>
                 <RouterLink to="/account" @click="isShowing = []">Settings</RouterLink>
               </li>
-              <template v-if="store.account.userHandle !== null">
-                <li>
-                  <RouterLink :to="{ name: 'User', params: { userId: store.account.userHandle }}" @click="isShowing = []">Profile</RouterLink>
-                </li>
-              </template>
+              <li v-for="profile in store.account.profiles ?? []" :key="'profile' + profile.id">
+                <RouterLink :to="{ name: profile.type, params: { [`${pascalToKebab(profile.type)}Id`]: profile.handle }}" @click="isShowing = []">{{ profile.name }} Profile</RouterLink>
+              </li>
             </ul>
           </li>
 
-          <li id="spaces-list" v-if="store.account.spaces !== null">
+          <li id="spaces-list" v-if="store.account.profiles !== null">
             <button 
               type="button" 
               :aria-expanded="isShowing.includes('spaces')" 
@@ -140,11 +139,11 @@
             </button>
           
             <ul id="spaces-dropdown" role="list" :hidden="!isShowing.includes('spaces')">
-              <li v-for="space in store.account.spaces" :key="'space' + space.id">
-                <strong id="space-tech-heading">{{ space.name }}</strong>
-                <ul aria-labelledby="space-tech-heading" role="list">
+              <li v-for="profile in store.account.profiles" :key="'profileEdit' + profile.id">
+                <strong id="profile-tech-heading">{{ profile.name }}</strong>
+                <ul aria-labelledby="profile-tech-heading" role="list">
                   <li>
-                    <RouterLink :to="`/spaces/${space.handle}/edit`" @click="isShowing = []">Settings</RouterLink>
+                    <RouterLink :to="`/${pascalToKebab(profile.type)}s/${profile.handle}/edit`" @click="isShowing = []">Settings</RouterLink>
                   </li>
                 </ul>
               </li>
