@@ -52,15 +52,24 @@ namespace Anatini.Server
             requesterAccountIdResult = default;
             requesterProfileIdResult = default;
 
-            if (!TryGetRequesterAccountId(out Guid requesterAccountId) || !Request.Headers.TryGetValue(ActiveProfileHeaderKey, out StringValues value) || !Guid.TryParse(value.FirstOrDefault(), out Guid requesterProfileId))
+            if (!TryGetRequesterAccountId(out Guid requesterAccountId))
             {
                 return false;
             }
 
-            if (context.AccountProfileRelationships.Any(a => a.SourceAccountId == requesterAccountId && a.TargetProfileId == requesterProfileId && a.Label == AccountProfileRelationshipLabel.IsOwned))
+            if (Request.Headers.TryGetValue(ActiveProfileHeaderKey, out StringValues value) && Guid.TryParse(value.FirstOrDefault(), out Guid requesterProfileId) && context.AccountProfileRelationships.Any(a => a.SourceAccountId == requesterAccountId && a.TargetProfileId == requesterProfileId && a.Label == AccountProfileRelationshipLabel.IsOwned))
             {
                 requesterAccountIdResult = requesterAccountId;
                 requesterProfileIdResult = requesterProfileId;
+                return true;
+            }
+
+            var requesterProfile = context.UserProfiles.FirstOrDefault(user => user.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned));
+
+            if (requesterProfile != null)
+            {
+                requesterAccountIdResult = requesterAccountId;
+                requesterProfileIdResult = requesterProfile.Id;
                 return true;
             }
 
