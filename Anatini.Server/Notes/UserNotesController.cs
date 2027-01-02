@@ -54,18 +54,19 @@ namespace Anatini.Server.Notes
 
             notesQueryable = notesQueryable.AsNoTracking();
 
-            if (TryGetRequesterProfileId(out Guid requesterProfileId))
+            var selector = NoteDto.Projection;
+
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 notesQueryable = notesQueryable
-                    .Include(note => note.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId));
-
-                notesQueryable = notesQueryable
                     .ApplyFilters(requesterProfileId, notesQuery: notesQuery, notesProfileId: profileSummary.Id);
+
+                selector = NoteDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
                 notesQueryable = notesQueryable
-                    .ApplyFilters(notesProfileId: profileSummary.Id);
+                    .ApplyFilters(notesQuery: notesQuery, notesProfileId: profileSummary.Id);
             }
 
             if (notesQuery.LastPublishedAtNz.HasValue && notesQuery.LastNoteId.HasValue)
@@ -78,7 +79,7 @@ namespace Anatini.Server.Notes
                 .OrderByDescending(note => note.PublishedAtUtc)
                 .ThenByDescending(note => note.Id)
                 .Take(notesQuery.PageSize ?? 10)
-                .Select(IsAuthenticated ? NoteDto.ProjectionWithRelationships : NoteDto.Projection)
+                .Select(selector)
                 .ToListAsync();
 
             if (notes == null)

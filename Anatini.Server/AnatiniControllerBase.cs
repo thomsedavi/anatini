@@ -88,7 +88,7 @@ namespace Anatini.Server
                     .ThenInclude(accountProfileRelationship => accountProfileRelationship.TargetProfile);
 
             var account = await accountsQueryable
-                .Select(IsAuthenticated ? AccountDto.ProjectionWithRelationships : AccountDto.Projection)
+                .Select(TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId) ? AccountDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId) : AccountDto.Projection)
                 .FirstOrDefaultAsync(account => account.Id == accountId);
 
             if (account == null)
@@ -110,10 +110,10 @@ namespace Anatini.Server
                 .Include(account => account.GivenProfileRelationships.Where(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
                     .ThenInclude(accountProfileRelationship => accountProfileRelationship.TargetProfile);
 
-            if (TryGetRequesterAccountId(out Guid requesterAccountId))
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 var account = await accountsQueryable
-                    .Select(IsAuthenticated ? AccountDto.ProjectionWithRelationships : AccountDto.Projection)
+                    .Select(AccountDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId))
                     .FirstOrDefaultAsync(account => account.Id == requesterAccountId);
 
                 if (account == null)
@@ -134,6 +134,8 @@ namespace Anatini.Server
 
             profilesQueryable = profilesQueryable.AsNoTracking();
 
+            var selector = ProfileSummaryDto.Projection;
+
             if (settings != null)
             {
                 if (settings.IncludeImages)
@@ -141,9 +143,10 @@ namespace Anatini.Server
                     profilesQueryable = profilesQueryable.Include(profile => profile.Images);
                 }
 
-                if (settings.IncludeRelationships && TryGetRequesterAccountId(out Guid requesterAccountId))
+                if (settings.IncludeRelationships && TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
                 {
-                    profilesQueryable = profilesQueryable.Include(profile => profile.ReceivedAccountRelationships.Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId));
+                    selector = ProfileSummaryDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
+
                 }
             }
 
@@ -159,7 +162,7 @@ namespace Anatini.Server
             }
 
             var profileResult = await profilesQueryable
-                .Select(IsAuthenticated ? ProfileSummaryDto.ProjectionWithRelationships : ProfileSummaryDto.Projection)
+                .Select(selector)
                 .FirstOrDefaultAsync();
 
             if (profileResult == null)
@@ -258,6 +261,8 @@ namespace Anatini.Server
                 .AsNoTracking()
                 .Include(profile => profile.Settings);
 
+            var selector = TProfileDto.Projection;
+
             if (settings != null)
             {
                 if (settings.IncludeImages)
@@ -265,9 +270,9 @@ namespace Anatini.Server
                     profilesQueryable = profilesQueryable.Include(profile => profile.Images);
                 }
 
-                if (settings.IncludeRelationships && TryGetRequesterAccountId(out Guid requesterAccountId))
+                if (settings.IncludeRelationships && TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
                 {
-                    profilesQueryable = profilesQueryable.Include(profile => profile.ReceivedAccountRelationships.Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId));
+                    selector = TProfileDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
                 }
             }
 
@@ -283,7 +288,7 @@ namespace Anatini.Server
             }
 
             var profileResult = await profilesQueryable
-                .Select(IsAuthenticated ? TProfileDto.ProjectionWithRelationships : TProfileDto.Projection)
+                .Select(selector)
                 .FirstOrDefaultAsync();
 
             if (profileResult == null)
@@ -316,15 +321,25 @@ namespace Anatini.Server
 
             var contentsQueryable = context.Contents.OfType<TContent>();
 
-            if (settings?.AsNoTracking ?? true)
+            var selector = TContentDto.Projection;
+
+            if (settings != null)
             {
-                contentsQueryable = contentsQueryable.AsNoTracking();
+                if (settings.AsNoTracking)
+                {
+                    contentsQueryable = contentsQueryable.AsNoTracking();
+                }
+
+                if (settings.IncludeRelationships && TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
+                {
+                    selector = TContentDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
+                }
             }
 
             contentsQueryable = contentsQueryable.Include(content => content.Profile);
 
             contentResult = await contentsQueryable
-                .Select(IsAuthenticated ? TContentDto.ProjectionWithRelationships : TContentDto.Projection)
+                .Select(selector)
                 .FirstOrDefaultAsync(content => content.Id == contentId);
 
             if (contentResult == null)
@@ -358,11 +373,13 @@ namespace Anatini.Server
 
             contentsQueryable = contentsQueryable.AsNoTracking();
 
-            if (TryGetRequesterAccountId(out Guid requesterAccountId) && TryGetRequesterProfileId(out Guid requesterProfileId))
-            {
-                contentsQueryable = contentsQueryable.Include(content => content.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId));
+            var selector = TContentDto.Projection;
 
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
+            {
                 contentsQueryable = contentsQueryable.Where(content => content.Profile.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned) || (content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow)));
+
+                selector = TContentDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
@@ -381,7 +398,7 @@ namespace Anatini.Server
             }
 
             var contentResult = await contentsQueryable
-                .Select(IsAuthenticated ? TContentDto.ProjectionWithRelationships : TContentDto.Projection)
+                .Select(selector)
                 .FirstOrDefaultAsync();
 
             if (contentResult == null)
@@ -482,16 +499,19 @@ namespace Anatini.Server
                 .AsNoTracking()
                 .Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetRequesterAccountId(out Guid requesterAccountId) && TryGetRequesterProfileId(out Guid requesterProfileId))
-            {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId));
+            var selector = EventOccurrenceDto.Projection;
 
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
+            {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
                     .Where(eventOccurrence => eventOccurrence.Status == Status.Published || eventOccurrence.Profile.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned));
+
+                selector = EventOccurrenceDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.Status == Status.Published);
+                eventOccurrencesQueryable = eventOccurrencesQueryable
+                    .Where(eventOccurrence => eventOccurrence.Status == Status.Published);
             }
 
             if (!Guid.TryParse(eventHandle, out Guid eventId))
@@ -520,7 +540,7 @@ namespace Anatini.Server
             }
 
             var eventOccurrenceResult = await eventOccurrencesQueryable
-                .Select(IsAuthenticated ? EventOccurrenceDto.ProjectionWithRelationships : EventOccurrenceDto.Projection)
+                .Select(selector)
                 .FirstOrDefaultAsync();
 
             if (eventOccurrenceResult == null)

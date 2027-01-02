@@ -180,7 +180,7 @@ namespace Anatini.Server.Authentication
                 IsAuthenticated = false
             };
 
-            if (TryGetRequesterAccountId(out Guid requesterAccountId))
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 var account = await Context.Accounts.FirstOrDefaultAsync(account => account.Id == requesterAccountId);
 
@@ -190,28 +190,16 @@ namespace Anatini.Server.Authentication
                     response.IsTrusted = await Context.IsTrusted(ClaimsPrincipal);
                     response.AccountId = account.Id;
 
-                    var profilesQueryable = Context.Profiles.AsQueryable();
-
-                    if (TryGetRequesterProfileId(out Guid requesterProfileId))
-                    {
-                        profilesQueryable = profilesQueryable
-                            .Where(profile => profile.Id == requesterProfileId);
-                    }
-                    else
-                    {
-                        profilesQueryable = profilesQueryable
-                            .Where(profile => profile.Type == ProfileType.User && profile.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned));
-                    }
-
-                    var activeProfile = await profilesQueryable
-                            .Select(ProfileSummaryDto.ProjectionWithRelationships)
-                            .FirstAsync();
+                    var activeProfile = await Context.Profiles
+                        .Where(profile => profile.Id == requesterProfileId)
+                        .Select(ProfileSummaryDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId))
+                        .FirstAsync();
 
                     response.ActiveProfile = await activeProfile.ToProfileSummaryResultAsync();
 
                     var profiles = await Context.Profiles
                         .Where(profile => profile.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
-                        .Select(ProfileSummaryDto.ProjectionWithRelationships)
+                        .Select(ProfileSummaryDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId))
                         .ToListAsync();
 
                     if (profiles.Count != 0)

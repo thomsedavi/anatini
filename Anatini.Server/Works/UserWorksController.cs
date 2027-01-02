@@ -127,16 +127,19 @@ namespace Anatini.Server.Works
 
             worksQueryable = worksQueryable.AsNoTracking();
 
-            if (TryGetRequesterProfileId(out Guid requesterProfileId))
+            var selector = WorkDto.Projection;
+
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 worksQueryable = worksQueryable
-                    .Include(work => work.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId))
                     .ApplyFilters(requesterProfileId, worksQuery: worksQuery, worksProfileId: profileSummary.Id);
+
+                selector = WorkDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
                 worksQueryable = worksQueryable
-                    .ApplyFilters(worksProfileId: profileSummary.Id);
+                    .ApplyFilters(worksQuery: worksQuery, worksProfileId: profileSummary.Id);
             }
 
             if (worksQuery.LastTitle != null && worksQuery.LastWorkId.HasValue)
@@ -149,7 +152,7 @@ namespace Anatini.Server.Works
                 .OrderBy(work => work.Title)
                 .ThenBy(work => work.Id)
                 .Take(worksQuery.PageSize ?? 10)
-                .Select(IsAuthenticated ? WorkDto.ProjectionWithRelationships : WorkDto.Projection)
+                .Select(selector)
                 .ToListAsync();
 
             if (works == null)

@@ -29,13 +29,14 @@ namespace Anatini.Server.Events
                     .ThenInclude(profile => profile!.Images)
                 .Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetRequesterProfileId(out Guid requesterProfileId))
+            var selector = EventOccurrenceWithProfileDto.Projection;
+
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Include(eventOccurrence => eventOccurrence.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId))
-                    .Include(eventOccurrence => eventOccurrence.Profile)
-                        .ThenInclude(profile => profile!.ReceivedProfileRelationships.Where(profileProfileRelationship => profileProfileRelationship.SourceProfileId == requesterProfileId))
                     .ApplyFilters(requesterProfileId, eventOccurrencesQuery: eventOccurrencesQuery);
+
+                selector = EventOccurrenceWithProfileDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
@@ -50,7 +51,7 @@ namespace Anatini.Server.Events
                 .OrderBy(eventOccurrence => eventOccurrence.StartsAtUtc)
                 .ThenBy(eventOccurrence => eventOccurrence.Id)
                 .Take(10)
-                .Select(IsAuthenticated ? EventOccurrenceWithProfileDto.ProjectionWithRelationships : EventOccurrenceWithProfileDto.Projection)
+                .Select(selector)
                 .ToListAsync();
 
             if (eventOccurrences == null)

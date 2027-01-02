@@ -29,11 +29,14 @@ namespace Anatini.Server.Events
                 .AsNoTracking()
                 .Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetRequesterProfileId(out Guid requesterProfileId))
+            var selector = EventOccurrenceDto.Projection;
+
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Include(eventOccurrence => eventOccurrence.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId))
                     .ApplyFilters(requesterProfileId, eventOccurrencesQuery: eventOccurrencesQuery, eventOccurrencesProfileId: profileSummary.Id);
+
+                selector = EventOccurrenceDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
@@ -48,7 +51,7 @@ namespace Anatini.Server.Events
                 .OrderBy(eventOccurrence => eventOccurrence.StartsAtUtc)
                 .ThenBy(eventOccurrence => eventOccurrence.Id)
                 .Take(10)
-                .Select(IsAuthenticated ? EventOccurrenceDto.ProjectionWithRelationships : EventOccurrenceDto.Projection)
+                .Select(selector)
                 .ToListAsync();
 
             if (eventOccurrences == null)

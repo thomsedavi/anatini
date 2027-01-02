@@ -68,27 +68,31 @@ namespace Anatini.Server.Events
                 .Where(eventOccurrence => eventOccurrence.ParentId == @event.Id)
                 .Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetRequesterProfileId(out Guid requesterProfileId))
+            var selector = EventOccurrenceDto.Projection;
+
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Include(eventOccurrence => eventOccurrence.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId));
+                    .Where(eventOccurrence => (eventOccurrence.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
 
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => (eventOccurrence.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
+                selector = EventOccurrenceDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.Visibility == Visibility.Public);
+                eventOccurrencesQueryable = eventOccurrencesQueryable
+                    .Where(eventOccurrence => eventOccurrence.Visibility == Visibility.Public);
             }
 
             if (lastStartsAtUtc.HasValue)
             {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.StartsAtUtc < lastStartsAtUtc.Value);
+                eventOccurrencesQueryable = eventOccurrencesQueryable
+                    .Where(eventOccurrence => eventOccurrence.StartsAtUtc < lastStartsAtUtc.Value);
             }
 
             var eventOccurrences = await eventOccurrencesQueryable
                 .OrderBy(eventOccurrence => eventOccurrence.StartsAtUtc)
                 .Take(pageSize)
-                .Select(IsAuthenticated ? EventOccurrenceDto.ProjectionWithRelationships : EventOccurrenceDto.Projection)
+                .Select(selector)
                 .ToListAsync();
 
             if (eventOccurrences == null)

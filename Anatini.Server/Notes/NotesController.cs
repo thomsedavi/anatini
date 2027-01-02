@@ -25,18 +25,19 @@ namespace Anatini.Server.Notes
                 .Include(note => note.Profile)
                     .ThenInclude(profile => profile!.Images);
 
-            if (TryGetRequesterProfileId(out Guid requesterProfileId))
+            var selector = NoteWithProfileDto.Projection;
+
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 notesQueryable = notesQueryable
-                    .Include(note => note.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId))
-                    .Include(note => note.Profile)
-                        .ThenInclude(profile => profile!.ReceivedProfileRelationships.Where(profileProfileRelationship => profileProfileRelationship.SourceProfileId == requesterProfileId))
                     .ApplyFilters(requesterProfileId, notesQuery: notesQuery);
+
+                selector = NoteWithProfileDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
                 notesQueryable = notesQueryable
-                    .ApplyFilters();
+                    .ApplyFilters(notesQuery: notesQuery);
             }
 
             if (notesQuery.LastPublishedAtNz.HasValue && notesQuery.LastNoteId.HasValue)
@@ -49,7 +50,7 @@ namespace Anatini.Server.Notes
                 .OrderByDescending(note => note.PublishedAtUtc)
                 .ThenByDescending(note => note.Id)
                 .Take(notesQuery.PageSize ?? 10)
-                .Select(IsAuthenticated ? NoteWithProfileDto.ProjectionWithRelationships : NoteWithProfileDto.Projection)
+                .Select(selector)
                 .ToListAsync();
 
             if (notes == null)

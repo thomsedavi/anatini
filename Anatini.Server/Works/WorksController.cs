@@ -26,18 +26,19 @@ namespace Anatini.Server.Works
                 .Include(work => work.Profile)
                     .ThenInclude(profile => profile!.Images);
 
-            if (TryGetRequesterProfileId(out Guid requesterProfileId))
+            var selector = WorkWithProfileDto.Projection;
+
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 worksQueryable = worksQueryable
-                    .Include(work => work.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId))
-                    .Include(work => work.Profile)
-                        .ThenInclude(profile => profile!.ReceivedProfileRelationships.Where(profileProfileRelationship => profileProfileRelationship.SourceProfileId == requesterProfileId))
                     .ApplyFilters(requesterProfileId, worksQuery: worksQuery);
+
+                selector = WorkWithProfileDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
                 worksQueryable = worksQueryable
-                    .ApplyFilters();
+                    .ApplyFilters(worksQuery: worksQuery);
             }
 
             if (worksQuery.LastTitle != null && worksQuery.LastWorkId.HasValue)
@@ -50,7 +51,7 @@ namespace Anatini.Server.Works
                 .OrderBy(work => work.Title)
                 .ThenByDescending(work => work.Id)
                 .Take(worksQuery.PageSize ?? 10)
-                .Select(IsAuthenticated ? WorkWithProfileDto.ProjectionWithRelationships : WorkWithProfileDto.Projection)
+                .Select(selector)
                 .ToListAsync();
 
             if (works == null)

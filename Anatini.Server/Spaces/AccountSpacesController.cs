@@ -25,21 +25,31 @@ namespace Anatini.Server.Spaces
                 .AsNoTracking()
                 .Where(ProfileExpressions.ProfileIsOwnedByAccount<Space>(account.Id));
 
-            if (!TryGetRequesterAccountId(out Guid requesterAccountId))
+            var selector = SpaceDto.Projection;
+
+            if (!TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
-                spacesQuery = spacesQuery.Where(ProfileExpressions.ProfileIsVisibleToPublic<Space>());
-            }
-            else if (!await Context.IsTrusted(requesterAccountId))
-            {
-                spacesQuery = spacesQuery.Where(ProfileExpressions.ProfileIsVisibleToUntrustedAccount<Space>(requesterAccountId));
+                spacesQuery = spacesQuery
+                    .Where(ProfileExpressions.ProfileIsVisibleToPublic<Space>());
             }
             else
             {
-                spacesQuery = spacesQuery.Where(ProfileExpressions.ProfileIsVisibleToTrustedAccount<Space>(requesterAccountId));
+                if (!await Context.IsTrusted(requesterAccountId))
+                {
+                    spacesQuery = spacesQuery
+                        .Where(ProfileExpressions.ProfileIsVisibleToUntrustedAccount<Space>(requesterAccountId));
+                }
+                else
+                {
+                    spacesQuery = spacesQuery
+                        .Where(ProfileExpressions.ProfileIsVisibleToTrustedAccount<Space>(requesterAccountId));
+                }
+
+                selector = SpaceDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
 
             var spaces = await spacesQuery
-                .Select(IsAuthenticated ? SpaceDto.ProjectionWithRelationships : SpaceDto.Projection)
+                .Select(selector)
                 .ToListAsync();
 
             if (spaces == null)
