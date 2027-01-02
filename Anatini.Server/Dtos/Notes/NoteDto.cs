@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Anatini.Server.Context.Entities;
-using Anatini.Server.Dtos.Users;
+using Anatini.Server.Dtos.Content;
+using Anatini.Server.Dtos.Profiles;
 using Anatini.Server.Expressions;
 
 namespace Anatini.Server.Dtos.Notes
@@ -11,6 +12,7 @@ namespace Anatini.Server.Dtos.Notes
             note => new NoteDto
             {
                 Id = note.Id,
+                ProfileId = note.ProfileId,
                 Handle = note.Handle,
                 Body = note.Body,
                 Status = note.Status,
@@ -18,19 +20,21 @@ namespace Anatini.Server.Dtos.Notes
                 PublishedAtUtc = note.PublishedAtUtc
             };
 
-        public static Expression<Func<Note, NoteDto>> ProjectionWithRelationships =>
+        public static Expression<Func<Note, NoteDto>> ProjectionWithRelationships(Guid _, Guid sourceProfileId) =>
             note => new NoteDto
             {
                 Id = note.Id,
+                ProfileId = note.ProfileId,
                 Handle = note.Handle,
                 Body = note.Body,
                 Status = note.Status,
                 Visibility = note.Visibility,
                 PublishedAtUtc = note.PublishedAtUtc,
-                UserRelationships = note.UserRelationships
-                    .Select(userContentRelationship => new UserContentRelationshipSummaryDto
+                ReceivedProfileRelationships = note.ReceivedProfileRelationships
+                    .Where(profileContentRelationship => profileContentRelationship.SourceProfileId == sourceProfileId)
+                    .Select(profileContentRelationship => new ProfileContentRelationshipSummaryDto
                     {
-                        Label = userContentRelationship.Label
+                        Label = profileContentRelationship.Label
                     })
                     .ToList()
             };

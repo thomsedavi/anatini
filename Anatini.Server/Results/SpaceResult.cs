@@ -1,14 +1,6 @@
 ﻿namespace Anatini.Server.Results
 {
-    public class SpaceResult
+    public class SpaceResult : ProfileResult
     {
-        public required Guid Id { get; set; }
-        public required string Handle { get; set; }
-        public required string Name { get; set; }
-        public required string Visibility { get; set; }
-        public string? About { get; set; }
-        public ImageResult? IconImage { get; set; }
-        public bool? IsEditable { get; set; }
-        public required Dictionary<string, string> Settings { get; set; }
     }
 }

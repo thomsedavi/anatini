@@ -9,7 +9,7 @@
     content: Content,
     contentType: ContentType,
     isMain?: boolean,
-    showOwner?: boolean,
+    showProfile?: boolean,
     index?: number,
   }>();
 
@@ -24,40 +24,40 @@
   const endsAtNzTime = isEventOccurrence(props.content, props.contentType) ? formatTime(props.content.endsAtNz) : undefined;
   const daysDifference = isEventOccurrence(props.content, props.contentType) ? getDaysDifference(props.content.startsAtNz, props.content.endsAtNz) : undefined;
 
-  function ownerButtonAction(action: string, isPressed: boolean | null): void {
-    const owner = props.content.owner;
+  function profileButtonAction(action: string, isPressed: boolean | null): void {
+    const profile = props.content.profile;
 
-    if (owner !== null) {
-      const ownerAddress = `${pascalToKebab(owner.type)}s/${owner.id}`;
+    if (profile !== null) {
+      const profileAddress = `${pascalToKebab(profile.type)}s/${profile.id}`;
 
       if (isPressed) {
         const statusActions: StatusActions = {
           204: () => {
             if (action === "follow") {
-              emit('update-content', { ...props.content, owner: { ...owner, isFollowed: false }});
+              emit('update-content', { ...props.content, profile: { ...profile, isFollowed: false }});
             } else if (action === "hide") {
-              emit('update-content', { ...props.content, owner: { ...owner, isHidden: false }});
+              emit('update-content', { ...props.content, profile: { ...profile, isHidden: false }});
             }
           }
         }
 
         const init: RequestInit = { method: "DELETE" };
 
-        apiFetchAuthenticated({ input: `${ownerAddress}/${action}`, statusActions, init });
+        apiFetchAuthenticated({ input: `${profileAddress}/${action}`, statusActions, init });
       } else {
         const statusActions: StatusActions = {
           201: () => {
             if (action === "follow") {
-              emit('update-content', { ...props.content, owner: { ...owner, isFollowed: true }});
+              emit('update-content', { ...props.content, profile: { ...profile, isFollowed: true }});
             } else if (action === "hide") {
-              emit('update-content', { ...props.content, owner: { ...owner, isHidden: true }});
+              emit('update-content', { ...props.content, profile: { ...profile, isHidden: true }});
             }
           }
         }
 
         const init: RequestInit = { method: "POST" };
 
-        apiFetchAuthenticated({ input: `${ownerAddress}/${action}`, statusActions, init });
+        apiFetchAuthenticated({ input: `${profileAddress}/${action}`, statusActions, init });
       }
     }
   }
@@ -106,17 +106,17 @@
     <header>
       <template v-if="isWork(content, contentType) || isEventOccurrence(content, contentType)">
         <h2 v-if="isMain === true">{{ content.title }}</h2>
-        <h3 v-else-if="content.owner !== null">
-          <RouterLink v-if="isWork(content, contentType)" :to="{ name: `${content.owner.type}${contentType}`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, [`${contentTypeCamel}Id`]: content.handle } }">{{ content.title }}</RouterLink>
+        <h3 v-else-if="content.profile !== null">
+          <RouterLink v-if="isWork(content, contentType)" :to="{ name: `${content.profile.type}${contentType}`, params: { [`${content.profile.type.toLowerCase()}Id`]: content.profile.handle, [`${contentTypeCamel}Id`]: content.handle } }">{{ content.title }}</RouterLink>
           <template v-else-if="isEventOccurrence(content, contentType)">
-            <RouterLink v-if="!content.event.hasRecurrenceRule" :to="{ name: `${content.owner.type}Event`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, 'eventId': content.event.id } }">{{ content.title }}</RouterLink>
+            <RouterLink v-if="!content.event.hasRecurrenceRule" :to="{ name: `${content.profile.type}Event`, params: { [`${content.profile.type.toLowerCase()}Id`]: content.profile.handle, 'eventId': content.event.id } }">{{ content.title }}</RouterLink>
             <template v-else>{{ content.title }}</template>
           </template>
         </h3>
         <h3 v-else>{{ content.title }}</h3>
       </template>
-      <p v-if="showOwner === true && content.owner !== null">
-        <RouterLink :to="{ name: content.owner.type, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle } }">{{ content.owner.name }}</RouterLink>
+      <p v-if="showProfile === true && content.profile !== null">
+        <RouterLink :to="{ name: content.profile.type, params: { [`${content.profile.type.toLowerCase()}Id`]: content.profile.handle } }">{{ content.profile.name }}</RouterLink>
       </p>
       <p v-if="isNote(content, contentType)">
         <time :datetime="content.publishedAtNz">{{ formatDateTime(content.publishedAtNz) }}</time>
@@ -138,20 +138,20 @@
       <p v-if="content.status === 'Draft'">Draft</p>
       <p v-else-if="content.status === 'Archived'">Archived</p>
       <p v-else-if="content.isScheduled">Scheduled</p>
-      <template v-if="store.account.isAuthenticated === true && content.owner !== null">
+      <template v-if="store.account.isAuthenticated === true && content.profile !== null">
         <button type="button" :popovertarget="`${contentIdPrefix}-additional-actions`" :aria-label="`Additional actions for ${isEventOccurrence(content, contentType) || isWork(content, contentType) ? content.title : contentType.toLowerCase()}`">…</button>
         <menu :id="`${contentIdPrefix}-additional-actions`" popover="auto" aria-label="Additional actions">
           <template v-if="isMain !== true">
             <li>
-              <button :data-entity-type="content.owner.type" :data-entity-id="content.owner.id" aria-label="Follow Owner" :aria-pressed="content.owner.isFollowed ?? false" @click="() => ownerButtonAction('follow', content.owner!.isFollowed)">{{ content.owner!.isFollowed ? `Unfollow ${content.owner.type}` : `Follow ${content.owner.type}` }}</button>
+              <button :data-entity-type="content.profile.type" :data-entity-id="content.profile.id" aria-label="Follow Profile" :aria-pressed="content.profile.isFollowed ?? false" @click="() => profileButtonAction('follow', content.profile!.isFollowed)">{{ content.profile!.isFollowed ? `Unfollow ${content.profile.type}` : `Follow ${content.profile.type}` }}</button>
             </li>
             <li>
-              <button :data-entity-type="content.owner.type" :data-entity-id="content.owner.id" aria-label="Hide Owner" :aria-pressed="content.owner.isHidden ?? false" @click="() => ownerButtonAction('hide', content.owner!.isHidden)">{{ content.owner!.isHidden ? `Unhide ${content.owner.type}` : `Hide ${content.owner.type}` }}</button>
+              <button :data-entity-type="content.profile.type" :data-entity-id="content.profile.id" aria-label="Hide Profile" :aria-pressed="content.profile.isHidden ?? false" @click="() => profileButtonAction('hide', content.profile!.isHidden)">{{ content.profile!.isHidden ? `Unhide ${content.profile.type}` : `Hide ${content.profile.type}` }}</button>
             </li>
           </template>
           <li v-if="props.content.isEditable === true">
-            <RouterLink v-if="!isEventOccurrence(content, contentType)" :to="{ name: `${content.owner.type}${contentType}Edit`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, [`${contentTypeCamel}Id`]: content.handle } }">Edit</RouterLink>
-            <RouterLink v-if="isEventOccurrence(content, contentType) && !content.event.hasRecurrenceRule" :to="{ name: `${content.owner.type}EventEdit`, params: { [`${content.owner.type.toLowerCase()}Id`]: content.owner.handle, eventId: content.event.handle } }">Edit</RouterLink>
+            <RouterLink v-if="!isEventOccurrence(content, contentType)" :to="{ name: `${content.profile.type}${contentType}Edit`, params: { [`${content.profile.type.toLowerCase()}Id`]: content.profile.handle, [`${contentTypeCamel}Id`]: content.handle } }">Edit</RouterLink>
+            <RouterLink v-if="isEventOccurrence(content, contentType) && !content.event.hasRecurrenceRule" :to="{ name: `${content.profile.type}EventEdit`, params: { [`${content.profile.type.toLowerCase()}Id`]: content.profile.handle, eventId: content.event.handle } }">Edit</RouterLink>
           </li>
         </menu>
       </template>

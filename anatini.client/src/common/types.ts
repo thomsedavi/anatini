@@ -9,7 +9,7 @@ export type Status = 'idle' | 'pending' | 'success' | 'error';
 export type Visibility = 'Public' | 'Protected' | 'Private';
 export type ContentType = 'Note' | 'Work' | 'EventOccurrence';
 export type ContentStatus = 'Draft' | 'Published' | 'Archived';
-export type OwnerType = 'User' | 'Space';
+export type ProfileType = 'User' | 'Space';
 
 export type Request = {
   input: RequestInfo | URL,
@@ -31,33 +31,11 @@ export type Image = {
   altText: string | null;
 };
 
-export type User = {
-  id: string;
-  handle: string;
-  name: string;
-  about: string | null;
-  visibility: Visibility;
-  iconImage: Image | null;
-  isTrusted: boolean | null;
-  isFollowed: boolean | null;
-  isHidden: boolean | null;
-};
-
 export type EventSummary = {
   id: string;
   handle: string;
   hasRecurrenceRule: boolean;
 }
-
-export type UserEdit = {
-  id: string;
-  name: string;
-  about: string | null;
-  handle: string;
-  spaces: Space[] | null;
-  visibility: Visibility;
-  iconImage: Image | null;
-};
 
 export type Events = {
   events: {
@@ -66,19 +44,28 @@ export type Events = {
   }[];
 };
 
-export type Space = {
+export type Profile = {
   id: string;
-  name: string;
   handle: string;
-  visibility: Visibility;
+  name: string;
   about: string | null;
+  visibility: Visibility;
   iconImage: Image | null;
+  isFollowed: boolean | null;
+  isHidden: boolean | null;
+  isEditable: boolean | null;
   settings: { [key: string]: string }
 };
 
-export type OwnerSummary = {
+export type User = Profile & {
+  isTrusted: boolean | null;
+};
+
+export type Space = Profile;
+
+export type ProfileSummary = {
   id: string;
-  type: OwnerType;
+  type: ProfileType;
   handle: string;
   name: string;
   visibility: Visibility;
@@ -128,7 +115,7 @@ export type Content = {
   isHidden: boolean | null;
   isCollected: boolean | null;
   isEditable: boolean | null;
-  owner: OwnerSummary | null;
+  profile: ProfileSummary | null;
 }
 
 export type Event = Content & {
@@ -157,8 +144,7 @@ export type Note = Content & {
 export type Account = {
   isAuthenticated: boolean | null;
   isTrusted: boolean | null;
-  userId: string | null;
-  userHandle: string | null;
-  visibility: Visibility | null;
-  spaces: Space[] | null;
+  accountId: string | null;
+  activeProfile: ProfileSummary | null;
+  profiles: ProfileSummary[] | null;
 }

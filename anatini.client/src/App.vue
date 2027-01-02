@@ -30,6 +30,10 @@
       200: (response?: Response) => {
         response?.json()
           .then((value: Account) => {
+            if (value.activeProfile?.id !== undefined) {
+              window.localStorage.setItem('app.active_profile_id', value.activeProfile.id);
+            }
+
             store.account = value;
           })
           .catch(() => {
@@ -54,13 +58,13 @@
 
     const statusActions: StatusActions = {
       204: () => {
-        store.account = { isAuthenticated: false, isTrusted: null, spaces: null, userId: null, userHandle: null };
+        store.account = { isAuthenticated: false, isTrusted: null, profiles: null, accountId: null, activeProfile: null };
       },
       400: () => {
-        store.account = { isAuthenticated: false, isTrusted: null, spaces: null, userId: null, userHandle: null };
+        store.account = { isAuthenticated: false, isTrusted: null, profiles: null, accountId: null, activeProfile: null };
       },
       401: () => {
-        store.account = { isAuthenticated: false, isTrusted: null, spaces: null, userId: null, userHandle: null };
+        store.account = { isAuthenticated: false, isTrusted: null, profiles: null, accountId: null, activeProfile: null };
       }
     };
 

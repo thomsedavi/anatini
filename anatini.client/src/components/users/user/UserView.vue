@@ -128,7 +128,7 @@
     const user = userResponse.value.data;
 
     if (user !== undefined) {
-      const ownerAddress = `users/${user.id}`;
+      const profileAddress = `users/${user.id}`;
 
       if (isPressed) {
         const statusActions: StatusActions = {
@@ -145,7 +145,7 @@
 
         const init: RequestInit = { method: "DELETE" };
 
-        apiFetchAuthenticated({ input: `${ownerAddress}/${action}`, statusActions, init });
+        apiFetchAuthenticated({ input: `${profileAddress}/${action}`, statusActions, init });
       } else {
         const statusActions: StatusActions = {
           201: () => {
@@ -161,7 +161,7 @@
 
         const init: RequestInit = { method: "POST" };
 
-        apiFetchAuthenticated({ input: `${ownerAddress}/${action}`, statusActions, init });
+        apiFetchAuthenticated({ input: `${profileAddress}/${action}`, statusActions, init });
       }
     }
   }

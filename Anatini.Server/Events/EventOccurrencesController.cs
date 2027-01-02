@@ -11,7 +11,7 @@ namespace Anatini.Server.Events
 {
     [ApiController]
     [Route("api/event-occurrences")]
-    public class EventOccurrencesController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IBlobService blobService) : AnatiniControllerBase(context, userManager, blobService)
+    public class EventOccurrencesController(ApplicationDbContext context, UserManager<Account> accountManager, IBlobService blobService) : AnatiniControllerBase(context, accountManager, blobService)
     {
         [HttpGet]
         [Produces(MediaTypeNames.Application.Json)]
@@ -25,21 +25,18 @@ namespace Anatini.Server.Events
 
             eventOccurrencesQueryable = eventOccurrencesQueryable
                 .AsNoTracking()
-                .Include(eventOccurrence => eventOccurrence.User)
-                    .ThenInclude(user => user!.Images)
-                .Include(eventOccurrence => eventOccurrence.Space)
-                    .ThenInclude(space => space!.Images)
+                .Include(eventOccurrence => eventOccurrence.Profile)
+                    .ThenInclude(profile => profile!.Images)
                 .Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetUserId(out Guid sourceUserId))
+            var selector = EventOccurrenceWithProfileDto.Projection;
+
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Include(eventOccurrence => eventOccurrence.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
-                    .Include(eventOccurrence => eventOccurrence.User)
-                        .ThenInclude(user => user!.ReceivedUserRelationships.Where(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId))
-                    .Include(eventOccurrence => eventOccurrence.Space)
-                        .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId))
-                    .ApplyFilters(sourceUserId, eventOccurrencesQuery: eventOccurrencesQuery);
+                    .ApplyFilters(requesterProfileId, eventOccurrencesQuery: eventOccurrencesQuery);
+
+                selector = EventOccurrenceWithProfileDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
@@ -54,7 +51,7 @@ namespace Anatini.Server.Events
                 .OrderBy(eventOccurrence => eventOccurrence.StartsAtUtc)
                 .ThenBy(eventOccurrence => eventOccurrence.Id)
                 .Take(10)
-                .Select(IsAuthenticated ? EventOccurrenceWithOwnersDto.ProjectionWithRelationships : EventOccurrenceWithOwnersDto.Projection)
+                .Select(selector)
                 .ToListAsync();
 
             if (eventOccurrences == null)
@@ -62,7 +59,7 @@ namespace Anatini.Server.Events
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(eventOccurrences.Select(eventOccurrence => eventOccurrence.ToEventOccurrenceResultAsync(UserIdOrNull, BlobService))));
+            return Ok(await Task.WhenAll(eventOccurrences.Select(eventOccurrence => eventOccurrence.ToEventOccurrenceResultAsync(BlobService))));
         }
     }
 }

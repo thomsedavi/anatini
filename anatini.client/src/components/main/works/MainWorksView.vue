@@ -93,20 +93,19 @@
       <h2>Work</h2>
 
       <template v-if="store.account.isAuthenticated === true">
-        <nav v-if="(store.account.spaces ?? []).length > 0" aria-label="Work creation options">
+        <nav v-if="(store.account.profiles ?? []).length > 1" aria-label="Work creation options">
           <button popovertarget="create-work-menu">
             + Create Work
           </button>
           <ul popover="auto" id="create-work-menu">
-            <li>
-              <RouterLink :to="{ name: 'UserWorkCreate', params: { userId: store.account.userHandle } }">Personal Work</RouterLink>
-            </li>
-            <li v-for="space in store.account.spaces ?? []" :key="'space' + space.id">
-              <RouterLink :to="{ name: 'SpaceWorkCreate', params: { spaceId: space.handle } }">{{space.name}} Work</RouterLink>
+            <li v-for="profile in store.account.profiles ?? []" :key="'profile' + profile.id">
+              <RouterLink v-if="profile.type === 'User'" :to="{ name: 'UserWorkCreate', params: { userId: profile.handle } }">{{profile.name}} Work</RouterLink>
+              <RouterLink v-else :to="{ name: 'SpaceWorkCreate', params: { spaceId: profile.handle } }">{{profile.name}} Work</RouterLink>
             </li>
           </ul>
         </nav>
-        <RouterLink v-else :to="{ name: 'UserWorkCreate', params: { userId: store.account.userHandle } }">+ Create Work</RouterLink>
+        <RouterLink v-else-if="store.account.profiles?.[0]?.type === 'User'" :to="{ name: 'UserWorkCreate', params: { userId: store.account.profiles[0].handle } }">+ Create Work</RouterLink>
+        <RouterLink v-else-if="store.account.profiles?.[0]?.type === 'Space'" :to="{ name: 'SpaceWorkCreate', params: { spaceId: store.account.profiles[0].handle } }">+ Create Work</RouterLink>
       </template>
     </header>
 
@@ -125,7 +124,7 @@
 
     <ul role="list" v-if="dataWorks !== null">
       <li v-for="(work, index) in dataWorks" :key="'work' + work.id">
-        <ContentArticle :content="work" content-type="Work" :index="index" :show-owner="true" @update-content="(newWork: Content) => updateContent(work, newWork)" />
+        <ContentArticle :content="work" content-type="Work" :index="index" :show-profile="true" @update-content="(newWork: Content) => updateContent(work, newWork)" />
       </li>
     </ul>
 

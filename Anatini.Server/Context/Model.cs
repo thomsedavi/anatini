@@ -7,19 +7,21 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Anatini.Server.Context
 {
-    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser, ApplicationRole, Guid, ApplicationUserClaim, ApplicationUserRole, ApplicationUserLogin, ApplicationRoleClaim, ApplicationUserToken>(options)
+    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<Account, ApplicationRole, Guid, AccountClaim, AccountRole, AccountLogin, ApplicationRoleClaim, AccountToken>(options)
     {
-        public DbSet<ApplicationUserEmail> UserEmails { get; set; }
-        public DbSet<ApplicationUserHandle> UserHandles { get; set; }
+        public IQueryable<Account> Accounts => Users;
+        public DbSet<AccountEmail> AccountEmails { get; set; }
         public DbSet<Log> Logs { get; set; }
-        public DbSet<ApplicationUserImage> UserImages { get; set; }
-        public DbSet<ApplicationUserUserRelationship> UserUserRelationships { get; set; }
-        public DbSet<ApplicationUserSpaceRelationship> UserSpaceRelationships { get; set; }
-        public DbSet<ApplicationUserContentRelationship> UserContentRelationships { get; set; }
+        public DbSet<AccountProfileRelationship> AccountProfileRelationships { get; set; }
+        public DbSet<ProfileProfileRelationship> ProfileProfileRelationships { get; set; }
+        public DbSet<ProfileContentRelationship> ProfileContentRelationships { get; set; }
 
+        public DbSet<Profile> Profiles { get; set; }
+        public DbSet<ProfileHandle> ProfileHandles { get; set; }
+        public DbSet<ProfileImage> ProfileImages { get; set; }
+
+        public DbSet<User> UserProfiles { get; set; }
         public DbSet<Space> Spaces { get; set; }
-        public DbSet<SpaceHandle> SpaceHandles { get; set; }
-        public DbSet<SpaceImage> SpaceImages { get; set; }
 
         public DbSet<Content> Contents { get; set; }
         public DbSet<ContentImage> ContentImages { get; set; }
@@ -38,25 +40,26 @@ namespace Anatini.Server.Context
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<ApplicationUser>().Configure();
-            modelBuilder.Entity<ApplicationUserEmail>().Configure();
-            modelBuilder.Entity<ApplicationUserHandle>().Configure();
-            modelBuilder.Entity<ApplicationUserImage>().Configure();
-            modelBuilder.Entity<ApplicationUserClaim>().Configure();
-            modelBuilder.Entity<ApplicationUserLogin>().Configure();
-            modelBuilder.Entity<ApplicationUserToken>().Configure();
-            modelBuilder.Entity<ApplicationUserRole>().Configure();
-            modelBuilder.Entity<ApplicationUserUserRelationship>().Configure();
-            modelBuilder.Entity<ApplicationUserSpaceRelationship>().Configure();
-            modelBuilder.Entity<ApplicationUserContentRelationship>().Configure();
+            modelBuilder.Entity<Account>().Configure();
+            modelBuilder.Entity<AccountEmail>().Configure();
+            modelBuilder.Entity<AccountClaim>().Configure();
+            modelBuilder.Entity<AccountLogin>().Configure();
+            modelBuilder.Entity<AccountToken>().Configure();
+            modelBuilder.Entity<AccountRole>().Configure();
+            modelBuilder.Entity<AccountProfileRelationship>().Configure();
+            modelBuilder.Entity<ProfileProfileRelationship>().Configure();
+            modelBuilder.Entity<ProfileContentRelationship>().Configure();
 
             modelBuilder.Entity<ApplicationRoleClaim>().Configure();
             modelBuilder.Entity<ApplicationRole>().Configure();
 
+            modelBuilder.Entity<Profile>().Configure();
+            modelBuilder.Entity<ProfileHandle>().Configure();
+            modelBuilder.Entity<ProfileImage>().Configure();
+            modelBuilder.Entity<ProfileSetting>().Configure();
+
+            modelBuilder.Entity<User>().Configure();
             modelBuilder.Entity<Space>().Configure();
-            modelBuilder.Entity<SpaceHandle>().Configure();
-            modelBuilder.Entity<SpaceImage>().Configure();
-            modelBuilder.Entity<SpaceSetting>().Configure();
 
             modelBuilder.Entity<Content>().Configure();
             modelBuilder.Entity<ContentImage>().Configure();

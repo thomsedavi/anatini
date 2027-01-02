@@ -12,7 +12,7 @@ namespace Anatini.Server.Works
 {
     [ApiController]
     [Route("api/works")]
-    public class WorksController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IBlobService blobService) : AnatiniControllerBase(context, userManager, blobService)
+    public class WorksController(ApplicationDbContext context, UserManager<Account> accountManager, IBlobService blobService) : AnatiniControllerBase(context, accountManager, blobService)
     {
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -23,25 +23,22 @@ namespace Anatini.Server.Works
 
             worksQueryable = worksQueryable
                 .AsNoTracking()
-                .Include(work => work.User)
-                    .ThenInclude(user => user!.Images)
-                .Include(work => work.Space)
-                    .ThenInclude(space => space!.Images);
+                .Include(work => work.Profile)
+                    .ThenInclude(profile => profile!.Images);
 
-            if (TryGetUserId(out Guid sourceUserId))
+            var selector = WorkWithProfileDto.Projection;
+
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 worksQueryable = worksQueryable
-                    .Include(work => work.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
-                    .Include(work => work.User)
-                        .ThenInclude(user => user!.ReceivedUserRelationships.Where(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId))
-                    .Include(work => work.Space)
-                        .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId))
-                    .ApplyFilters(sourceUserId, worksQuery: worksQuery);
+                    .ApplyFilters(requesterProfileId, worksQuery: worksQuery);
+
+                selector = WorkWithProfileDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
                 worksQueryable = worksQueryable
-                    .ApplyFilters();
+                    .ApplyFilters(worksQuery: worksQuery);
             }
 
             if (worksQuery.LastTitle != null && worksQuery.LastWorkId.HasValue)
@@ -54,7 +51,7 @@ namespace Anatini.Server.Works
                 .OrderBy(work => work.Title)
                 .ThenByDescending(work => work.Id)
                 .Take(worksQuery.PageSize ?? 10)
-                .Select(IsAuthenticated ? WorkWithOwnersDto.ProjectionWithRelationships : WorkWithOwnersDto.Projection)
+                .Select(selector)
                 .ToListAsync();
 
             if (works == null)
@@ -62,49 +59,49 @@ namespace Anatini.Server.Works
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(works.Select(work => work.ToWorkResultAsync(UserIdOrNull, BlobService))));
+            return Ok(await Task.WhenAll(works.Select(work => work.ToWorkResultAsync(BlobService))));
         }
 
         [Authorize]
         [HttpPost("{workId:guid}/bookmark")]
-        public async Task<IActionResult> PostWorkBookmark(Guid workId) => await UsingContentAsync<Work>(workId, async (work) =>
+        public async Task<IActionResult> PostWorkBookmark(Guid workId) => await UsingWorkDtoAsync(workId, async (work) =>
         {
-            return await AddContentRelationship(work.Id, UserContentRelationshipLabel.IsBookmarked);
+            return await AddContentRelationship(work.Id, ProfileContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpDelete("{workId:guid}/bookmark")]
-        public async Task<IActionResult> DeleteWorkBookmark(Guid workId) => await UsingContentAsync<Work>(workId, async (work) =>
+        public async Task<IActionResult> DeleteWorkBookmark(Guid workId) => await UsingWorkDtoAsync(workId, async (work) =>
         {
-            return await DeleteContentRelationship(work.Id, UserContentRelationshipLabel.IsBookmarked);
+            return await DeleteContentRelationship(work.Id, ProfileContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpPost("{workId:guid}/like")]
-        public async Task<IActionResult> PostWorkLike(Guid workId) => await UsingContentAsync<Work>(workId, async (work) =>
+        public async Task<IActionResult> PostWorkLike(Guid workId) => await UsingWorkDtoAsync(workId, async (work) =>
         {
-            return await AddContentRelationship(work.Id, UserContentRelationshipLabel.IsLiked);
+            return await AddContentRelationship(work.Id, ProfileContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpDelete("{workId:guid}/like")]
-        public async Task<IActionResult> DeleteWorkLike(Guid workId) => await UsingContentAsync<Work>(workId, async (work) =>
+        public async Task<IActionResult> DeleteWorkLike(Guid workId) => await UsingWorkDtoAsync(workId, async (work) =>
         {
-            return await DeleteContentRelationship(work.Id, UserContentRelationshipLabel.IsLiked);
+            return await DeleteContentRelationship(work.Id, ProfileContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpPost("{workId:guid}/hide")]
-        public async Task<IActionResult> PostWorkHide(Guid workId) => await UsingContentAsync<Work>(workId, async (work) =>
+        public async Task<IActionResult> PostWorkHide(Guid workId) => await UsingWorkDtoAsync(workId, async (work) =>
         {
-            return await AddContentRelationship(work.Id, UserContentRelationshipLabel.IsHidden);
+            return await AddContentRelationship(work.Id, ProfileContentRelationshipLabel.IsHidden);
         });
 
         [Authorize]
         [HttpDelete("{workId:guid}/hide")]
-        public async Task<IActionResult> DeleteWorkHide(Guid workId) => await UsingContentAsync<Work>(workId, async (work) =>
+        public async Task<IActionResult> DeleteWorkHide(Guid workId) => await UsingWorkDtoAsync(workId, async (work) =>
         {
-            return await DeleteContentRelationship(work.Id, UserContentRelationshipLabel.IsHidden);
+            return await DeleteContentRelationship(work.Id, ProfileContentRelationshipLabel.IsHidden);
         });
     }
 }

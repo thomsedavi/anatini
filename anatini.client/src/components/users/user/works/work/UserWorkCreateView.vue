@@ -3,6 +3,8 @@
   import { useRouter } from 'vue-router';
   import { apiFetchAuthenticated } from '@/common/apiFetch';
   import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
+  import { store } from '@/common/store';
+  import { isOwner } from '@/common/storeUtils';
   import type { ContentStatus, InputError, Status, StatusActions, Visibility, Work } from '@/common/types';
   import { tidy } from '@/common/utils';
   import InputText from '@/components/ui/InputText.vue';
@@ -109,7 +111,17 @@
       <h2>Create Work</h2>
     </header>
 
-    <form @submit.prevent="postWork" :action="`/api/users/${dataUserId}/works`" method="POST" novalidate>
+    <article v-if="store.account.isTrusted !== true">
+      <h3>Nope</h3>
+      <p>To create works you must be trusted by at least two other users</p>
+    </article>
+
+    <article v-else-if="!isOwner('User', dataUserId)">
+      <h3>Nope</h3>
+      <p>You cannot create works for this user</p>
+    </article>
+
+    <form v-else @submit.prevent="postWork" :action="`/api/users/${dataUserId}/works`" method="POST" novalidate>
       <InputText
         v-model="inputTitle"
         label="Title"

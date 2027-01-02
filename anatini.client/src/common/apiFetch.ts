@@ -7,7 +7,15 @@ let csrfTokenAuthState: boolean | null = null;
 export async function apiFetch({ input, statusActions, init, searchParameters, onfinally }: Request): Promise<void> {
   const requestInit = await createRequestInitWithCsrf(init);
 
-  await fetch(`/api/${input}${getParameters(searchParameters)}`, requestInit).then((response: Response) => {
+  const headers = new Headers(requestInit?.headers);
+
+  const activeProfileId = window.localStorage.getItem('app.active_profile_id');
+
+  if (activeProfileId !== null && !headers.has('X-Active-Profile-Id')) {
+    headers.set('X-Active-Profile-Id', activeProfileId);
+  }
+
+  await fetch(`/api/${input}${getParameters(searchParameters)}`, {...requestInit, headers, credentials: requestInit?.credentials ?? 'include'}).then((response: Response) => {
     const statusAction = statusActions[response.status];
 
     if (statusAction !== undefined) {

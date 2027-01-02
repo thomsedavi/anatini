@@ -4,6 +4,8 @@
   import { apiFetchAuthenticated } from '@/common/apiFetch';
   import { formatDateToDateTime } from '@/common/dateUtils';
   import { markdownArticleToHtmlArticle } from '@/common/markdownToHtml/markdownArticleToHtmlArticle';
+  import { store } from '@/common/store';
+  import { isOwner } from '@/common/storeUtils';
   import type { ContentStatus, Event, InputError, Status, StatusActions, Visibility } from '@/common/types';
   import { tidy } from '@/common/utils';
   import InputText from '@/components/ui/InputText.vue';
@@ -145,7 +147,17 @@
       <h2>Create Event</h2>
     </header>
 
-    <form @submit.prevent="postEvent" :action="`/api/users/${dataUserId}/events`" method="POST" novalidate>
+    <article v-if="store.account.isTrusted !== true">
+      <h3>Nope</h3>
+      <p>To create events you must be trusted by at least two other users</p>
+    </article>
+
+    <article v-else-if="!isOwner('User', dataUserId)">
+      <h3>Nope</h3>
+      <p>You cannot create events for this user</p>
+    </article>
+
+    <form v-else @submit.prevent="postEvent" :action="`/api/users/${dataUserId}/events`" method="POST" novalidate>
       <InputText
         v-model="inputTitle"
         label="Title"

@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Anatini.Server.Context.Entities;
-using Anatini.Server.Dtos.Users;
+using Anatini.Server.Dtos.Content;
+using Anatini.Server.Dtos.Profiles;
 using Anatini.Server.Expressions;
 
 namespace Anatini.Server.Dtos.Events
@@ -15,6 +16,7 @@ namespace Anatini.Server.Dtos.Events
             @event => new EventDto
             {
                 Id = @event.Id,
+                ProfileId = @event.ProfileId,
                 Handle = @event.Handle,
                 Title = @event.Title,
                 Body = @event.Body,
@@ -26,10 +28,11 @@ namespace Anatini.Server.Dtos.Events
                 RecurrenceRule = @event.RecurrenceRule
             };
 
-        public static Expression<Func<Event, EventDto>> ProjectionWithRelationships =>
+        public static Expression<Func<Event, EventDto>> ProjectionWithRelationships(Guid _, Guid sourceProfileId) =>
             @event => new EventDto
             {
                 Id = @event.Id,
+                ProfileId = @event.ProfileId,
                 Handle = @event.Handle,
                 Title = @event.Title,
                 Body = @event.Body,
@@ -39,10 +42,11 @@ namespace Anatini.Server.Dtos.Events
                 StartsAtUtc = @event.StartsAtUtc,
                 EndsAtUtc = @event.EndsAtUtc,
                 RecurrenceRule = @event.RecurrenceRule,
-                UserRelationships = @event.UserRelationships
-                    .Select(userContentRelationship => new UserContentRelationshipSummaryDto
+                ReceivedProfileRelationships = @event.ReceivedProfileRelationships
+                    .Where(profileContentRelationship => profileContentRelationship.SourceProfileId == sourceProfileId)
+                    .Select(profileContentRelationship => new ProfileContentRelationshipSummaryDto
                     {
-                        Label = userContentRelationship.Label
+                        Label = profileContentRelationship.Label
                     })
                     .ToList()
             };

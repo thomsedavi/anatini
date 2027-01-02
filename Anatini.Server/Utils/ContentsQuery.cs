@@ -6,7 +6,7 @@
         public string? Liked { get; set; }
         public string? Hidden { get; set; }
         public string? Collected { get; set; }
-        public string? OwnerFollowed { get; set; }
-        public string? OwnerHidden { get; set; }
+        public string? ProfileFollowed { get; set; }
+        public string? ProfileHidden { get; set; }
     }
 }

@@ -1,10 +1,16 @@
-﻿using System.Security.Claims;
+﻿using System.Diagnostics;
+using System.Security.Claims;
 using Anatini.Server.Common;
 using Anatini.Server.Context;
 using Anatini.Server.Context.Entities;
-using Anatini.Server.Dtos;
+using Anatini.Server.Dtos.Accounts;
+using Anatini.Server.Dtos.Content;
 using Anatini.Server.Dtos.Events;
+using Anatini.Server.Dtos.Notes;
+using Anatini.Server.Dtos.Profiles;
+using Anatini.Server.Dtos.Spaces;
 using Anatini.Server.Dtos.Users;
+using Anatini.Server.Dtos.Works;
 using Anatini.Server.Enums;
 using Anatini.Server.Expressions;
 using Anatini.Server.Images.Services;
@@ -13,342 +19,337 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Primitives;
 using Npgsql;
-using UnreachableException = System.Diagnostics.UnreachableException;
 
 namespace Anatini.Server
 {
-    public class AnatiniControllerBase(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IBlobService blobService) : ControllerBase
+    public class AnatiniControllerBase(ApplicationDbContext context, UserManager<Account> accountManager, IBlobService blobService) : ControllerBase
     {
-        public bool IsAuthenticated => User.Identity?.IsAuthenticated ?? false;
+        public const string ActiveProfileHeaderKey = "X-Active-Profile-Id";
+
+        public ClaimsPrincipal ClaimsPrincipal => User;
+        public bool IsAuthenticated => ClaimsPrincipal.Identity?.IsAuthenticated ?? false;
         private IActionResult CannotReadResponse() => IsAuthenticated ? Forbid() : Unauthorized();
 
         public ApplicationDbContext Context => context;
-        public UserManager<ApplicationUser> UserManager => userManager;
+        public UserManager<Account> AccountManager => accountManager;
         public IBlobService BlobService => blobService;
         private IAuthorizationService AuthorizationService => HttpContext.RequestServices.GetRequiredService<IAuthorizationService>();
-        public Guid? UserIdOrNull => TryGetUserId(out Guid userId) ? userId : null;
 
         [NonAction]
-        public bool TryGetUserId(out Guid userId) => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out userId);
+        public bool TryGetRequesterAccountId(out Guid requesterAccountIdResult) => Guid.TryParse(ClaimsPrincipal.FindFirstValue(ClaimTypes.NameIdentifier), out requesterAccountIdResult);
+
+        [NonAction]
+        public bool TryGetRequesterProfileId(out Guid requesterProfileIdResult)
+        {
+            return TryGetRequesterIds(out Guid _, out requesterProfileIdResult);
+        }
+
+        [NonAction]
+        public bool TryGetRequesterIds(out Guid requesterAccountIdResult, out Guid requesterProfileIdResult)
+        {
+            requesterAccountIdResult = default;
+            requesterProfileIdResult = default;
+
+            if (!TryGetRequesterAccountId(out Guid requesterAccountId))
+            {
+                return false;
+            }
+
+            if (Request.Headers.TryGetValue(ActiveProfileHeaderKey, out StringValues value) && Guid.TryParse(value.FirstOrDefault(), out Guid requesterProfileId) && context.AccountProfileRelationships.Any(a => a.SourceAccountId == requesterAccountId && a.TargetProfileId == requesterProfileId && a.Label == AccountProfileRelationshipLabel.IsOwned))
+            {
+                requesterAccountIdResult = requesterAccountId;
+                requesterProfileIdResult = requesterProfileId;
+                return true;
+            }
+
+            var requesterProfile = context.UserProfiles.FirstOrDefault(user => user.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned));
+
+            if (requesterProfile != null)
+            {
+                requesterAccountIdResult = requesterAccountId;
+                requesterProfileIdResult = requesterProfile.Id;
+                return true;
+            }
+
+            return false;
+        }
+
         [NonAction]
         public string NormalizeHandle(string handle) => handle.ToLower();
         [NonAction]
         public string? NormalizeHandleOrNull(string? handle) => handle != null ? NormalizeHandle(handle) : null;
         [NonAction]
-        public string NormalizeName(string name) => userManager.NormalizeName(name);
+        public string NormalizeName(string name) => accountManager.NormalizeName(name);
         [NonAction]
-        public string NormalizeEmail(string email) => userManager.NormalizeEmail(email);
+        public string NormalizeEmail(string email) => accountManager.NormalizeEmail(email);
 
         [NonAction]
-        public async Task<IActionResult> UsingAccountDtoAsync(Func<UserDto, Task<IActionResult>> accountFunction)
+        public async Task<IActionResult> UsingAccountDtoAsync(Guid accountId, Func<AccountDto, Task<IActionResult>> accountFunction)
         {
-            var usersQueryable = context.Users.AsQueryable();
+            var accountsQueryable = context.Accounts;
 
-            usersQueryable = usersQueryable.AsNoTracking();
+            accountsQueryable = accountsQueryable.AsNoTracking();
 
-            usersQueryable = usersQueryable.Include(user => user.Images);
-            usersQueryable = usersQueryable.Include(user => user.SpaceRelationships.Where(userSpaceRelationship => userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsOwned)).ThenInclude(userSpaceRelationship => userSpaceRelationship.TargetSpace);
+            accountsQueryable = accountsQueryable
+                .Include(account => account.GivenProfileRelationships.Where(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
+                    .ThenInclude(accountProfileRelationship => accountProfileRelationship.TargetProfile);
 
-            if (TryGetUserId(out Guid userId))
+            var account = await accountsQueryable
+                .Select(TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId) ? AccountDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId) : AccountDto.Projection)
+                .FirstOrDefaultAsync(account => account.Id == accountId);
+
+            if (account == null)
             {
-                var user = await usersQueryable
-                    .Select(UserDto.Projection)
-                    .FirstOrDefaultAsync(user => user.Id == userId);
+                return NotFound();
+            }
 
-                if (user == null)
+            return await accountFunction(account);
+        }
+
+        [NonAction]
+        public async Task<IActionResult> UsingAccountDtoAsync(Func<AccountDto, Task<IActionResult>> accountFunction)
+        {
+            var accountsQueryable = context.Accounts;
+
+            accountsQueryable = accountsQueryable.AsNoTracking();
+
+            accountsQueryable = accountsQueryable
+                .Include(account => account.GivenProfileRelationships.Where(accountProfileRelationship => accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned))
+                    .ThenInclude(accountProfileRelationship => accountProfileRelationship.TargetProfile);
+
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
+            {
+                var account = await accountsQueryable
+                    .Select(AccountDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId))
+                    .FirstOrDefaultAsync(account => account.Id == requesterAccountId);
+
+                if (account == null)
                 {
                     return Problem();
                 }
 
-                return await accountFunction(user);
+                return await accountFunction(account);
             }
 
             return Unauthorized();
         }
 
         [NonAction]
-        public async Task<IActionResult> UsingUserDtoAsync(string userHandle, Func<UserDto, Task<IActionResult>> userFunction, ContextSettings? settings = null)
+        public async Task<IActionResult> UsingProfileSummaryDtoAsync<TProfile>(string profileHandle, Func<ProfileSummaryDto, Task<IActionResult>> profileFunction, ContextSettings? settings = null) where TProfile : Profile
         {
-            var usersQueryable = context.Users.AsQueryable();
+            var profilesQueryable = context.Profiles.OfType<TProfile>();
 
-            usersQueryable = usersQueryable.AsNoTracking();
+            profilesQueryable = profilesQueryable.AsNoTracking();
+
+            var selector = ProfileSummaryDto.Projection;
 
             if (settings != null)
             {
                 if (settings.IncludeImages)
                 {
-                    usersQueryable = usersQueryable.Include(user => user.Images);
+                    profilesQueryable = profilesQueryable.Include(profile => profile.Images);
                 }
 
-                if (settings.IncludeRelationships && TryGetUserId(out Guid sourceUserId))
+                if (settings.IncludeRelationships && TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
                 {
-                    usersQueryable = usersQueryable.Include(user => user.ReceivedUserRelationships.Where(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId));
+                    selector = ProfileSummaryDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
+
                 }
             }
 
-            if (Guid.TryParse(userHandle, out Guid userId))
+            if (Guid.TryParse(profileHandle, out Guid profileId))
             {
-                usersQueryable = usersQueryable.Where(user => user.Id == userId);
+                profilesQueryable = profilesQueryable.Where(profile => profile.Id == profileId);
             }
             else
             {
-                var normalizedUserHandle = NormalizeHandle(userHandle);
+                var normalizedProfileHandle = NormalizeHandle(profileHandle);
 
-                usersQueryable = usersQueryable.Where(user => user.Handle == normalizedUserHandle || user.Handles.Any(handle => handle.Handle == normalizedUserHandle));
+                profilesQueryable = profilesQueryable.Where(profile => profile.Handle == normalizedProfileHandle || profile.Handles.Any(handle => handle.Handle == normalizedProfileHandle));
             }
 
-            var userResult = await usersQueryable
-                .Select(IsAuthenticated ? UserDto.ProjectionWithRelationships : UserDto.Projection)
+            var profileResult = await profilesQueryable
+                .Select(selector)
                 .FirstOrDefaultAsync();
 
-            if (userResult == null)
-            {
-                return NotFound();
-            }
-
-            if (await CanReadAsync(userResult.Visibility))
-            {
-                return await userFunction(userResult);
-            }
-
-            return CannotReadResponse();
-        }
-
-        [NonAction]
-        public async Task<IActionResult> UsingUserSummaryDtoAsync(string userHandle, Func<UserSummaryDto, Task<IActionResult>> userFunction, ContextSettings? settings = null)
-        {
-            var usersQueryable = context.Users.AsQueryable();
-
-            usersQueryable = usersQueryable.AsNoTracking();
-
-            if (settings != null)
-            {
-                if (settings.IncludeImages)
-                {
-                    usersQueryable = usersQueryable.Include(user => user.Images);
-                }
-
-                if (settings.IncludeRelationships && TryGetUserId(out Guid sourceUserId))
-                {
-                    usersQueryable = usersQueryable.Include(user => user.ReceivedUserRelationships.Where(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId));
-                }
-            }
-
-            if (Guid.TryParse(userHandle, out Guid userId))
-            {
-                usersQueryable = usersQueryable.Where(user => user.Id == userId);
-            }
-            else
-            {
-                var normalizedUserHandle = NormalizeHandle(userHandle);
-
-                usersQueryable = usersQueryable.Where(user => user.Handle == normalizedUserHandle || user.Handles.Any(handle => handle.Handle == normalizedUserHandle));
-            }
-
-            var userResult = await usersQueryable
-                .Select(IsAuthenticated ? UserSummaryDto.ProjectionWithRelationships : UserSummaryDto.Projection)
-                .FirstOrDefaultAsync();
-
-            if (userResult == null)
-            {
-                return NotFound();
-            }
-
-            if (await CanReadAsync(userResult.Visibility))
-            {
-                return await userFunction(userResult);
-            }
-
-            return CannotReadResponse();
-        }
-
-        [NonAction]
-        public async Task<IActionResult> UsingUserAsync(string userHandle, Func<ApplicationUser, Task<IActionResult>> userFunction, ContextSettings? settings = null)
-        {
-            ApplicationUser? userResult;
-
-            var usersQueryable = context.Users.AsQueryable();
-
-            if (settings != null)
-            {
-                if (settings.AsNoTracking)
-                {
-                    usersQueryable = usersQueryable.AsNoTracking();
-                }
-
-                if (settings.IncludeImages)
-                {
-                    usersQueryable = usersQueryable.Include(user => user.Images);
-                }
-
-                if (settings.IncludeRelationships && TryGetUserId(out Guid sourceUserId))
-                {
-                    usersQueryable = usersQueryable.Include(user => user.ReceivedUserRelationships.Where(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId));
-                }
-            }
-
-            if (Guid.TryParse(userHandle, out Guid userId))
-            {
-                userResult = await usersQueryable.FirstOrDefaultAsync(user => user.Id == userId);
-            }
-            else
-            {
-                var normalizedUserHandle = NormalizeHandle(userHandle);
-
-                userResult = await usersQueryable.FirstOrDefaultAsync(user => user.Handle == normalizedUserHandle || user.Handles.Any(handle => handle.Handle == normalizedUserHandle));
-            }
-
-            if (userResult == null)
+            if (profileResult == null)
             {
                 return NotFound();
             }
 
             if (settings?.AccessRequired ?? false)
             {
-                if (await CanWriteUserAsync(userResult))
+                if (await CanWriteProfileAsync(profileResult.Id))
                 {
-                    return await userFunction(userResult);
+                    return await profileFunction(profileResult);
                 }
 
                 return CannotReadResponse();
             }
 
-            if (await CanReadAsync(userResult.Visibility))
+
+            if (await CanReadAsync(profileResult.Visibility))
             {
-                return await userFunction(userResult);
+                return await profileFunction(profileResult);
             }
 
             return CannotReadResponse();
         }
 
         [NonAction]
-        public async Task<IActionResult> UsingSpaceDtoAsync(string spaceHandle, Func<SpaceSummaryDto, Task<IActionResult>> spaceFunction, ContextSettings? settings = null)
+        public async Task<IActionResult> UsingProfileAsync<TProfile>(string profileHandle, Func<TProfile, Task<IActionResult>> profileFunction, ContextSettings? settings = null) where TProfile : Profile
         {
-            var spacesQueryable = context.Spaces.AsQueryable();
+            TProfile? profileResult;
 
-            spacesQueryable = spacesQueryable
+            var profilesQueryable = context.Profiles.OfType<TProfile>();
+
+            if (settings != null)
+            {
+                if (settings.AsNoTracking)
+                {
+                    profilesQueryable = profilesQueryable.AsNoTracking();
+                }
+
+                if (settings.IncludeSettings)
+                {
+                    profilesQueryable = profilesQueryable.Include(profile => profile.Settings);
+                }
+
+                if (settings.IncludeImages)
+                {
+                    profilesQueryable = profilesQueryable.Include(profile => profile.Images);
+                }
+
+                if (settings.IncludeRelationships && TryGetRequesterAccountId(out Guid requesterAccountId))
+                {
+                    profilesQueryable = profilesQueryable.Include(profile => profile.ReceivedAccountRelationships.Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId));
+                }
+            }
+
+            if (Guid.TryParse(profileHandle, out Guid profileId))
+            {
+                profileResult = await profilesQueryable.FirstOrDefaultAsync(profile => profile.Id == profileId);
+            }
+            else
+            {
+                var normalizedProfileHandle = NormalizeHandle(profileHandle);
+
+                profileResult = await profilesQueryable.FirstOrDefaultAsync(profile => profile.Handle == normalizedProfileHandle || profile.Handles.Any(handle => handle.Handle == normalizedProfileHandle));
+            }
+
+            if (profileResult == null)
+            {
+                return NotFound();
+            }
+
+            if (settings?.AccessRequired ?? false)
+            {
+                if (await CanWriteProfileAsync(profileResult.Id))
+                {
+                    return await profileFunction(profileResult);
+                }
+
+                return CannotReadResponse();
+            }
+
+            if (await CanReadAsync(profileResult.Visibility))
+            {
+                return await profileFunction(profileResult);
+            }
+
+            return CannotReadResponse();
+        }
+
+        private async Task<IActionResult> UsingProfileDtoAsync<TProfile, TProfileDto>(string profileHandle, Func<TProfileDto, Task<IActionResult>> profileFunction, ContextSettings? settings = null) where TProfile : Profile where TProfileDto : ProfileDto, IProjectable<TProfile, TProfileDto>
+        {
+            var profilesQueryable = context.Profiles.OfType<TProfile>();
+
+            profilesQueryable = profilesQueryable
                 .AsNoTracking()
-                .Include(space => space.Settings);
+                .Include(profile => profile.Settings);
+
+            var selector = TProfileDto.Projection;
 
             if (settings != null)
             {
                 if (settings.IncludeImages)
                 {
-                    spacesQueryable = spacesQueryable.Include(space => space.Images);
+                    profilesQueryable = profilesQueryable.Include(profile => profile.Images);
                 }
 
-                if (settings.IncludeRelationships && TryGetUserId(out Guid sourceUserId))
+                if (settings.IncludeRelationships && TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
                 {
-                    spacesQueryable = spacesQueryable.Include(space => space.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId));
+                    selector = TProfileDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
                 }
             }
 
-            if (Guid.TryParse(spaceHandle, out Guid spaceId))
+            if (Guid.TryParse(profileHandle, out Guid profileId))
             {
-                spacesQueryable = spacesQueryable.Where(space => space.Id == spaceId);
+                profilesQueryable = profilesQueryable.Where(profile => profile.Id == profileId);
             }
             else
             {
-                var normalizedSpaceHandle = NormalizeHandle(spaceHandle);
+                var normalizedProfileHandle = NormalizeHandle(profileHandle);
 
-                spacesQueryable = spacesQueryable.Where(space => space.Handle == normalizedSpaceHandle || space.Handles.Any(handle => handle.Handle == normalizedSpaceHandle));
+                profilesQueryable = profilesQueryable.Where(profile => profile.Handle == normalizedProfileHandle || profile.Handles.Any(handle => handle.Handle == normalizedProfileHandle));
             }
 
-            var spaceResult = await spacesQueryable
-                .Select(IsAuthenticated ? SpaceSummaryDto.ProjectionWithRelationships : SpaceSummaryDto.Projection)
+            var profileResult = await profilesQueryable
+                .Select(selector)
                 .FirstOrDefaultAsync();
 
-            if (spaceResult == null)
-            {
-                return NotFound();
-            }
-
-            if (await CanReadAsync(spaceResult.Visibility))
-            {
-                return await spaceFunction(spaceResult);
-            }
-
-            return CannotReadResponse();
-        }
-
-        [NonAction]
-        public async Task<IActionResult> UsingSpaceAsync(string spaceHandle, Func<Space, Task<IActionResult>> spaceFunction, ContextSettings? settings = null)
-        {
-            Space? spaceResult;
-
-            var spacesQueryable = context.Spaces.AsQueryable();
-
-            spacesQueryable = spacesQueryable.Include(space => space.Settings);
-
-            if (settings != null)
-            {
-                if (settings.AsNoTracking)
-                {
-                    spacesQueryable = spacesQueryable.AsNoTracking();
-                }
-
-                if (settings.IncludeImages)
-                {
-                    spacesQueryable = spacesQueryable.Include(space => space.Images);
-                }
-
-                if (settings.IncludeRelationships && TryGetUserId(out Guid sourceUserId))
-                {
-                    spacesQueryable = spacesQueryable.Include(space => space.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId));
-                }
-            }
-
-            if (Guid.TryParse(spaceHandle, out Guid spaceId))
-            {
-                spaceResult = await spacesQueryable.FirstOrDefaultAsync(space => space.Id == spaceId);
-            }
-            else
-            {
-                var normalizedSpaceHandle = NormalizeHandle(spaceHandle);
-
-                spaceResult = await spacesQueryable.FirstOrDefaultAsync(space => space.Handle == normalizedSpaceHandle || space.Handles.Any(handle => handle.Handle == normalizedSpaceHandle));
-            }
-
-            if (spaceResult == null)
+            if (profileResult == null)
             {
                 return NotFound();
             }
 
             if (settings?.AccessRequired ?? false)
             {
-                if (await CanWriteSpaceAsync(spaceResult))
+                if (await CanWriteProfileAsync(profileResult.Id))
                 {
-                    return await spaceFunction(spaceResult);
+                    return await profileFunction(profileResult);
                 }
 
                 return CannotReadResponse();
             }
 
-            if (await CanReadAsync(spaceResult.Visibility))
+
+            if (await CanReadAsync(profileResult.Visibility))
             {
-                return await spaceFunction(spaceResult);
+                return await profileFunction(profileResult);
             }
 
             return CannotReadResponse();
         }
 
-        [NonAction]
-        public async Task<IActionResult> UsingContentAsync<T>(Guid contentId, Func<T, Task<IActionResult>> contentFunction, ContextSettings? settings = null) where T : Content
+        private async Task<IActionResult> UsingContentDtoAsync<TContent, TContentDto>(Guid contentId, Func<TContentDto, Task<IActionResult>> contentFunction, ContextSettings? settings = null) where TContent : Content where TContentDto : ContentDto, IProjectable<TContent, TContentDto>
         {
-            T? contentResult;
+            TContentDto? contentResult;
 
-            var contentsQueryable = context.Contents.OfType<T>();
+            var contentsQueryable = context.Contents.OfType<TContent>();
 
-            if (settings?.AsNoTracking ?? true)
+            var selector = TContentDto.Projection;
+
+            if (settings != null)
             {
-                contentsQueryable = contentsQueryable.AsNoTracking();
+                if (settings.AsNoTracking)
+                {
+                    contentsQueryable = contentsQueryable.AsNoTracking();
+                }
+
+                if (settings.IncludeRelationships && TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
+                {
+                    selector = TContentDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
+                }
             }
 
-            contentsQueryable = contentsQueryable.Include(content => content.User);
-            contentsQueryable = contentsQueryable.Include(content => content.Space);
+            contentsQueryable = contentsQueryable.Include(content => content.Profile);
 
-            contentResult = await contentsQueryable.FirstOrDefaultAsync(content => content.Id == contentId);
+            contentResult = await contentsQueryable
+                .Select(selector)
+                .FirstOrDefaultAsync(content => content.Id == contentId);
 
             if (contentResult == null)
             {
@@ -357,11 +358,7 @@ namespace Anatini.Server
 
             if (settings?.AccessRequired ?? false)
             {
-                if (contentResult.User != null && await CanWriteUserAsync(contentResult.User))
-                {
-                    return await contentFunction(contentResult);
-                }
-                else if (contentResult.Space != null && await CanWriteSpaceAsync(contentResult.Space))
+                if (await CanWriteProfileAsync(contentResult.ProfileId))
                 {
                     return await contentFunction(contentResult);
                 }
@@ -377,20 +374,21 @@ namespace Anatini.Server
             return CannotReadResponse();
         }
 
-        [NonAction]
-        public async Task<IActionResult> UsingSpaceContentDtoAsync<TEntity, TDto>(string spaceHandle, string contentHandle, Func<TDto, SpaceSummaryDto, Task<IActionResult>> contentFunction, ContextSettings? settings = null) where TEntity : Content where TDto : ContentDto, IProjectable<TEntity, TDto> => await UsingSpaceDtoAsync(spaceHandle, async (space) =>
+        private async Task<IActionResult> UsingProfileContentDtoAsync<TProfile, TContent, TContentDto>(string profileHandle, string contentHandle, Func<TContentDto, ProfileSummaryDto, Task<IActionResult>> contentFunction, ContextSettings? settings = null) where TProfile : Profile where TContent : Content where TContentDto : ContentDto, IProjectable<TContent, TContentDto> => await UsingProfileSummaryDtoAsync<TProfile>(profileHandle, async (profileSummary) =>
         {
             var utcNow = DateTime.UtcNow;
 
-            var contentsQueryable = context.Contents.OfType<TEntity>().AsQueryable();
+            var contentsQueryable = context.Contents.OfType<TContent>().AsQueryable();
 
             contentsQueryable = contentsQueryable.AsNoTracking();
 
-            if (TryGetUserId(out Guid sourceUserId))
-            {
-                contentsQueryable = contentsQueryable.Include(content => content.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
+            var selector = TContentDto.Projection;
 
-                contentsQueryable = contentsQueryable.Where(content => content.Space!.UserRelationships.Any(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId && userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsOwned) || (content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow)));
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
+            {
+                contentsQueryable = contentsQueryable.Where(content => content.Profile.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned) || (content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow)));
+
+                selector = TContentDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
@@ -399,17 +397,17 @@ namespace Anatini.Server
 
             if (Guid.TryParse(contentHandle, out Guid contentId))
             {
-                contentsQueryable = contentsQueryable.Where(content => content.SpaceId == space.Id && content.Id == contentId);
+                contentsQueryable = contentsQueryable.Where(content => content.ProfileId == profileSummary.Id && content.Id == contentId);
             }
             else
             {
                 var normalizedContentHandle = NormalizeHandle(contentHandle);
 
-                contentsQueryable = contentsQueryable.Where(content => content.SpaceId == space.Id && content.Handle == normalizedContentHandle);
+                contentsQueryable = contentsQueryable.Where(content => content.ProfileId == profileSummary.Id && content.Handle == normalizedContentHandle);
             }
 
             var contentResult = await contentsQueryable
-                .Select(IsAuthenticated ? TDto.ProjectionWithRelationships : TDto.Projection)
+                .Select(selector)
                 .FirstOrDefaultAsync();
 
             if (contentResult == null)
@@ -417,117 +415,31 @@ namespace Anatini.Server
                 return NotFound();
             }
 
+            if (settings?.AccessRequired ?? false)
+            {
+                if (await CanWriteProfileAsync(profileSummary.Id))
+                {
+                    return await contentFunction(contentResult, profileSummary);
+                }
+
+                return CannotReadResponse();
+            }
+
             if (await CanReadAsync(contentResult.Visibility))
             {
-                return await contentFunction(contentResult, space);
+                return await contentFunction(contentResult, profileSummary);
             }
 
             return CannotReadResponse();
         }, settings);
 
         [NonAction]
-        public async Task<IActionResult> UsingSpaceContentAsync<T>(string spaceHandle, string contentHandle, Func<T, SpaceSummaryDto, Task<IActionResult>> contentFunction, ContextSettings? settings = null) where T : Content => await UsingSpaceDtoAsync(spaceHandle, async (space) =>
+        public async Task<IActionResult> UsingProfileContentAsync<TProfile, TContent>(string profileHandle, string contentHandle, Func<TContent, ProfileSummaryDto, Task<IActionResult>> contentFunction, ContextSettings? settings = null) where TProfile : Profile where TContent : Content => await UsingProfileSummaryDtoAsync<TProfile>(profileHandle, async (profileSummary) =>
         {
-            T? contentResult;
+            TContent? contentResult;
             var utcNow = DateTime.UtcNow;
 
-            var contentsQueryable = context.Contents.OfType<T>();
-
-            if (settings?.AsNoTracking ?? true)
-            {
-                contentsQueryable = contentsQueryable.AsNoTracking();
-            }
-
-            if (TryGetUserId(out Guid sourceUserId))
-            {
-                contentsQueryable = contentsQueryable.Include(content => content.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
-
-                contentsQueryable = contentsQueryable.Where(content => content.Space!.UserRelationships.Any(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId && userSpaceRelationship.Label == UserSpaceRelationshipLabel.IsOwned) || (content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow)));
-            }
-            else
-            {
-                contentsQueryable = contentsQueryable.Where(content => content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow));
-            }
-
-            if (Guid.TryParse(contentHandle, out Guid contentId))
-            {
-                contentResult = await contentsQueryable.FirstOrDefaultAsync(content => content.SpaceId == space.Id && content.Id == contentId);
-            }
-            else
-            {
-                var normalizedContentHandle = NormalizeHandle(contentHandle);
-
-                contentResult = await contentsQueryable.FirstOrDefaultAsync(content => content.SpaceId == space.Id && content.Handle == normalizedContentHandle);
-            }
-
-            if (contentResult == null)
-            {
-                return NotFound();
-            }
-
-            if (await CanReadAsync(contentResult.Visibility))
-            {
-                return await contentFunction(contentResult, space);
-            }
-
-            return CannotReadResponse();
-        }, settings);
-
-        [NonAction]
-        public async Task<IActionResult> UsingUserContentDtoAsync<TEntity, TDto>(string userHandle, string contentHandle, Func<TDto, UserSummaryDto, Task<IActionResult>> contentFunction, ContextSettings? settings = null) where TEntity : Content where TDto : ContentDto, IProjectable<TEntity, TDto> => await UsingUserSummaryDtoAsync(userHandle, async (user) =>
-        {
-            var utcNow = DateTime.UtcNow;
-
-            var contentsQueryable = context.Contents.OfType<TEntity>().AsQueryable();
-
-            contentsQueryable = contentsQueryable.AsNoTracking();
-
-            if (TryGetUserId(out Guid sourceUserId))
-            {
-                contentsQueryable = contentsQueryable.Include(content => content.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
-
-                contentsQueryable = contentsQueryable.Where(content => content.UserId == sourceUserId || (content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow)));
-            }
-            else
-            {
-                contentsQueryable = contentsQueryable.Where(content => content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow));
-            }
-
-            if (Guid.TryParse(contentHandle, out Guid contentId))
-            {
-                contentsQueryable = contentsQueryable.Where(content => content.UserId == user.Id && content.Id == contentId);
-            }
-            else
-            {
-                var normalizedContentHandle = NormalizeHandle(contentHandle);
-
-                contentsQueryable = contentsQueryable.Where(content => content.UserId == user.Id && content.Handle == normalizedContentHandle);
-            }
-
-            var contentResult = await contentsQueryable
-                .Select(IsAuthenticated ? TDto.ProjectionWithRelationships : TDto.Projection)
-                .FirstOrDefaultAsync();
-
-            if (contentResult == null)
-            {
-                return NotFound();
-            }
-
-            if (await CanReadAsync(contentResult.Visibility))
-            {
-                return await contentFunction(contentResult, user);
-            }
-
-            return CannotReadResponse();
-        }, settings);
-
-        [NonAction]
-        public async Task<IActionResult> UsingUserContentAsync<T>(string userHandle, string contentHandle, Func<T, UserSummaryDto, Task<IActionResult>> contentFunction, ContextSettings? settings = null) where T : Content => await UsingUserSummaryDtoAsync(userHandle, async (user) =>
-        {
-            T? contentResult;
-            var utcNow = DateTime.UtcNow;
-
-            var contentsQueryable = context.Contents.OfType<T>();
+            var contentsQueryable = context.Contents.OfType<TContent>();
 
             if (settings != null)
             {
@@ -542,11 +454,11 @@ namespace Anatini.Server
                 }
             }
 
-            if (TryGetUserId(out Guid sourceUserId))
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
-                contentsQueryable = contentsQueryable.Include(content => content.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
+                contentsQueryable = contentsQueryable.Include(content => content.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId));
 
-                contentsQueryable = contentsQueryable.Where(content => content.UserId == sourceUserId || (content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow)));
+                contentsQueryable = contentsQueryable.Where(content => content.Profile.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned) || (content.Status == Status.Published && (!content.PublishedAtUtc.HasValue || content.PublishedAtUtc.Value < utcNow)));
             }
             else
             {
@@ -555,13 +467,13 @@ namespace Anatini.Server
 
             if (Guid.TryParse(contentHandle, out Guid contentId))
             {
-                contentResult = await contentsQueryable.FirstOrDefaultAsync(content => content.UserId == user.Id && content.Id == contentId);
+                contentResult = await contentsQueryable.FirstOrDefaultAsync(content => content.ProfileId == profileSummary.Id && content.Id == contentId);
             }
             else
             {
                 var normalizedContentHandle = NormalizeHandle(contentHandle);
 
-                contentResult = await contentsQueryable.FirstOrDefaultAsync(content => content.UserId == user.Id && content.Handle == normalizedContentHandle);
+                contentResult = await contentsQueryable.FirstOrDefaultAsync(content => content.ProfileId == profileSummary.Id && content.Handle == normalizedContentHandle);
             }
 
             if (contentResult == null)
@@ -569,16 +481,26 @@ namespace Anatini.Server
                 return NotFound();
             }
 
+            if (settings?.AccessRequired ?? false)
+            {
+                if (await CanWriteProfileAsync(profileSummary.Id))
+                {
+                    return await contentFunction(contentResult, profileSummary);
+                }
+
+                return CannotReadResponse();
+            }
+
             if (await CanReadAsync(contentResult.Visibility))
             {
-                return await contentFunction(contentResult, user);
+                return await contentFunction(contentResult, profileSummary);
             }
 
             return CannotReadResponse();
         }, settings);
 
         [NonAction]
-        public async Task<IActionResult> UsingUserEventOccurrenceDtoAsync(string userHandle, string eventHandle, string eventOccurrenceHandle, Func<EventOccurrenceDto, UserSummaryDto, Task<IActionResult>> eventOccurrenceFunction, ContextSettings? settings = null) => await UsingUserSummaryDtoAsync(userHandle, async (user) =>
+        public async Task<IActionResult> UsingProfileEventOccurrenceDtoAsync<TProfile>(string profileHandle, string eventHandle, string eventOccurrenceHandle, Func<EventOccurrenceDto, ProfileSummaryDto, Task<IActionResult>> eventOccurrenceFunction, ContextSettings? settings = null) where TProfile : Profile => await UsingProfileSummaryDtoAsync<TProfile>(profileHandle, async (profileSummary) =>
         {
             var eventOccurrencesQueryable = context.EventOccurrences.AsQueryable();
 
@@ -586,22 +508,26 @@ namespace Anatini.Server
                 .AsNoTracking()
                 .Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetUserId(out Guid sourceUserId))
-            {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
+            var selector = EventOccurrenceDto.Projection;
 
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.Status == Status.Published || eventOccurrence.UserId == sourceUserId);
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
+            {
+                eventOccurrencesQueryable = eventOccurrencesQueryable
+                    .Where(eventOccurrence => eventOccurrence.Status == Status.Published || eventOccurrence.Profile.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned));
+
+                selector = EventOccurrenceDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.Status == Status.Published);
+                eventOccurrencesQueryable = eventOccurrencesQueryable
+                    .Where(eventOccurrence => eventOccurrence.Status == Status.Published);
             }
 
             if (!Guid.TryParse(eventHandle, out Guid eventId))
             {
                 var normalizedEventHandle = NormalizeHandle(eventHandle);
 
-                var @event = await context.Events.FirstOrDefaultAsync(@event => @event.UserId == user.Id && @event.Handle == normalizedEventHandle);
+                var @event = await context.Events.FirstOrDefaultAsync(@event => @event.ProfileId == profileSummary.Id && @event.Handle == normalizedEventHandle);
 
                 if (@event == null)
                 {
@@ -613,17 +539,17 @@ namespace Anatini.Server
 
             if (Guid.TryParse(eventOccurrenceHandle, out Guid eventOccurrenceId))
             {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.UserId == user.Id && eventOccurrence.ParentId == eventId && eventOccurrence.Id == eventOccurrenceId);
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.ProfileId == profileSummary.Id && eventOccurrence.ParentId == eventId && eventOccurrence.Id == eventOccurrenceId);
             }
             else
             {
                 var normalizedEventOccurrenceHandle = NormalizeHandle(eventOccurrenceHandle);
 
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.UserId == user.Id && eventOccurrence.ParentId == eventId && eventOccurrence.Handle == normalizedEventOccurrenceHandle);
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.ProfileId == profileSummary.Id && eventOccurrence.ParentId == eventId && eventOccurrence.Handle == normalizedEventOccurrenceHandle);
             }
 
             var eventOccurrenceResult = await eventOccurrencesQueryable
-                .Select(IsAuthenticated ? EventOccurrenceDto.ProjectionWithRelationships : EventOccurrenceDto.Projection)
+                .Select(selector)
                 .FirstOrDefaultAsync();
 
             if (eventOccurrenceResult == null)
@@ -631,16 +557,25 @@ namespace Anatini.Server
                 return NotFound();
             }
 
+            if (settings?.AccessRequired ?? false)
+            {
+                if (await CanWriteProfileAsync(profileSummary.Id))
+                {
+                    return await eventOccurrenceFunction(eventOccurrenceResult, profileSummary);
+                }
+
+                return CannotReadResponse();
+            }
+
             if (await CanReadAsync(eventOccurrenceResult.Visibility))
             {
-                return await eventOccurrenceFunction(eventOccurrenceResult, user);
+                return await eventOccurrenceFunction(eventOccurrenceResult, profileSummary);
             }
 
             return CannotReadResponse();
         }, settings);
 
-        [NonAction]
-        public async Task<IActionResult> UsingUserEventOccurrenceAsync(string userHandle, string eventHandle, string eventOccurrenceHandle, Func<EventOccurrence, ApplicationUser, Task<IActionResult>> eventOccurrenceFunction, ContextSettings? settings = null) => await UsingUserAsync(userHandle, async (user) =>
+        private async Task<IActionResult> UsingProfileEventOccurrenceAsync<TProfile, TProfileDto>(string profileHandle, string eventHandle, string eventOccurrenceHandle, Func<EventOccurrence, TProfileDto, Task<IActionResult>> eventOccurrenceFunction, ContextSettings? settings = null) where TProfile : Profile where TProfileDto : ProfileDto, IProjectable<TProfile, TProfileDto> => await UsingProfileDtoAsync<TProfile, TProfileDto>(profileHandle, async (profile) =>
         {
             EventOccurrence? eventOccurrenceResult;
 
@@ -653,11 +588,11 @@ namespace Anatini.Server
 
             eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetUserId(out Guid sourceUserId))
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId));
 
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.Status == Status.Published || eventOccurrence.UserId == sourceUserId);
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.Status == Status.Published || eventOccurrence.Profile.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned));
             }
             else
             {
@@ -668,7 +603,7 @@ namespace Anatini.Server
             {
                 var normalizedEventHandle = NormalizeHandle(eventHandle);
 
-                var @event = await context.Events.FirstOrDefaultAsync(@event => @event.UserId == user.Id && @event.Handle == normalizedEventHandle);
+                var @event = await context.Events.FirstOrDefaultAsync(@event => @event.ProfileId == profile.Id && @event.Handle == normalizedEventHandle);
 
                 if (@event == null)
                 {
@@ -680,13 +615,13 @@ namespace Anatini.Server
 
             if (Guid.TryParse(eventOccurrenceHandle, out Guid eventOccurrenceId))
             {
-                eventOccurrenceResult = await eventOccurrencesQueryable.FirstOrDefaultAsync(eventOccurrence => eventOccurrence.UserId == user.Id && eventOccurrence.ParentId == eventId && eventOccurrence.Id == eventOccurrenceId);
+                eventOccurrenceResult = await eventOccurrencesQueryable.FirstOrDefaultAsync(eventOccurrence => eventOccurrence.ProfileId == profile.Id && eventOccurrence.ParentId == eventId && eventOccurrence.Id == eventOccurrenceId);
             }
             else
             {
                 var normalizedEventOccurrenceHandle = NormalizeHandle(eventOccurrenceHandle);
 
-                eventOccurrenceResult = await eventOccurrencesQueryable.FirstOrDefaultAsync(eventOccurrence => eventOccurrence.UserId == user.Id && eventOccurrence.ParentId == eventId && eventOccurrence.Handle == normalizedEventOccurrenceHandle);
+                eventOccurrenceResult = await eventOccurrencesQueryable.FirstOrDefaultAsync(eventOccurrence => eventOccurrence.ProfileId == profile.Id && eventOccurrence.ParentId == eventId && eventOccurrence.Handle == normalizedEventOccurrenceHandle);
             }
 
             if (eventOccurrenceResult == null)
@@ -694,16 +629,26 @@ namespace Anatini.Server
                 return NotFound();
             }
 
+            if (settings?.AccessRequired ?? false)
+            {
+                if (await CanWriteProfileAsync(profile.Id))
+                {
+                    return await eventOccurrenceFunction(eventOccurrenceResult, profile);
+                }
+
+                return CannotReadResponse();
+            }
+
             if (await CanReadAsync(eventOccurrenceResult.Visibility))
             {
-                return await eventOccurrenceFunction(eventOccurrenceResult, user);
+                return await eventOccurrenceFunction(eventOccurrenceResult, profile);
             }
 
             return CannotReadResponse();
         }, settings);
 
         [NonAction]
-        public async Task<IActionResult> UsingSpaceEventOccurrenceAsync(string spaceHandle, string eventHandle, string eventOccurrenceHandle, Func<EventOccurrence, Task<IActionResult>> eventOccurrenceFunction, ContextSettings? settings = null) => await UsingSpaceAsync(spaceHandle, async (space) =>
+        public async Task<IActionResult> UsingProfileEventOccurrenceAsync<TProfile>(string profileHandle, string eventHandle, string eventOccurrenceHandle, Func<EventOccurrence, Task<IActionResult>> eventOccurrenceFunction, ContextSettings? settings = null) where TProfile : Profile => await UsingProfileAsync<TProfile>(profileHandle, async (profile) =>
         {
             EventOccurrence? eventOccurrenceResult;
 
@@ -716,9 +661,11 @@ namespace Anatini.Server
 
             eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetUserId(out Guid sourceUserId))
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId));
+
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.Status == Status.Published || eventOccurrence.Profile.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned));
             }
             else
             {
@@ -729,7 +676,7 @@ namespace Anatini.Server
             {
                 var normalizedEventHandle = NormalizeHandle(eventHandle);
 
-                var @event = await context.Events.FirstOrDefaultAsync(@event => @event.SpaceId == space.Id && @event.Handle == normalizedEventHandle);
+                var @event = await context.Events.FirstOrDefaultAsync(@event => @event.ProfileId == profile.Id && @event.Handle == normalizedEventHandle);
 
                 if (@event == null)
                 {
@@ -741,18 +688,30 @@ namespace Anatini.Server
 
             if (Guid.TryParse(eventOccurrenceHandle, out Guid eventOccurrenceId))
             {
-                eventOccurrenceResult = await eventOccurrencesQueryable.FirstOrDefaultAsync(eventOccurrence => eventOccurrence.SpaceId == space.Id && eventOccurrence.ParentId == eventId && eventOccurrence.Id == eventOccurrenceId);
+                eventOccurrenceResult = await eventOccurrencesQueryable
+                    .FirstOrDefaultAsync(eventOccurrence => eventOccurrence.ProfileId == profile.Id && eventOccurrence.ParentId == eventId && eventOccurrence.Id == eventOccurrenceId);
             }
             else
             {
                 var normalizedEventOccurrenceHandle = NormalizeHandle(eventOccurrenceHandle);
 
-                eventOccurrenceResult = await eventOccurrencesQueryable.FirstOrDefaultAsync(eventOccurrence => eventOccurrence.SpaceId == space.Id && eventOccurrence.ParentId == eventId && eventOccurrence.Handle == normalizedEventOccurrenceHandle);
+                eventOccurrenceResult = await eventOccurrencesQueryable
+                    .FirstOrDefaultAsync(eventOccurrence => eventOccurrence.ProfileId == profile.Id && eventOccurrence.ParentId == eventId && eventOccurrence.Handle == normalizedEventOccurrenceHandle);
             }
 
             if (eventOccurrenceResult == null)
             {
                 return NotFound();
+            }
+
+            if (settings?.AccessRequired ?? false)
+            {
+                if (await CanWriteProfileAsync(profile.Id))
+                {
+                    return await eventOccurrenceFunction(eventOccurrenceResult);
+                }
+
+                return CannotReadResponse();
             }
 
             if (await CanReadAsync(eventOccurrenceResult.Visibility))
@@ -815,38 +774,31 @@ namespace Anatini.Server
         [NonAction]
         private async Task<bool> CanReadAsync(Visibility visibility)
         {
-            var authorizationResult = await AuthorizationService.AuthorizeAsync(User, visibility, "CanRead");
+            var authorizationResult = await AuthorizationService.AuthorizeAsync(ClaimsPrincipal, visibility, "CanRead");
             return authorizationResult.Succeeded;
         }
 
         [NonAction]
-        private async Task<bool> CanWriteUserAsync(ApplicationUser user)
+        private async Task<bool> CanWriteProfileAsync(Guid profileId)
         {
-            var authorizationResult = await AuthorizationService.AuthorizeAsync(User, user, "CanWriteUser");
+            var authorizationResult = await AuthorizationService.AuthorizeAsync(ClaimsPrincipal, profileId, "CanWriteProfile");
             return authorizationResult.Succeeded;
         }
 
         [NonAction]
-        private async Task<bool> CanWriteSpaceAsync(Space space)
+        public async Task<IActionResult> AddContentRelationship(Guid contentId, ProfileContentRelationshipLabel label)
         {
-            var authorizationResult = await AuthorizationService.AuthorizeAsync(User, space, "CanWriteSpace");
-            return authorizationResult.Succeeded;
-        }
-
-        [NonAction]
-        public async Task<IActionResult> AddContentRelationship(Guid contentId, UserContentRelationshipLabel label)
-        {
-            if (TryGetUserId(out Guid sourceUserId))
+            if (TryGetRequesterProfileId(out Guid requesterProfileId))
             {
-                var userContentRelationship = new ApplicationUserContentRelationship
+                var profileContentRelationship = new ProfileContentRelationship
                 {
-                    SourceUserId = sourceUserId,
+                    SourceProfileId = requesterProfileId,
                     TargetContentId = contentId,
                     Label = label,
                     CreatedAtUtc = DateTime.UtcNow
                 };
 
-                context.Add(userContentRelationship);
+                context.Add(profileContentRelationship);
 
                 try
                 {
@@ -865,15 +817,15 @@ namespace Anatini.Server
         }
 
         [NonAction]
-        public async Task<IActionResult> DeleteContentRelationship(Guid contentId, UserContentRelationshipLabel label)
+        public async Task<IActionResult> DeleteContentRelationship(Guid contentId, ProfileContentRelationshipLabel label)
         {
-            if (TryGetUserId(out Guid sourceUserId))
+            if (TryGetRequesterProfileId(out Guid requesterProfileId))
             {
-                var userContentRelationship = await context.UserContentRelationships.FirstOrDefaultAsync(userContentRelationship => userContentRelationship.TargetContentId == contentId && userContentRelationship.SourceUserId == sourceUserId && userContentRelationship.Label == label);
+                var profileContentRelationship = await context.ProfileContentRelationships.FirstOrDefaultAsync(profileContentRelationship => profileContentRelationship.TargetContentId == contentId && profileContentRelationship.SourceProfileId == requesterProfileId && profileContentRelationship.Label == label);
 
-                if (userContentRelationship != null)
+                if (profileContentRelationship != null)
                 {
-                    context.Remove(userContentRelationship);
+                    context.Remove(profileContentRelationship);
                     await context.SaveChangesAsync();
                 }
 
@@ -886,19 +838,19 @@ namespace Anatini.Server
         }
 
         [NonAction]
-        public async Task<IActionResult> AddSpaceRelationship(Guid spaceId, UserSpaceRelationshipLabel label)
+        public async Task<IActionResult> AddProfileRelationship(Guid profileId, ProfileProfileRelationshipLabel label)
         {
-            if (TryGetUserId(out Guid sourceUserId))
+            if (TryGetRequesterProfileId(out Guid requesterProfileId))
             {
-                var userSpaceRelationship = new ApplicationUserSpaceRelationship
+                var profileProfileRelationship = new ProfileProfileRelationship
                 {
-                    SourceUserId = sourceUserId,
-                    TargetSpaceId = spaceId,
+                    SourceProfileId = requesterProfileId,
+                    TargetProfileId = profileId,
                     Label = label,
                     CreatedAtUtc = DateTime.UtcNow
                 };
 
-                context.Add(userSpaceRelationship);
+                context.Add(profileProfileRelationship);
 
                 try
                 {
@@ -917,15 +869,15 @@ namespace Anatini.Server
         }
 
         [NonAction]
-        public async Task<IActionResult> DeleteSpaceRelationship(Guid spaceId, UserSpaceRelationshipLabel label)
+        public async Task<IActionResult> DeleteProfileRelationship(Guid profileId, ProfileProfileRelationshipLabel label)
         {
-            if (TryGetUserId(out Guid sourceUserId))
+            if (TryGetRequesterProfileId(out Guid requesterProfileId))
             {
-                var userSpaceRelationship = await context.UserSpaceRelationships.FirstOrDefaultAsync(userSpaceRelationship => userSpaceRelationship.TargetSpaceId == spaceId && userSpaceRelationship.SourceUserId == sourceUserId && userSpaceRelationship.Label == label);
+                var profileProfileRelationship = await context.ProfileProfileRelationships.FirstOrDefaultAsync(profileProfileRelationship => profileProfileRelationship.TargetProfileId == profileId && profileProfileRelationship.SourceProfileId == requesterProfileId && profileProfileRelationship.Label == label);
 
-                if (userSpaceRelationship != null)
+                if (profileProfileRelationship != null)
                 {
-                    context.Remove(userSpaceRelationship);
+                    context.Remove(profileProfileRelationship);
                     await context.SaveChangesAsync();
                 }
 
@@ -936,12 +888,31 @@ namespace Anatini.Server
                 return Problem();
             }
         }
+
+        [NonAction]
+        public async Task<IActionResult> UsingUserDtoAsync(string userHandle, Func<UserDto, Task<IActionResult>> userFunction, ContextSettings? settings = null) => await UsingProfileDtoAsync<User, UserDto>(userHandle, userFunction, settings);
+
+        [NonAction]
+        public async Task<IActionResult> UsingSpaceDtoAsync(string spaceHandle, Func<SpaceDto, Task<IActionResult>> spaceFunction, ContextSettings? settings = null) => await UsingProfileDtoAsync<Space, SpaceDto>(spaceHandle, spaceFunction, settings);
+
+        [NonAction]
+        public async Task<IActionResult> UsingProfileNoteDtoAsync<TProfile>(string profileHandle, string noteHandle, Func<NoteDto, ProfileSummaryDto, Task<IActionResult>> noteFunction, ContextSettings? settings = null) where TProfile : Profile => await UsingProfileContentDtoAsync<TProfile, Note, NoteDto>(profileHandle, noteHandle, noteFunction, settings);
+
+        [NonAction]
+        public async Task<IActionResult> UsingProfileWorkDtoAsync<TProfile>(string profileHandle, string workHandle, Func<WorkDto, ProfileSummaryDto, Task<IActionResult>> workFunction, ContextSettings? settings = null) where TProfile : Profile => await UsingProfileContentDtoAsync<TProfile, Work, WorkDto>(profileHandle, workHandle, workFunction, settings);
+
+        [NonAction]
+        public async Task<IActionResult> UsingProfileEventDtoAsync<TProfile>(string profileHandle, string eventHandle, Func<EventDto, ProfileSummaryDto, Task<IActionResult>> eventFunction, ContextSettings? settings = null) where TProfile : Profile => await UsingProfileContentDtoAsync<TProfile, Event, EventDto>(profileHandle, eventHandle, eventFunction, settings);
+
+        [NonAction]
+        public async Task<IActionResult> UsingWorkDtoAsync(Guid workId, Func<WorkDto, Task<IActionResult>> workFunction, ContextSettings? settings = null) => await UsingContentDtoAsync<Work, WorkDto>(workId, workFunction, settings);
     }
 
     public class ContextSettings
     {
         public bool AccessRequired { get; set; } = false;
         public bool AsNoTracking { get; set; } = true;
+        public bool IncludeSettings { get; set; } = false;
         public bool IncludeImages { get; set; } = false;
         public bool IncludeRelationships { get; set; } = true;
         public bool IncludeChildren { get; set; } = false;

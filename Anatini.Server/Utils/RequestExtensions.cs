@@ -9,15 +9,16 @@ namespace Anatini.Server.Utils
             return request.Headers.IfMatch.FirstOrDefault();
         }
 
-        public static bool TryGetFormValue(this HttpRequest request, string key, out string value)
+        public static bool TryGetFormValue(this HttpRequest request, string key, out string valueResult)
         {
-            if (request.HasFormContentType && request.Form.TryGetValue(key, out StringValues stringValues) && stringValues.Count == 1)
+            valueResult = string.Empty;
+
+            if (request.HasFormContentType && request.Form.TryGetValue(key, out StringValues value) && value.Count == 1)
             {
-                value = stringValues.ToString();
+                valueResult = value.ToString();
                 return true;
             }
 
-            value = string.Empty;
             return false;
         }
     }

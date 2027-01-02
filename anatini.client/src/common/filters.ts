@@ -4,16 +4,16 @@ export interface Filters {
   bookmarked: string;
   liked: string;
   hidden: string;
-  ownerFollowed: string;
-  ownerHidden: string;
+  profileFollowed: string;
+  profileHidden: string;
 }
 
 export const defaultFilters: Filters = {
     bookmarked: 'all',
     liked: 'all',
     hidden: 'hide',
-    ownerFollowed: 'all',
-    ownerHidden: 'hide'
+    profileFollowed: 'all',
+    profileHidden: 'hide'
 }
 
 export function getSearchParameters(filters: Filters): SearchParameter[] {
@@ -31,12 +31,12 @@ export function getSearchParameters(filters: Filters): SearchParameter[] {
       currentSearchParameters.push({ key: 'hidden', value: filters.hidden });
     }
 
-    if (filters.ownerFollowed !== 'all') {
-      currentSearchParameters.push({ key: 'ownerFollowed', value: filters.ownerFollowed });
+    if (filters.profileFollowed !== 'all') {
+      currentSearchParameters.push({ key: 'profileFollowed', value: filters.profileFollowed });
     }
 
-    if (filters.ownerHidden !== 'hide') {
-      currentSearchParameters.push({ key: 'ownerHidden', value: filters.ownerHidden });
+    if (filters.profileHidden !== 'hide') {
+      currentSearchParameters.push({ key: 'profileHidden', value: filters.profileHidden });
     }
 
     return currentSearchParameters;

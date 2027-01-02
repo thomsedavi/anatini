@@ -14,13 +14,13 @@ namespace Anatini.Server.Events
 {
     [ApiController]
     [Route("api/spaces/{spaceHandle}/events")]
-    public class SpaceEventsController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IBlobService blobService) : AnatiniControllerBase(context, userManager, blobService)
+    public class SpaceEventsController(ApplicationDbContext context, UserManager<Account> accountManager, IBlobService blobService) : AnatiniControllerBase(context, accountManager, blobService)
     {
         [Authorize]
         [Authorize(Policy = "IsTrusted")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostEvent(string spaceHandle, [FromForm] CreateEvent createEvent) => await UsingSpaceDtoAsync(spaceHandle, async (space) =>
+        public async Task<IActionResult> PostEvent(string spaceHandle, [FromForm] CreateEvent createEvent) => await UsingProfileSummaryDtoAsync<Space>(spaceHandle, async (profileSummary) =>
         {
             var validationResult = HtmlContentService.ValidateAndNormalizeHtml(createEvent.Body);
 
@@ -33,13 +33,13 @@ namespace Anatini.Server.Events
                 return BadRequest(new { error = "Unknown error" });
             }
 
-            var @event = Context.AddSpaceEvent(space.Id, createEvent, createEvent.Status ?? Status.Published, validationResult.SanitizedHtml);
+            var @event = Context.AddProfileEvent(profileSummary.Id, createEvent, createEvent.Status ?? Status.Published, validationResult.SanitizedHtml);
 
             Context.AddEventOccurrences(@event, createEvent.Status ?? Status.Published);
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetEvent), new {spaceHandle = space.Handle, eventHandle = @event.Handle }, await EventDto.FromEntity(@event).ToEventResultAsync(UserIdOrNull, eventSpace: space));
+            return CreatedAtAction(nameof(GetEvent), new {spaceHandle = profileSummary.Handle, eventHandle = @event.Handle }, await EventDto.FromEntity(@event).ToEventResultAsync(eventProfileSummary: profileSummary));
         }, new ContextSettings { AccessRequired = true });
 
         [HttpGet("{eventHandle}")]
@@ -48,9 +48,9 @@ namespace Anatini.Server.Events
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetEvent(string spaceHandle, string eventHandle) => await UsingSpaceContentDtoAsync<Event, EventDto>(spaceHandle, eventHandle, async (@event, eventSpace) =>
+        public async Task<IActionResult> GetEvent(string spaceHandle, string eventHandle) => await UsingProfileEventDtoAsync<Space>(spaceHandle, eventHandle, async (@event, profileSummary) =>
         {
-            return Ok(await @event.ToEventResultAsync(UserIdOrNull, eventSpace: eventSpace));
+            return Ok(await @event.ToEventResultAsync(eventProfileSummary: profileSummary));
         });
 
         [HttpGet("{eventHandle}/occurrences")]
@@ -59,7 +59,7 @@ namespace Anatini.Server.Events
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetEventOccurrences(string spaceHandle, string eventHandle, DateTime? lastStartsAtUtc, int pageSize = 20) => await UsingSpaceContentAsync<Event>(spaceHandle, eventHandle, async (@event, eventOccurrenceSpace) =>
+        public async Task<IActionResult> GetEventOccurrences(string spaceHandle, string eventHandle, DateTime? lastStartsAtUtc, int pageSize = 20) => await UsingProfileContentAsync<Space, Event>(spaceHandle, eventHandle, async (@event, eventOccurrenceProfileSummary) =>
         {
             var eventOccurrencesQueryable = Context.EventOccurrences.AsQueryable();
 
@@ -68,27 +68,31 @@ namespace Anatini.Server.Events
                 .Where(eventOccurrence => eventOccurrence.ParentId == @event.Id)
                 .Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetUserId(out Guid sourceUserId))
+            var selector = EventOccurrenceDto.Projection;
+
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
-                    .Include(eventOccurrence => eventOccurrence.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId));
+                    .Where(eventOccurrence => (eventOccurrence.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
 
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => (eventOccurrence.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
+                selector = EventOccurrenceDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.Visibility == Visibility.Public);
+                eventOccurrencesQueryable = eventOccurrencesQueryable
+                    .Where(eventOccurrence => eventOccurrence.Visibility == Visibility.Public);
             }
 
             if (lastStartsAtUtc.HasValue)
             {
-                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.StartsAtUtc < lastStartsAtUtc.Value);
+                eventOccurrencesQueryable = eventOccurrencesQueryable
+                    .Where(eventOccurrence => eventOccurrence.StartsAtUtc < lastStartsAtUtc.Value);
             }
 
             var eventOccurrences = await eventOccurrencesQueryable
                 .OrderBy(eventOccurrence => eventOccurrence.StartsAtUtc)
                 .Take(pageSize)
-                .Select(IsAuthenticated ? EventOccurrenceDto.ProjectionWithRelationships : EventOccurrenceDto.Projection)
+                .Select(selector)
                 .ToListAsync();
 
             if (eventOccurrences == null)
@@ -96,7 +100,7 @@ namespace Anatini.Server.Events
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(eventOccurrences.Select(eventOccurrence => eventOccurrence.ToEventOccurrenceResultAsync(UserIdOrNull, eventOccurrenceSpace: eventOccurrenceSpace))));
+            return Ok(await Task.WhenAll(eventOccurrences.Select(eventOccurrence => eventOccurrence.ToEventOccurrenceResultAsync(eventOccurrenceProfileSummary: eventOccurrenceProfileSummary))));
         });
 
         [Authorize]
@@ -105,7 +109,7 @@ namespace Anatini.Server.Events
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PatchEvent(string spaceHandle, string eventHandle, [FromForm] UpdateEvent updateEvent) => await UsingSpaceContentAsync<Event>(spaceHandle, eventHandle, async (@event, _) =>
+        public async Task<IActionResult> PatchEvent(string spaceHandle, string eventHandle, [FromForm] UpdateEvent updateEvent) => await UsingProfileContentAsync<Space, Event>(spaceHandle, eventHandle, async (@event, _) =>
         {
             if (@event.RecurrenceRule != null)
             {
@@ -171,44 +175,44 @@ namespace Anatini.Server.Events
 
         [Authorize]
         [HttpPost("{eventHandle}/occurrences/{eventOccurrenceHandle}/bookmark")]
-        public async Task<IActionResult> PostEventOccurrenceBookmark(string spaceHandle, string eventHandle, string eventOccurrenceHandle) => await UsingSpaceEventOccurrenceAsync(spaceHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
+        public async Task<IActionResult> PostEventOccurrenceBookmark(string spaceHandle, string eventHandle, string eventOccurrenceHandle) => await UsingProfileEventOccurrenceAsync<Space>(spaceHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
         {
-            return await AddContentRelationship(eventOccurrence.Id, UserContentRelationshipLabel.IsBookmarked);
+            return await AddContentRelationship(eventOccurrence.Id, ProfileContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpDelete("{eventHandle}/occurrences/{eventOccurrenceHandle}/bookmark")]
-        public async Task<IActionResult> DeleteEventOccurrenceBookmark(string spaceHandle, string eventHandle, string eventOccurrenceHandle) => await UsingSpaceEventOccurrenceAsync(spaceHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
+        public async Task<IActionResult> DeleteEventOccurrenceBookmark(string spaceHandle, string eventHandle, string eventOccurrenceHandle) => await UsingProfileEventOccurrenceAsync<Space>(spaceHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
         {
-            return await DeleteContentRelationship(eventOccurrence.Id, UserContentRelationshipLabel.IsBookmarked);
+            return await DeleteContentRelationship(eventOccurrence.Id, ProfileContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpPost("{eventHandle}/occurrences/{eventOccurrenceHandle}/like")]
-        public async Task<IActionResult> PostEventOccurrenceLike(string spaceHandle, string eventHandle, string eventOccurrenceHandle) => await UsingSpaceEventOccurrenceAsync(spaceHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
+        public async Task<IActionResult> PostEventOccurrenceLike(string spaceHandle, string eventHandle, string eventOccurrenceHandle) => await UsingProfileEventOccurrenceAsync<Space>(spaceHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
         {
-            return await AddContentRelationship(eventOccurrence.Id, UserContentRelationshipLabel.IsLiked);
+            return await AddContentRelationship(eventOccurrence.Id, ProfileContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpDelete("{eventHandle}/occurrences/{eventOccurrenceHandle}/like")]
-        public async Task<IActionResult> DeleteEventOccurrenceLike(string spaceHandle, string eventHandle, string eventOccurrenceHandle) => await UsingSpaceEventOccurrenceAsync(spaceHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
+        public async Task<IActionResult> DeleteEventOccurrenceLike(string spaceHandle, string eventHandle, string eventOccurrenceHandle) => await UsingProfileEventOccurrenceAsync<Space>(spaceHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
         {
-            return await DeleteContentRelationship(eventOccurrence.Id, UserContentRelationshipLabel.IsLiked);
+            return await DeleteContentRelationship(eventOccurrence.Id, ProfileContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpPost("{eventHandle}/occurrences/{eventOccurrenceHandle}/hide")]
-        public async Task<IActionResult> PostEventOccurrenceHide(string spaceHandle, string eventHandle, string eventOccurrenceHandle) => await UsingSpaceEventOccurrenceAsync(spaceHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
+        public async Task<IActionResult> PostEventOccurrenceHide(string spaceHandle, string eventHandle, string eventOccurrenceHandle) => await UsingProfileEventOccurrenceAsync<Space>(spaceHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
         {
-            return await AddContentRelationship(eventOccurrence.Id, UserContentRelationshipLabel.IsHidden);
+            return await AddContentRelationship(eventOccurrence.Id, ProfileContentRelationshipLabel.IsHidden);
         });
 
         [Authorize]
         [HttpDelete("{eventHandle}/occurrences/{eventOccurrenceHandle}/hide")]
-        public async Task<IActionResult> DeleteEventOccurrenceHide(string spaceHandle, string eventHandle, string eventOccurrenceHandle) => await UsingSpaceEventOccurrenceAsync(spaceHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
+        public async Task<IActionResult> DeleteEventOccurrenceHide(string spaceHandle, string eventHandle, string eventOccurrenceHandle) => await UsingProfileEventOccurrenceAsync<Space>(spaceHandle, eventHandle, eventOccurrenceHandle, async (eventOccurrence) =>
         {
-            return await DeleteContentRelationship(eventOccurrence.Id, UserContentRelationshipLabel.IsHidden);
+            return await DeleteContentRelationship(eventOccurrence.Id, ProfileContentRelationshipLabel.IsHidden);
         });
     }
 }

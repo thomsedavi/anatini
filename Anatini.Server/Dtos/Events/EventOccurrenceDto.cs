@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Anatini.Server.Context.Entities;
-using Anatini.Server.Dtos.Users;
+using Anatini.Server.Dtos.Content;
+using Anatini.Server.Dtos.Profiles;
 using Anatini.Server.Expressions;
 
 namespace Anatini.Server.Dtos.Events
@@ -15,6 +16,7 @@ namespace Anatini.Server.Dtos.Events
             eventOccurrence => new EventOccurrenceDto
             {
                 Id = eventOccurrence.Id,
+                ProfileId = eventOccurrence.ProfileId,
                 Handle = eventOccurrence.Handle,
                 Title = eventOccurrence.Title,
                 Body = eventOccurrence.Body,
@@ -33,10 +35,11 @@ namespace Anatini.Server.Dtos.Events
                     : null
             };
 
-        public static Expression<Func<EventOccurrence, EventOccurrenceDto>> ProjectionWithRelationships =>
+        public static Expression<Func<EventOccurrence, EventOccurrenceDto>> ProjectionWithRelationships(Guid _, Guid sourceProfileId) =>
             eventOccurrence => new EventOccurrenceDto
             {
                 Id = eventOccurrence.Id,
+                ProfileId = eventOccurrence.ProfileId,
                 Handle = eventOccurrence.Handle,
                 Title = eventOccurrence.Title,
                 Body = eventOccurrence.Body,
@@ -53,10 +56,11 @@ namespace Anatini.Server.Dtos.Events
                         RecurrenceRule = ((Event)eventOccurrence.Parent).RecurrenceRule
                     }
                     : null,
-                UserRelationships = eventOccurrence.UserRelationships
-                    .Select(userContentRelationship => new UserContentRelationshipSummaryDto
+                ReceivedProfileRelationships = eventOccurrence.ReceivedProfileRelationships
+                    .Where(profileContentRelationship => profileContentRelationship.SourceProfileId == sourceProfileId)
+                    .Select(profileContentRelationship => new ProfileContentRelationshipSummaryDto
                     {
-                        Label = userContentRelationship.Label
+                        Label = profileContentRelationship.Label
                     })
                     .ToList()
             };

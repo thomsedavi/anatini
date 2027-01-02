@@ -93,20 +93,19 @@
       <h2>Notes</h2>
 
       <template v-if="store.account.isAuthenticated === true">
-        <nav v-if="(store.account.spaces ?? []).length > 0" aria-label="Note creation options">
+        <nav v-if="(store.account.profiles ?? []).length > 1" aria-label="Note creation options">
           <button popovertarget="create-note-menu">
             + Create Note
           </button>
           <menu popover="auto" id="create-note-menu">
-            <li>
-              <RouterLink :to="{ name: 'UserNoteCreate', params: { userId: store.account.userHandle } }">Personal Note</RouterLink>
-            </li>
-            <li v-for="space in store.account.spaces ?? []" :key="'space' + space.id">
-              <RouterLink :to="{ name: 'SpaceNoteCreate', params: { spaceId: space.handle } }">{{space.name}} Note</RouterLink>
+            <li v-for="profile in store.account.profiles ?? []" :key="'profile' + profile.id">
+              <RouterLink v-if="profile.type === 'User'" :to="{ name: 'UserNoteCreate', params: { userId: profile.handle } }">{{profile.name}} Note</RouterLink>
+              <RouterLink v-else :to="{ name: 'SpaceNoteCreate', params: { spaceId: profile.handle } }">{{profile.name}} Note</RouterLink>
             </li>
           </menu>
         </nav>
-        <RouterLink v-else :to="{ name: 'UserNoteCreate', params: { userId: store.account.userHandle } }">+ Create Note</RouterLink>
+        <RouterLink v-else-if="store.account.profiles?.[0]?.type === 'User'" :to="{ name: 'UserNoteCreate', params: { userId: store.account.profiles[0].handle } }">+ Create Note</RouterLink>
+        <RouterLink v-else-if="store.account.profiles?.[0]?.type === 'Space'" :to="{ name: 'SpaceNoteCreate', params: { spaceId: store.account.profiles[0].handle } }">+ Create Note</RouterLink>
       </template>
     </header>
 
@@ -125,7 +124,7 @@
 
     <ul role="list" v-if="dataNotes !== null">
       <li v-for="(note, index) in dataNotes" :key="'note' + note.id">
-        <ContentArticle :content="note" content-type="Note" :index="index" :show-owner="true" @update-content="(newNote: Content) => updateContent(note, newNote)" />
+        <ContentArticle :content="note" content-type="Note" :index="index" :show-profile="true" @update-content="(newNote: Content) => updateContent(note, newNote)" />
       </li>
     </ul>
 

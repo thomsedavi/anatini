@@ -1,8 +1,7 @@
 ﻿using Anatini.Server.Contents;
 using Anatini.Server.Context.Entities;
-using Anatini.Server.Dtos;
 using Anatini.Server.Dtos.Events;
-using Anatini.Server.Dtos.Users;
+using Anatini.Server.Dtos.Profiles;
 using Anatini.Server.Enums;
 using Anatini.Server.Images.Services;
 using Anatini.Server.Results;
@@ -12,15 +11,14 @@ namespace Anatini.Server.Events
 {
     public static class EventExtensions
     {
-        public static async Task<EventResult> ToEventResultAsync(this EventDto @event, Guid? userId, UserSummaryDto? eventUser = null, SpaceSummaryDto? eventSpace = null)
+        public static async Task<EventResult> ToEventResultAsync(this EventDto @event, ProfileSummaryDto? eventProfileSummary = null)
         {
-            if (@event is EventWithOwnersDto eventWithOwners)
+            if (@event is EventWithProfileDto eventWithProfile)
             {
-                eventUser ??= eventWithOwners.User;
-                eventSpace ??= eventWithOwners.Space;
+                eventProfileSummary ??= eventWithProfile.Profile;
             }
 
-            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, _) = await ContentHelper.GetUserContentDetails(@event, userId, eventUser, eventSpace);
+            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, _) = await ContentHelper.GetContentDetails(@event, eventProfileSummary);
 
             return new EventResult
             {
@@ -41,17 +39,16 @@ namespace Anatini.Server.Events
             };
         }
 
-        public static async Task<EventOccurrenceResult> ToEventOccurrenceResultAsync(this EventOccurrenceDto eventOccurrence, Guid? userId, IBlobService? blobService = null, UserSummaryDto? eventOccurrenceUser = null, SpaceSummaryDto? eventOccurrenceSpace = null)
+        public static async Task<EventOccurrenceResult> ToEventOccurrenceResultAsync(this EventOccurrenceDto eventOccurrence, IBlobService? blobService = null, ProfileSummaryDto? eventOccurrenceProfileSummary = null)
         {
             var @event = eventOccurrence.Event ?? throw new InvalidOperationException();
 
-            if (eventOccurrence is EventOccurrenceWithOwnersDto eventOccurrenceWithOwners)
+            if (eventOccurrence is EventOccurrenceWithProfileDto eventOccurrenceWithProfile)
             {
-                eventOccurrenceUser ??= eventOccurrenceWithOwners.User;
-                eventOccurrenceSpace ??= eventOccurrenceWithOwners.Space;
+                eventOccurrenceProfileSummary ??= eventOccurrenceWithProfile.Profile;
             }
 
-            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, owner) = await ContentHelper.GetUserContentDetails(eventOccurrence, userId, eventOccurrenceUser, eventOccurrenceSpace, blobService);
+            var (isBookmarked, isHidden, isLiked, isCollected, isEditable, profileSummary) = await ContentHelper.GetContentDetails(eventOccurrence, eventOccurrenceProfileSummary, blobService);
 
             return new EventOccurrenceResult
             {
@@ -62,7 +59,7 @@ namespace Anatini.Server.Events
                     Handle = @event.Handle,
                     HasRecurrenceRule = @event.RecurrenceRule != null
                 },
-                Owner = owner,
+                Profile = profileSummary,
                 Handle = eventOccurrence.Handle,
                 StartsAtNz = eventOccurrence.StartsAtUtc.ConvertUtcToNz(),
                 EndsAtNz = eventOccurrence.EndsAtUtc.ConvertUtcToNz(),
@@ -78,11 +75,11 @@ namespace Anatini.Server.Events
             };
         }
 
-        public static IQueryable<EventOccurrence> ApplyFilters(this IQueryable<EventOccurrence> eventOccurrencesQueryable, Guid? sourceUserId = null, EventOccurrencesQuery? eventOccurrencesQuery = null, Guid? eventOccurrencesUserId = null, Guid? eventOccurrencesSpaceId = null)
+        public static IQueryable<EventOccurrence> ApplyFilters(this IQueryable<EventOccurrence> eventOccurrencesQueryable, Guid? requesterProfileId = null, EventOccurrencesQuery? eventOccurrencesQuery = null, Guid? eventOccurrencesProfileId = null)
         {
             var utcNow = DateTime.UtcNow;
 
-            if (sourceUserId.HasValue)
+            if (requesterProfileId.HasValue)
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable
                     .Where(eventOccurrence => (eventOccurrence.Visibility & (Visibility.Public | Visibility.Protected)) != 0);
@@ -90,7 +87,7 @@ namespace Anatini.Server.Events
                 if (eventOccurrencesQuery != null)
                 {
                     eventOccurrencesQueryable = eventOccurrencesQueryable
-                        .ApplyContentsFilters(sourceUserId.Value, eventOccurrencesQuery, eventOccurrencesUserId, eventOccurrencesSpaceId);
+                        .ApplyContentsFilters(requesterProfileId.Value, eventOccurrencesQuery, eventOccurrencesProfileId);
                 }
             }
             else

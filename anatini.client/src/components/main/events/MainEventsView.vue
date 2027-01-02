@@ -84,20 +84,19 @@
       <h2>Events</h2>
 
       <template v-if="store.account.isAuthenticated === true">
-        <nav v-if="(store.account.spaces ?? []).length > 0" aria-label="Event creation options">
+        <nav v-if="(store.account.profiles ?? []).length > 1" aria-label="Event creation options">
           <button popovertarget="create-event-menu">
             + Create Event
           </button>
           <ul popover="auto" id="create-event-menu">
-            <li>
-              <RouterLink :to="{ name: 'UserEventCreate', params: { userId: store.account.userHandle } }">Personal Event</RouterLink>
-            </li>
-            <li v-for="space in store.account.spaces ?? []" :key="'space' + space.id">
-              <RouterLink :to="{ name: 'SpaceEventCreate', params: { spaceId: space.handle } }">{{space.name}} Event</RouterLink>
+            <li v-for="profile in store.account.profiles ?? []" :key="'profile' + profile.id">
+              <RouterLink v-if="profile.type === 'User'" :to="{ name: 'UserEventCreate', params: { userId: profile.handle } }">{{profile.name}} Event</RouterLink>
+              <RouterLink v-else :to="{ name: 'SpaceEventCreate', params: { spaceId: profile.handle } }">{{profile.name}} Event</RouterLink>
             </li>
           </ul>
         </nav>
-        <RouterLink v-else :to="{ name: 'UserEventCreate', params: { userId: store.account.userHandle } }">+ Create Event</RouterLink>
+        <RouterLink v-else-if="store.account.profiles?.[0]?.type === 'User'" :to="{ name: 'UserEventCreate', params: { userId: store.account.profiles[0].handle } }">+ Create Event</RouterLink>
+        <RouterLink v-else-if="store.account.profiles?.[0]?.type === 'Space'" :to="{ name: 'SpaceEventCreate', params: { spaceId: store.account.profiles[0].handle } }">+ Create Event</RouterLink>
       </template>
     </header>
 
@@ -122,7 +121,7 @@
 
         <ul :aria-label="`Events starting ${formatDate(eventOccurrenceGroup.date)}`">
           <li v-for="(eventOccurrence, index) in eventOccurrenceGroup.eventOccurrences" :key="'eventOccurrence' + eventOccurrence.id">
-            <ContentArticle :content="eventOccurrence" content-type="EventOccurrence" :index="index" :show-owner="true" @update-content="(newEventOccurrence: Content) => updateContent(eventOccurrence, newEventOccurrence)" />
+            <ContentArticle :content="eventOccurrence" content-type="EventOccurrence" :index="index" :show-profile="true" @update-content="(newEventOccurrence: Content) => updateContent(eventOccurrence, newEventOccurrence)" />
           </li>
         </ul>
       </section>

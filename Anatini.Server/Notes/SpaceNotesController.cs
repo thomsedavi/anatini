@@ -15,28 +15,31 @@ namespace Anatini.Server.Notes
 {
     [ApiController]
     [Route("api/spaces/{spaceHandle}/notes")]
-    public class SpaceNotesController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IBlobService blobService) : AnatiniControllerBase(context, userManager, blobService)
+    public class SpaceNotesController(ApplicationDbContext context, UserManager<Account> accountManager, IBlobService blobService) : AnatiniControllerBase(context, accountManager, blobService)
     {
         [HttpGet]
         [Produces(MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetNotes(string spaceHandle, [FromQuery] NotesQuery notesQuery) => await UsingSpaceDtoAsync(spaceHandle, async (notesSpace) =>
+        public async Task<IActionResult> GetNotes(string spaceHandle, [FromQuery] NotesQuery notesQuery) => await UsingProfileSummaryDtoAsync<Space>(spaceHandle, async (notesSpace) =>
         {
             var notesQueryable = Context.Notes.AsQueryable();
 
             notesQueryable = notesQueryable.AsNoTracking();
 
-            if (TryGetUserId(out Guid sourceUserId))
+            var selector = NoteDto.Projection;
+
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 notesQueryable = notesQueryable
-                    .Include(note => note.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
-                    .ApplyFilters(sourceUserId, notesQuery: notesQuery, notesSpaceId: notesSpace.Id);
+                    .ApplyFilters(requesterProfileId, notesQuery: notesQuery, notesProfileId: notesSpace.Id);
+
+                selector = NoteDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
                 notesQueryable = notesQueryable
-                    .ApplyFilters(notesSpaceId: notesSpace.Id);
+                    .ApplyFilters(notesQuery: notesQuery, notesProfileId: notesSpace.Id);
             }
 
             if (notesQuery.LastPublishedAtNz.HasValue && notesQuery.LastNoteId.HasValue)
@@ -49,7 +52,7 @@ namespace Anatini.Server.Notes
                 .OrderByDescending(note => note.PublishedAtUtc)
                 .ThenByDescending(note => note.Id)
                 .Take(notesQuery.PageSize ?? 10)
-                .Select(IsAuthenticated ? NoteDto.ProjectionWithRelationships : NoteDto.Projection)
+                .Select(selector)
                 .ToListAsync();
 
             if (notes == null)
@@ -57,7 +60,7 @@ namespace Anatini.Server.Notes
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteResultAsync(UserIdOrNull, BlobService, noteSpace: notesSpace))));
+            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteResultAsync(BlobService, noteProfileSummary: notesSpace))));
         });
 
         [Authorize]
@@ -66,7 +69,7 @@ namespace Anatini.Server.Notes
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostNote(string spaceHandle, [FromForm] CreateNote createNote) => await UsingSpaceDtoAsync(spaceHandle, async (noteSpace) =>
+        public async Task<IActionResult> PostNote(string spaceHandle, [FromForm] CreateNote createNote) => await UsingProfileSummaryDtoAsync<Space>(spaceHandle, async (noteSpace) =>
         {
             var validationResult = HtmlContentService.ValidateAndNormalizeHtml(createNote.Body);
 
@@ -79,11 +82,11 @@ namespace Anatini.Server.Notes
                 return BadRequest(new { error = "Unknown error" });
             }
 
-            var note = Context.AddSpaceNoteAsync(validationResult.SanitizedHtml, createNote.Visibility, noteSpace.Id, createNote.Status ?? Status.Published, DateTime.UtcNow, NormalizeHandleOrNull(createNote.Handle));
+            var note = Context.AddProfileNoteAsync(validationResult.SanitizedHtml, createNote.Visibility, noteSpace.Id, createNote.Status ?? Status.Published, DateTime.UtcNow, NormalizeHandleOrNull(createNote.Handle));
 
             await Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetNote), new { spaceId = noteSpace.Id, noteId = note.Id }, await NoteDto.FromEntity(note).ToNoteResultAsync(UserIdOrNull, BlobService, noteSpace: noteSpace));
+            return CreatedAtAction(nameof(GetNote), new { spaceId = noteSpace.Id, noteId = note.Id }, await NoteDto.FromEntity(note).ToNoteResultAsync(BlobService, noteProfileSummary: noteSpace));
         }, new ContextSettings { AccessRequired = true });
 
         [Authorize]
@@ -95,7 +98,7 @@ namespace Anatini.Server.Notes
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PatchNote(string spaceHandle, string noteHandle, [FromForm] UpdateNote updateNote) => await UsingSpaceContentAsync<Note>(spaceHandle, noteHandle, async (note, noteSpace) =>
+        public async Task<IActionResult> PatchNote(string spaceHandle, string noteHandle, [FromForm] UpdateNote updateNote) => await UsingProfileContentAsync<Space, Note>(spaceHandle, noteHandle, async (note, noteSpace) =>
         {
             if (updateNote.Body != null)
             {
@@ -122,7 +125,7 @@ namespace Anatini.Server.Notes
 
             await Context.SaveChangesAsync();
 
-            return Ok(await NoteDto.FromEntity(note).ToNoteResultAsync(UserIdOrNull, BlobService, noteSpace: noteSpace));
+            return Ok(await NoteDto.FromEntity(note).ToNoteResultAsync(BlobService, noteProfileSummary: noteSpace));
         }, new ContextSettings { AccessRequired = true, AsNoTracking = false });
 
         [HttpGet("{noteHandle}")]
@@ -132,52 +135,52 @@ namespace Anatini.Server.Notes
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetNote(string spaceHandle, string noteHandle) => await UsingSpaceContentDtoAsync<Note, NoteDto>(spaceHandle, noteHandle, async (note, noteSpace) =>
+        public async Task<IActionResult> GetNote(string spaceHandle, string noteHandle) => await UsingProfileNoteDtoAsync<Space>(spaceHandle, noteHandle, async (note, noteSpace) =>
         {
-            return Ok(await note.ToNoteResultAsync(UserIdOrNull, BlobService, noteSpace: noteSpace));
+            return Ok(await note.ToNoteResultAsync(BlobService, noteProfileSummary: noteSpace));
         }, new ContextSettings { IncludeRelationships = true });
 
 
         [Authorize]
         [HttpPost("{noteHandle}/bookmark")]
-        public async Task<IActionResult> PostNoteBookmark(string spaceHandle, string noteHandle) => await UsingSpaceContentAsync<Note>(spaceHandle, noteHandle, async (note, _) =>
+        public async Task<IActionResult> PostNoteBookmark(string spaceHandle, string noteHandle) => await UsingProfileContentAsync<Space, Note>(spaceHandle, noteHandle, async (note, _) =>
         {
-            return await AddContentRelationship(note.Id, UserContentRelationshipLabel.IsBookmarked);
+            return await AddContentRelationship(note.Id, ProfileContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpDelete("{noteHandle}/bookmark")]
-        public async Task<IActionResult> DeleteNoteBookmark(string spaceHandle, string noteHandle) => await UsingSpaceContentAsync<Note>(spaceHandle, noteHandle, async (note, _) =>
+        public async Task<IActionResult> DeleteNoteBookmark(string spaceHandle, string noteHandle) => await UsingProfileContentAsync<Space, Note>(spaceHandle, noteHandle, async (note, _) =>
         {
-            return await DeleteContentRelationship(note.Id, UserContentRelationshipLabel.IsBookmarked);
+            return await DeleteContentRelationship(note.Id, ProfileContentRelationshipLabel.IsBookmarked);
         });
 
         [Authorize]
         [HttpPost("{noteHandle}/like")]
-        public async Task<IActionResult> PostNoteLike(string spaceHandle, string noteHandle) => await UsingSpaceContentAsync<Note>(spaceHandle, noteHandle, async (note, _) =>
+        public async Task<IActionResult> PostNoteLike(string spaceHandle, string noteHandle) => await UsingProfileContentAsync<Space, Note>(spaceHandle, noteHandle, async (note, _) =>
         {
-            return await AddContentRelationship(note.Id, UserContentRelationshipLabel.IsLiked);
+            return await AddContentRelationship(note.Id, ProfileContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpDelete("{noteHandle}/like")]
-        public async Task<IActionResult> DeleteNoteLike(string spaceHandle, string noteHandle) => await UsingSpaceContentAsync<Note>(spaceHandle, noteHandle, async (note, _) =>
+        public async Task<IActionResult> DeleteNoteLike(string spaceHandle, string noteHandle) => await UsingProfileContentAsync<Space, Note>(spaceHandle, noteHandle, async (note, _) =>
         {
-            return await DeleteContentRelationship(note.Id, UserContentRelationshipLabel.IsLiked);
+            return await DeleteContentRelationship(note.Id, ProfileContentRelationshipLabel.IsLiked);
         });
 
         [Authorize]
         [HttpPost("{noteHandle}/hide")]
-        public async Task<IActionResult> PostNoteHide(string spaceHandle, string noteHandle) => await UsingSpaceContentAsync<Note>(spaceHandle, noteHandle, async (note, _) =>
+        public async Task<IActionResult> PostNoteHide(string spaceHandle, string noteHandle) => await UsingProfileContentAsync<Space, Note>(spaceHandle, noteHandle, async (note, _) =>
         {
-            return await AddContentRelationship(note.Id, UserContentRelationshipLabel.IsHidden);
+            return await AddContentRelationship(note.Id, ProfileContentRelationshipLabel.IsHidden);
         });
 
         [Authorize]
         [HttpDelete("{noteHandle}/hide")]
-        public async Task<IActionResult> DeleteNoteHide(string spaceHandle, string noteHandle) => await UsingSpaceContentAsync<Note>(spaceHandle, noteHandle, async (note, _) =>
+        public async Task<IActionResult> DeleteNoteHide(string spaceHandle, string noteHandle) => await UsingProfileContentAsync<Space, Note>(spaceHandle, noteHandle, async (note, _) =>
         {
-            return await DeleteContentRelationship(note.Id, UserContentRelationshipLabel.IsHidden);
+            return await DeleteContentRelationship(note.Id, ProfileContentRelationshipLabel.IsHidden);
         });
     }
 }

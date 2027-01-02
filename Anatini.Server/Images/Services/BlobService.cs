@@ -9,7 +9,7 @@ namespace Anatini.Server.Images.Services
     public interface IBlobService
     {
         Task<Response<BlobContentInfo>> UploadAsync(IFormFile file, string blobContainerName, string blobName);
-        Task<string> GenerateUserImageLink(string blobContainerName, string blobName);
+        Task<string> GenerateProfileImageLink(string blobContainerName, string blobName);
     }
 
     public class BlobService(BlobServiceClient blobServiceClient, IMemoryCache cache) : IBlobService
@@ -65,7 +65,7 @@ namespace Anatini.Server.Images.Services
             }
         }
 
-        public async Task<string> GenerateUserImageLink(string blobContainerName, string blobName)
+        public async Task<string> GenerateProfileImageLink(string blobContainerName, string blobName)
         {
             var blobContainerClient = blobServiceClient.GetBlobContainerClient(blobContainerName);
 

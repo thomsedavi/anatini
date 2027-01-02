@@ -11,7 +11,7 @@ namespace Anatini.Server.Notes
 {
     [ApiController]
     [Route("api/notes")]
-    public class NotesController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IBlobService blobService) : AnatiniControllerBase(context, userManager, blobService)
+    public class NotesController(ApplicationDbContext context, UserManager<Account> accountManager, IBlobService blobService) : AnatiniControllerBase(context, accountManager, blobService)
     {
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -22,25 +22,22 @@ namespace Anatini.Server.Notes
 
             notesQueryable = notesQueryable
                 .AsNoTracking()
-                .Include(note => note.User)
-                    .ThenInclude(user => user!.Images)
-                .Include(note => note.Space)
-                    .ThenInclude(space => space!.Images);
+                .Include(note => note.Profile)
+                    .ThenInclude(profile => profile!.Images);
 
-            if (TryGetUserId(out Guid sourceUserId))
+            var selector = NoteWithProfileDto.Projection;
+
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 notesQueryable = notesQueryable
-                    .Include(note => note.UserRelationships.Where(userContentRelationship => userContentRelationship.SourceUserId == sourceUserId))
-                    .Include(note => note.User)
-                        .ThenInclude(user => user!.ReceivedUserRelationships.Where(userUserRelationship => userUserRelationship.SourceUserId == sourceUserId))
-                    .Include(note => note.Space)
-                        .ThenInclude(space => space!.UserRelationships.Where(userSpaceRelationship => userSpaceRelationship.SourceUserId == sourceUserId))
-                    .ApplyFilters(sourceUserId, notesQuery: notesQuery);
+                    .ApplyFilters(requesterProfileId, notesQuery: notesQuery);
+
+                selector = NoteWithProfileDto.ProjectionWithRelationships(requesterAccountId, requesterProfileId);
             }
             else
             {
                 notesQueryable = notesQueryable
-                    .ApplyFilters();
+                    .ApplyFilters(notesQuery: notesQuery);
             }
 
             if (notesQuery.LastPublishedAtNz.HasValue && notesQuery.LastNoteId.HasValue)
@@ -53,7 +50,7 @@ namespace Anatini.Server.Notes
                 .OrderByDescending(note => note.PublishedAtUtc)
                 .ThenByDescending(note => note.Id)
                 .Take(notesQuery.PageSize ?? 10)
-                .Select(IsAuthenticated ? NoteWithOwnersDto.ProjectionWithRelationships : NoteWithOwnersDto.Projection)
+                .Select(selector)
                 .ToListAsync();
 
             if (notes == null)
@@ -61,7 +58,7 @@ namespace Anatini.Server.Notes
                 return Problem();
             }
 
-            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteResultAsync(UserIdOrNull, BlobService))));
+            return Ok(await Task.WhenAll(notes.Select(note => note.ToNoteResultAsync(BlobService))));
         }
     }
 }
