@@ -45,7 +45,7 @@ namespace Anatini.Server.Dtos.Events
                     : null
             };
 
-        public static new Expression<Func<Event, EventWithProfileDto>> ProjectionWithRelationships =>
+        public static new Expression<Func<Event, EventWithProfileDto>> ProjectionWithRelationships(Guid sourceAccountId, Guid sourceProfileId) =>
             @event => new EventWithProfileDto
             {
                 Id = @event.Id,
@@ -77,12 +77,14 @@ namespace Anatini.Server.Dtos.Events
                             })
                             .FirstOrDefault(),
                         ReceivedAccountRelationships = @event.Profile.ReceivedAccountRelationships
+                           .Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId)
                            .Select(accountProfileRelationship => new AccountProfileRelationshipSummaryDto
                            {
                                Label = accountProfileRelationship.Label
                            })
                            .ToList(),
                         ReceivedProfileRelationships = @event.Profile.ReceivedProfileRelationships
+                           .Where(profileProfileRelationship => profileProfileRelationship.SourceProfileId == sourceProfileId)
                            .Select(profileProfileRelationship => new ProfileProfileRelationshipSummaryDto
                            {
                                Label = profileProfileRelationship.Label
@@ -91,6 +93,7 @@ namespace Anatini.Server.Dtos.Events
                     }
                     : null,
                 ReceivedProfileRelationships = @event.ReceivedProfileRelationships
+                    .Where(profileContentRelationship => profileContentRelationship.SourceProfileId == sourceProfileId)
                     .Select(profileContentRelationship => new ProfileContentRelationshipSummaryDto
                     {
                         Label = profileContentRelationship.Label

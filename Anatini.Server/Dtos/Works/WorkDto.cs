@@ -21,7 +21,7 @@ namespace Anatini.Server.Dtos.Works
                 PublishedAtUtc = work.PublishedAtUtc
             };
 
-        public static Expression<Func<Work, WorkDto>> ProjectionWithRelationships =>
+        public static Expression<Func<Work, WorkDto>> ProjectionWithRelationships(Guid _, Guid sourceProfileId) =>
             work => new WorkDto
             {
                 Id = work.Id,
@@ -33,6 +33,7 @@ namespace Anatini.Server.Dtos.Works
                 Visibility = work.Visibility,
                 PublishedAtUtc = work.PublishedAtUtc,
                 ReceivedProfileRelationships = work.ReceivedProfileRelationships
+                    .Where(profileContentRelationship => profileContentRelationship.SourceProfileId == sourceProfileId)
                     .Select(profileContentRelationship => new ProfileContentRelationshipSummaryDto
                     {
                         Label = profileContentRelationship.Label

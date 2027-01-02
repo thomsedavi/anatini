@@ -34,7 +34,7 @@ namespace Anatini.Server.Dtos.Users
                     .ToList()
             };
 
-        public static Expression<Func<User, UserDto>> ProjectionWithRelationships =>
+        public static Expression<Func<User, UserDto>> ProjectionWithRelationships(Guid sourceAccountId, Guid sourceProfileId) =>
             user => new UserDto
             {
                 Id = user.Id,
@@ -59,12 +59,14 @@ namespace Anatini.Server.Dtos.Users
                     })
                     .ToList(),
                 ReceivedAccountRelationships = user.ReceivedAccountRelationships
+                    .Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId)
                     .Select(accountProfileRelationship => new AccountProfileRelationshipSummaryDto
                     {
                         Label = accountProfileRelationship.Label
                     })
                     .ToList(),
                 ReceivedProfileRelationships = user.ReceivedProfileRelationships
+                    .Where(profileProfileRelationship => profileProfileRelationship.SourceProfileId == sourceProfileId)
                     .Select(profileProfileRelationship => new ProfileProfileRelationshipSummaryDto
                     {
                         Label = profileProfileRelationship.Label

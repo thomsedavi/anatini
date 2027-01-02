@@ -31,11 +31,12 @@ namespace Anatini.Server.Dtos.Accounts
                     .ToList()
             };
 
-        public static Expression<Func<Account, AccountDto>> ProjectionWithRelationships =>
+        public static Expression<Func<Account, AccountDto>> ProjectionWithRelationships(Guid sourceAccountId, Guid sourceProfileId) =>
             account => new AccountDto
             {
                 Id = account.Id,
                 GivenProfileRelationships = account.GivenProfileRelationships
+                    .Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId)
                     .Select(accountProfileRelationship => new AccountProfileRelationshipDto
                     {
                         Label = accountProfileRelationship.Label,
@@ -47,6 +48,7 @@ namespace Anatini.Server.Dtos.Accounts
                             Name = accountProfileRelationship.TargetProfile.Name,
                             Visibility = accountProfileRelationship.TargetProfile.Visibility,
                             ReceivedProfileRelationships = accountProfileRelationship.TargetProfile.ReceivedProfileRelationships
+                                .Where(profileProfileRelationship => profileProfileRelationship.SourceProfileId == sourceProfileId)
                                 .Select(profileProfileRelationship => new ProfileProfileRelationshipSummaryDto
                                 {
                                     Label = profileProfileRelationship.Label

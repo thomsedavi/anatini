@@ -52,7 +52,7 @@ namespace Anatini.Server.Dtos.Events
                     : null
             };
 
-        public static new Expression<Func<EventOccurrence, EventOccurrenceWithProfileDto>> ProjectionWithRelationships =>
+        public static new Expression<Func<EventOccurrence, EventOccurrenceWithProfileDto>> ProjectionWithRelationships(Guid sourceAccountId, Guid sourceProfileId) =>
             eventOccurrence => new EventOccurrenceWithProfileDto
             {
                 Id = eventOccurrence.Id,
@@ -91,12 +91,14 @@ namespace Anatini.Server.Dtos.Events
                             })
                             .FirstOrDefault(),
                         ReceivedAccountRelationships = eventOccurrence.Profile.ReceivedAccountRelationships
+                           .Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId)
                            .Select(accountProfileRelationship => new AccountProfileRelationshipSummaryDto
                            {
                                Label = accountProfileRelationship.Label
                            })
                            .ToList(),
                         ReceivedProfileRelationships = eventOccurrence.Profile.ReceivedProfileRelationships
+                           .Where(profileProfileRelationship => profileProfileRelationship.SourceProfileId == sourceProfileId)
                            .Select(profileProfileRelationship => new ProfileProfileRelationshipSummaryDto
                            {
                                Label = profileProfileRelationship.Label
@@ -105,6 +107,7 @@ namespace Anatini.Server.Dtos.Events
                     }
                     : null,
                 ReceivedProfileRelationships = eventOccurrence.ReceivedProfileRelationships
+                    .Where(profileContentRelationship => profileContentRelationship.SourceProfileId == sourceProfileId)
                     .Select(profileContentRelationship => new ProfileContentRelationshipSummaryDto
                     {
                         Label = profileContentRelationship.Label

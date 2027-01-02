@@ -28,7 +28,7 @@ namespace Anatini.Server.Dtos.Events
                 RecurrenceRule = @event.RecurrenceRule
             };
 
-        public static Expression<Func<Event, EventDto>> ProjectionWithRelationships =>
+        public static Expression<Func<Event, EventDto>> ProjectionWithRelationships(Guid _, Guid sourceProfileId) =>
             @event => new EventDto
             {
                 Id = @event.Id,
@@ -43,6 +43,7 @@ namespace Anatini.Server.Dtos.Events
                 EndsAtUtc = @event.EndsAtUtc,
                 RecurrenceRule = @event.RecurrenceRule,
                 ReceivedProfileRelationships = @event.ReceivedProfileRelationships
+                    .Where(profileContentRelationship => profileContentRelationship.SourceProfileId == sourceProfileId)
                     .Select(profileContentRelationship => new ProfileContentRelationshipSummaryDto
                     {
                         Label = profileContentRelationship.Label

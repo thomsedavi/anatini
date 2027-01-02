@@ -42,7 +42,7 @@ namespace Anatini.Server.Dtos.Works
                     : null
             };
 
-        public static new Expression<Func<Work, WorkWithProfileDto>> ProjectionWithRelationships =>
+        public static new Expression<Func<Work, WorkWithProfileDto>> ProjectionWithRelationships(Guid sourceAccountId, Guid sourceProfileId) =>
             work => new WorkWithProfileDto
             {
                 Id = work.Id,
@@ -71,12 +71,14 @@ namespace Anatini.Server.Dtos.Works
                             })
                             .FirstOrDefault(),
                         ReceivedAccountRelationships = work.Profile.ReceivedAccountRelationships
+                           .Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId)
                            .Select(accountProfileRelationship => new AccountProfileRelationshipSummaryDto
                            {
                                Label = accountProfileRelationship.Label
                            })
                            .ToList(),
                         ReceivedProfileRelationships = work.Profile.ReceivedProfileRelationships
+                           .Where(profileProfileRelationship => profileProfileRelationship.SourceProfileId == sourceProfileId)
                            .Select(profileProfileRelationship => new ProfileProfileRelationshipSummaryDto
                            {
                                Label = profileProfileRelationship.Label
@@ -85,6 +87,7 @@ namespace Anatini.Server.Dtos.Works
                     }
                     : null,
                 ReceivedProfileRelationships = work.ReceivedProfileRelationships
+                    .Where(profileContentRelationship => profileContentRelationship.SourceProfileId == sourceProfileId)
                     .Select(profileContentRelationship => new ProfileContentRelationshipSummaryDto
                     {
                         Label = profileContentRelationship.Label

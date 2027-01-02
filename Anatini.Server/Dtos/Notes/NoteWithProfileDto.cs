@@ -41,7 +41,7 @@ namespace Anatini.Server.Dtos.Notes
                     : null
             };
 
-        public static new Expression<Func<Note, NoteWithProfileDto>> ProjectionWithRelationships =>
+        public static new Expression<Func<Note, NoteWithProfileDto>> ProjectionWithRelationships(Guid sourceAccountId, Guid sourceProfileId) =>
             note => new NoteWithProfileDto
             {
                 Id = note.Id,
@@ -69,12 +69,14 @@ namespace Anatini.Server.Dtos.Notes
                             })
                             .FirstOrDefault(),
                         ReceivedAccountRelationships = note.Profile.ReceivedAccountRelationships
+                           .Where(accountProfileRelationship => accountProfileRelationship.SourceAccountId == sourceAccountId)
                            .Select(accountProfileRelationship => new AccountProfileRelationshipSummaryDto
                            {
                                Label = accountProfileRelationship.Label
                            })
                            .ToList(),
                         ReceivedProfileRelationships = note.Profile.ReceivedProfileRelationships
+                           .Where(profileProfileRelationship => profileProfileRelationship.SourceProfileId == sourceProfileId)
                            .Select(profileProfileRelationship => new ProfileProfileRelationshipSummaryDto
                            {
                                Label = profileProfileRelationship.Label
@@ -83,6 +85,7 @@ namespace Anatini.Server.Dtos.Notes
                     }
                     : null,
                 ReceivedProfileRelationships = note.ReceivedProfileRelationships
+                    .Where(profileContentRelationship => profileContentRelationship.SourceProfileId == sourceProfileId)
                     .Select(profileContentRelationship => new ProfileContentRelationshipSummaryDto
                     {
                         Label = profileContentRelationship.Label

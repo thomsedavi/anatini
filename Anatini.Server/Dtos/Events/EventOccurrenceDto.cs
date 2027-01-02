@@ -35,7 +35,7 @@ namespace Anatini.Server.Dtos.Events
                     : null
             };
 
-        public static Expression<Func<EventOccurrence, EventOccurrenceDto>> ProjectionWithRelationships =>
+        public static Expression<Func<EventOccurrence, EventOccurrenceDto>> ProjectionWithRelationships(Guid _, Guid sourceProfileId) =>
             eventOccurrence => new EventOccurrenceDto
             {
                 Id = eventOccurrence.Id,
@@ -57,6 +57,7 @@ namespace Anatini.Server.Dtos.Events
                     }
                     : null,
                 ReceivedProfileRelationships = eventOccurrence.ReceivedProfileRelationships
+                    .Where(profileContentRelationship => profileContentRelationship.SourceProfileId == sourceProfileId)
                     .Select(profileContentRelationship => new ProfileContentRelationshipSummaryDto
                     {
                         Label = profileContentRelationship.Label
