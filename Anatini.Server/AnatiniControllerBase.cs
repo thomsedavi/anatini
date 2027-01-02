@@ -454,7 +454,7 @@ namespace Anatini.Server
                 }
             }
 
-            if (TryGetRequesterAccountId(out Guid requesterAccountId) && TryGetRequesterProfileId(out Guid requesterProfileId))
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 contentsQueryable = contentsQueryable.Include(content => content.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId));
 
@@ -588,7 +588,7 @@ namespace Anatini.Server
 
             eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetRequesterAccountId(out Guid requesterAccountId) && TryGetRequesterProfileId(out Guid requesterProfileId))
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId));
 
@@ -661,9 +661,11 @@ namespace Anatini.Server
 
             eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.Parent);
 
-            if (TryGetRequesterProfileId(out Guid requesterProfileId))
+            if (TryGetRequesterIds(out Guid requesterAccountId, out Guid requesterProfileId))
             {
                 eventOccurrencesQueryable = eventOccurrencesQueryable.Include(eventOccurrence => eventOccurrence.ReceivedProfileRelationships.Where(profileContentRelationship => profileContentRelationship.SourceProfileId == requesterProfileId));
+
+                eventOccurrencesQueryable = eventOccurrencesQueryable.Where(eventOccurrence => eventOccurrence.Status == Status.Published || eventOccurrence.Profile.ReceivedAccountRelationships.Any(accountProfileRelationship => accountProfileRelationship.SourceAccountId == requesterAccountId && accountProfileRelationship.Label == AccountProfileRelationshipLabel.IsOwned));
             }
             else
             {
